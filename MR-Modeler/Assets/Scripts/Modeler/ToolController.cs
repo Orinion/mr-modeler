@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ToolController : MonoBehaviour
+public class ToolController : Singleton
 {
     [SerializeField]
     ToolInterface[] tools;

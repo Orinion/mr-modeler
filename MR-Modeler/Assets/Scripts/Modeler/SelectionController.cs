@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SelectionController : MonoBehaviour
+public class SelectionController : Singleton
 {
     ISet<Vertex> SelectedVertecies = new HashSet<Vertex> ();
     ISet<Edge> SelectedEdges = new HashSet<Edge>();

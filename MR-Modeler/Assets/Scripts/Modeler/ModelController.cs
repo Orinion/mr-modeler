@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ModelController : MonoBehaviour
+public class ModelController : Singleton
 {
     public List<Model> models = new List<Model>();
     public int selected = 0;
