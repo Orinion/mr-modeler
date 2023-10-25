@@ -18,7 +18,9 @@ public class HeaderController : MonoBehaviour
     private void Start()
     {
         var toggles = menuSelector.GetComponentsInChildren<Toggle>();
-        //toggles[0].onValueChanged += 
+        toggles[0].onValueChanged.AddListener((value)=>{ ObjectMenuCanvas.SetActive(value); });
+        toggles[1].onValueChanged.AddListener((value) => { ToolMenuCanvas.SetActive(value); });
+        toggles[2].onValueChanged.AddListener((value) => { MrMenuCanvas.SetActive(value); });
     }
 
     void UpdateMenus()
@@ -31,6 +33,6 @@ public class HeaderController : MonoBehaviour
   
     void FixedUpdate()
     {
-        UpdateMenus();
+        //UpdateMenus();
     }
 }
