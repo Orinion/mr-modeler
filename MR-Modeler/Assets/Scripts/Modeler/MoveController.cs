@@ -66,5 +66,6 @@ public class MoveController : MonoBehaviour
             }
         }
         modelC.SendModelToFilter();
+        selection.UpdateSelectionMesh();
     }
 }
