@@ -24,6 +24,13 @@ public class SelectionController : Singleton
     public HashSet<Triangle> SelectedTriangles = new();
     public HashSet<Face> SelectedFaces = new();
 
+    public Vertex[] GetAllSelectedVertices()
+    {
+       return SelectedVertecies.Concat(SelectedEdges.SelectMany(e => new Vertex[] { e.Start, e.End }))
+            .Concat(SelectedTriangles.SelectMany(t => t.Vertecies))
+            .Concat(SelectedFaces.SelectMany(f => f.Vertices())).Distinct().ToArray();
+    }
+
     void FixedUpdate() {
         var m = selectedtModel;
         if (m == null) return;
