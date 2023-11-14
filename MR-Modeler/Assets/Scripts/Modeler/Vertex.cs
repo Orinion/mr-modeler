@@ -5,14 +5,22 @@ using UnityEngine;
 
 public class Vertex
 {
-   public Vector3 position;
-   public List<Edge> edges = new List<Edge>();
-   public List<Face> faces = new List<Face>();
+
+    public Vector3 position;
+    public int index = -1; // Vertex index
+    public List<Edge> edges = new List<Edge>();
+    public List<Triangle> triangles = new List<Triangle>();// Triangles this vertex is part of
 
     public List<Vertex> GetNeighbors()
     {
         return edges.Select(e => e.Start == this ? e.End : e.Start).ToList();
     }
 
-    public Vertex(Vector3 position) { this.position = position; }
+    public Vertex(Vector3 position, int index) { this.position = position; this.index = index; }
+    public void setIndex(int index) { this.index = index;}
+
+    public Face[] Faces()
+    {
+        return triangles.Select(t => t.face).ToArray();
+    }
 }

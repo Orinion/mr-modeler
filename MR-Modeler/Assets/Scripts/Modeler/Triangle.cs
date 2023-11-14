@@ -1,0 +1,34 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Triangle
+{
+    public Face face = null;
+    public Vertex v1, v2, v3;
+    public Vertex[] Vertecies => new Vertex[] { v1, v2, v3 };
+
+    public Triangle(Vertex v1, Vertex v2, Vertex v3)
+    {
+        this.v1 = v1;
+        this.v2 = v2;
+        this.v3 = v3;
+        v1.triangles.Add(this);
+        v2.triangles.Add(this);
+        v3.triangles.Add(this);
+
+    }
+    public Triangle(Face face, Vertex v1, Vertex v2, Vertex v3)
+    {
+        this.face = face;
+        this.v1 = v1;
+        this.v2 = v2;
+        this.v3 = v3;
+    }
+    public bool Connected(Vertex v) => v1 == v || v2 == v || v3 == v;
+    public bool Connected(Triangle t) => (t.Connected(v1)?1:0) + (t.Connected(v2) ? 1 : 0) + (t.Connected(v3) ? 1 : 0) == 2;
+    public Vector3 Center => (v1.position + v2.position + v3.position) / 3;
+    public Vector3 Normal => Vector3.Cross(v2.position - v1.position, v3.position - v1.position);
+
+    public int[] Indecies => new int[] { v1.index, v2.index, v3.index };
+}

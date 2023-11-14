@@ -7,8 +7,8 @@ public class Edge
     public Vertex Start;
     public Vertex End;
 
-    public Face leftFace;
-    public Face rightFace;
+    public Triangle leftT;
+    public Triangle rightT;
 
     public Edge(Vertex start, Vertex end)
     {
@@ -16,6 +16,8 @@ public class Edge
         this.End = end;
     }
 
-    public bool Connects(Vertex vertex) { return Start == vertex || End == vertex; }
-    public Vector3 Center() { return (Start.position + End.position) / 2; }
+    public bool Connects(Vertex vertex) => Start == vertex || End == vertex;
+    public Vector3 Center => (Start.position + End.position) / 2;
+    public Vector3 Direction => End.position - Start.position;
+    public int[] Indecies => new int[] { Start.index, End.index };
 }
