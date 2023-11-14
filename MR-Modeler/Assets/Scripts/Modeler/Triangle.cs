@@ -24,6 +24,9 @@ public class Triangle
         this.v1 = v1;
         this.v2 = v2;
         this.v3 = v3;
+        v1.triangles.Add(this);
+        v2.triangles.Add(this);
+        v3.triangles.Add(this);
     }
     public bool Connected(Vertex v) => v1 == v || v2 == v || v3 == v;
     public bool Connected(Triangle t) => (t.Connected(v1)?1:0) + (t.Connected(v2) ? 1 : 0) + (t.Connected(v3) ? 1 : 0) == 2;

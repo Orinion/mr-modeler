@@ -37,6 +37,7 @@ public class Face
         foreach (var v in vs) { sum += v.position; }
         return sum / vs.Length;
     }
+
     public Vector3 Normal()
     {
         return triangles.First().Normal;
@@ -46,16 +47,20 @@ public class Face
     {
         Assert.IsTrue(Compatible(t));
         triangles.Add(t);
+        t.face = this;
     }
 
     public bool Compatible(Triangle t)
     {
-        //Check connected to triangle == find trinagle with 2 shared vertecies
+        // Always compatible with first triangle
+        if(triangles.First().Equals(t))
+            return true;
+        //Check shares edge with triangle
         if (!triangles.Any(t2 => t.Connected(t2)))
             return false;
-        if (!t.Normal.Equals(Normal()))
-            return false;
         //Check Normal
+        if (Vector3.Angle(t.Normal, Normal()) > 0.001f)
+            return false;
         return true;
     }
 }

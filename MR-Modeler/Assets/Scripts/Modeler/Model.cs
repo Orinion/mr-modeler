@@ -45,6 +45,19 @@ public class Model : MonoBehaviour
         }
     }
 
+    public void CheckTriangleFace(Triangle t)
+    {
+        if (t.face.Compatible(t))
+            return;
+        // Remove from triangle
+        t.face.triangles.Remove(t);
+        // Remove from vertecies
+        foreach (var v in t.Vertecies)
+            v.triangles.Remove(t);
+        // Readd to Model
+         AddTriangle(t.Vertecies);        
+    }
+
     /**
      * Add trinagle using vertecy indicies
      */
@@ -67,8 +80,7 @@ public class Model : MonoBehaviour
         }
         else
         {
-            Debug.Log("Found: " + fc);
-            // combine the Faces into a single one
+            // combine the mutiple Faces into a single one
             var first = f.First();
             first.AddTriangle(triangle);
             for (int index = 1; index < fc; index++)
@@ -105,4 +117,19 @@ public class Model : MonoBehaviour
             faces.Add(f);
         }*/
     }
+
+
+
+    public bool drawFaceNomals = false;
+
+    private void OnDrawGizmosSelected()
+    {
+        if (drawFaceNomals)
+            foreach (var f in faces)
+            {               
+                var c = transform.TransformPoint(f.Center());
+                Gizmos.DrawLine(c, c + f.Normal()*0.1f);
+            }
+    }
+
 }

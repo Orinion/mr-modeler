@@ -6,6 +6,7 @@ using UnityEngine;
 [CustomEditor(typeof(ModelController), true)]
 public class ModelController_Inspector : Editor
 {
+
     public void DrawModelMenu(ModelController controller, Model m)
     {
 

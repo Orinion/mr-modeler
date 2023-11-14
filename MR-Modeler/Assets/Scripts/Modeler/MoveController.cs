@@ -6,7 +6,7 @@ public class MoveController : MonoBehaviour
 {
     public Transform movingObject = null;
     public Vector3 lastPosition = Vector3.zero;
-    public bool drawDebugLines =false;
+    public bool drawDebugLines = false;
 
     public bool isTracking => movingObject != null;
     private SelectionController selection => transform.parent.GetComponentInChildren<SelectionController>(); 
@@ -15,12 +15,12 @@ public class MoveController : MonoBehaviour
     public void StartTracking(Transform t)
     {
         movingObject = t;
-        lastPosition = t.localScale;
+        lastPosition = t.localPosition;
     }
 
     public void StopTracking()
     {
-
+        movingObject = null;
     }
 
     void OnDrawGizmos()
@@ -29,7 +29,7 @@ public class MoveController : MonoBehaviour
             return;
         // Draw a yellow sphere at the transform's position
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(movingObject.position, 1f);
+        Gizmos.DrawWireSphere(movingObject.position, 0.01f);
     }
 
 
@@ -43,17 +43,28 @@ public class MoveController : MonoBehaviour
     void FixedUpdate()
     {
         if (modelC.SelectedModel == null) return;
+        var model = modelC.SelectedModel;
         // Copy scale
-        transform.localScale = modelC.SelectedModel.gameObject.transform.localScale;
+        transform.localScale = model.transform.localScale;
         if (!isTracking)
             return;
+        // update position
         var newPosition = movingObject.transform.localPosition;
         if (newPosition == lastPosition) return;
         var newMovement = newPosition - lastPosition;
         lastPosition = newPosition;
-
-        foreach (Vertex v in selection.GetAllSelectedVertices())
+        // Apply to vertecies
+        var vs = selection.GetAllSelectedVertices();
+        foreach (Vertex v in vs)
             v.position += newMovement;
+        // Check for new faces
+        foreach (Vertex v in vs)
+        {
+            foreach(var t in v.triangles.ToArray())
+            {
+                model.CheckTriangleFace(t);
+            }
+        }
         modelC.SendModelToFilter();
     }
 }

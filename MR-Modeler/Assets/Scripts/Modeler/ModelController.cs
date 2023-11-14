@@ -49,18 +49,15 @@ public class ModelController : Singleton
     {
         var g = Instantiate(modelPrefab, transform);
         g.name = "Model " + (models.Count + 1);
+        var mf = g.GetComponent<MeshFilter>();
+        var mesh = mf.sharedMesh;
+        // Create Deep copy of Mesh to no override it
+        mf.sharedMesh = new Mesh()
+        {
+            vertices = mesh.vertices,
+            triangles = mesh.triangles
+        };
         models.Add(g.GetComponent<Model>());
     }
 
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }

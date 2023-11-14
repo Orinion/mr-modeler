@@ -24,6 +24,8 @@ public class SelectionController : Singleton
     public HashSet<Triangle> SelectedTriangles = new();
     public HashSet<Face> SelectedFaces = new();
 
+    public bool drawDebugLines = false;
+
     public Vertex[] GetAllSelectedVertices()
     {
        return SelectedVertecies.Concat(SelectedEdges.SelectMany(e => new Vertex[] { e.Start, e.End }))
@@ -45,6 +47,15 @@ public class SelectionController : Singleton
         transform.SetPositionAndRotation(selectedtModel.transform.position, selectedtModel.transform.rotation);
     }
 
+    void OnDrawGizmosSelected()
+    {
+        if (!drawDebugLines)
+            return;
+        // Draw a yellow sphere at the transform's position
+        Gizmos.color = Color.red;
+        foreach(Vertex v in GetAllSelectedVertices())
+            Gizmos.DrawWireSphere(transform.TransformPoint(v.position), 0.01f);
+    }
     public void Clear()
     {
         SelectedVertecies.Clear();
