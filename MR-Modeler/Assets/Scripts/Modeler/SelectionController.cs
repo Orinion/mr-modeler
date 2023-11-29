@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.PlayerLoop;
 
 public enum SelectionMode
 {
@@ -51,10 +50,18 @@ public class SelectionController : Singleton
     {
         if (!drawDebugLines)
             return;
-        // Draw a yellow sphere at the transform's position
+
         Gizmos.color = Color.red;
-        foreach(Vertex v in GetAllSelectedVertices())
+        foreach(Vertex v in SelectedVertecies)
             Gizmos.DrawWireSphere(transform.TransformPoint(v.position), 0.01f);
+
+        foreach (Edge e in SelectedEdges)
+            Gizmos.DrawLine(transform.TransformPoint(e.Start.position), transform.TransformPoint(e.End.position));
+
+        Gizmos.color = Color.yellow;
+        foreach (Face f in SelectedFaces)
+            Gizmos.DrawWireSphere(transform.TransformPoint(f.Center()), 0.01f);
+
     }
     public void Clear()
     {
@@ -102,8 +109,12 @@ public class SelectionController : Singleton
         {
             case SelectionMode.Vertecies:
                 return m.vertices.Min(v => (v.position - position).magnitude);
+            case SelectionMode.Edges:
+                // TODO
+                
+                return 0;
             case SelectionMode.Triangles:
-                return m.trinagles.Min(t => (t.Center - position).magnitude);
+                return m.triangles.Min(t => (t.Center - position).magnitude);
             case SelectionMode.Faces:
                 return m.faces.Min(f => (f.Center() - position).magnitude);
             default:
@@ -117,13 +128,16 @@ public class SelectionController : Singleton
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-                SelectClosestVertecy(pos, dist);
+                var vert = selectedtModel.vertices.First(v => (v.position - pos).magnitude == dist);
+                SelectedVertecies.Add(vert);
                 break;
             case SelectionMode.Triangles:
-                SelectClosestTriangle(pos, dist);
+                var triangle = selectedtModel.triangles.First(t => (t.Center - pos).magnitude == dist);
+                SelectedTriangles.Add(triangle);
                 break;
             case SelectionMode.Faces:
-                SelectClosestFace(pos, dist);
+                var face = selectedtModel.faces.First(f => (f.Center() - pos).magnitude == dist);
+                SelectedFaces.Add(face);
                 break;
             default:
                 break;
@@ -131,24 +145,34 @@ public class SelectionController : Singleton
         UpdateSelectionMesh();
     }
 
-    public void SelectClosestFace(Vector3 position, float dist)
+
+    public void SelectClosestBox(Vector3 position1, Vector3 position2)
     {
-        var face = selectedtModel.faces.First(f => (f.Center() - position).magnitude == dist);
-        SelectedFaces.Add(face);
+        var posMin = Vector3.Min(position1, position2);
+        var posMax = Vector3.Max(position1, position2);
+        switch (selectionMode)
+        {
+            case SelectionMode.Vertecies:
+                var vertecies = selectedtModel.vertices.FindAll(v => Vector3.Min(posMin, v.position) == posMin
+                && Vector3.Max(posMax, v.position) == posMax);
+                vertecies.All(v => SelectedVertecies.Add(v));
+                break;
+            case SelectionMode.Triangles:
+                var triangles = selectedtModel.triangles.ToList().FindAll(t => Vector3.Min(posMin, t.Center) == posMin
+                && Vector3.Max(posMax, t.Center) == posMax);
+                triangles.All(t => SelectedTriangles.Add(t));
+                break;
+            case SelectionMode.Faces:
+                var faces = selectedtModel.faces.FindAll(f => Vector3.Min(posMin, f.Center()) == posMin
+                && Vector3.Max(posMax, f.Center()) == posMax);
+                faces.All(t => SelectedFaces.Add(t));
+                break;
+            default:
+                break;
+        }
+        UpdateSelectionMesh();
     }
 
-    public void SelectClosestTriangle(Vector3 position, float dist)
-    {
-        var triangle = selectedtModel.trinagles.First(t => (t.Center - position).magnitude == dist);
-        SelectedTriangles.Add(triangle);
-    }
-
-
-    public void SelectClosestVertecy(Vector3 position, float dist)
-    {
-        var vert = selectedtModel.vertices.First(v => (v.position - position).magnitude == dist);
-        SelectedVertecies.Add(vert);
-    }
     void Awake()
     {
         GetComponent<MeshFilter>().sharedMesh = new Mesh();

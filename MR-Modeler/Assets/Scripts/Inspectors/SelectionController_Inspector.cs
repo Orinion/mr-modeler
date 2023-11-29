@@ -8,6 +8,8 @@ public class SelectionController_Inspector : Editor
 {
     private static GameObject selectHelper;
     public static bool autoSelect = false;
+    public static bool startBoxSelect = false;
+    public static Vector3 boxSelect1 = Vector3.zero;
     public static float distaneStreshhold = 0.2f;
     public override void OnInspectorGUI()
     {
@@ -54,10 +56,30 @@ public class SelectionController_Inspector : Editor
                 var pos = selectHelper.transform.localPosition;
                 controller.SelectClosest(pos);
             }
+
+            if (!startBoxSelect) { 
+                if (GUILayout.Button("Start BoxSelect"))
+                {
+                    startBoxSelect = true;
+                    boxSelect1 = selectHelper.transform.localPosition;
+                }
+            }
+            else
+            {
+                if (GUILayout.Button("End BoxSelect"))
+                {
+                    startBoxSelect = false;
+                    var pos2 = selectHelper.transform.localPosition;
+                    controller.SelectClosestBox(boxSelect1, pos2);
+                }
+            }
+
             if (GUILayout.Button("End Select"))
             {
                 Destroy(selectHelper);
                 selectHelper = null;
+                startBoxSelect = false;
+                autoSelect = false;
             }
         }
 

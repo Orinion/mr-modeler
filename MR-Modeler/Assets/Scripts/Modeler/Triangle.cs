@@ -7,6 +7,7 @@ public class Triangle
     public Face face = null;
     public Vertex v1, v2, v3;
     public Vertex[] Vertecies => new Vertex[] { v1, v2, v3 };
+    public Edge[] Edges => new Edge[] {v1.GetEdge(v2), v2.GetEdge(v3), v3.GetEdge(v1) };
 
     public Triangle(Vertex v1, Vertex v2, Vertex v3)
     {
@@ -27,6 +28,14 @@ public class Triangle
         v1.triangles.Add(this);
         v2.triangles.Add(this);
         v3.triangles.Add(this);
+        
+        if(v1.GetEdge(v2) == null)
+            new Edge(v1, v2);
+        if (v2.GetEdge(v3) == null)
+             new Edge(v2, v3);
+        if (v3.GetEdge(v1) == null)
+            new Edge(v3, v1);
+
     }
     public bool Connected(Vertex v) => v1 == v || v2 == v || v3 == v;
     public bool Connected(Triangle t) => (t.Connected(v1)?1:0) + (t.Connected(v2) ? 1 : 0) + (t.Connected(v3) ? 1 : 0) == 2;

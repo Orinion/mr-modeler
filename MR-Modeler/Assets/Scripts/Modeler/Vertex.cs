@@ -18,6 +18,10 @@ public class Vertex
 
     public Vertex(Vector3 position, int index) { this.position = position; this.index = index; }
     public void setIndex(int index) { this.index = index;}
+    public Edge GetEdge(Vertex n)
+    {
+        return edges.FirstOrDefault(e => e.Start == n || e.End == n);
+    }
 
     public Face[] Faces()
     {

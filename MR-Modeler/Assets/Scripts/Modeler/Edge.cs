@@ -14,6 +14,9 @@ public class Edge
     {
         this.Start = start;
         this.End = end;
+
+        Start.edges.Add(this);
+        End.edges.Add(this);
     }
 
     public bool Connects(Vertex vertex) => Start == vertex || End == vertex;

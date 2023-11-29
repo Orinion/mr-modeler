@@ -50,6 +50,11 @@ public class Face
         t.face = this;
     }
 
+    public void Remove(Vertex v)
+    {
+        triangles.RemoveAll(t => t.Connected(v));
+    }
+
     public bool Compatible(Triangle t)
     {
         // Always compatible with first triangle
