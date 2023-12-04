@@ -4,7 +4,10 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MenuTestScene.unity
+    guid: 69df963bdc11b1c42ada4691fb3d35d8
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 3490097a813bd3f48aac56491defabd4, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 5b529b3153d3d4a478a4697b4987f6e7, type: 2}
