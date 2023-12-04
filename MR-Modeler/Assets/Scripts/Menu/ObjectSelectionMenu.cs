@@ -1,18 +1,96 @@
-using System.Collections;
-using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ObjectSelectionMenu : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    [SerializeField]
+    ToggleGroup objectToggleGroup;
+    [SerializeField]
+    GameObject TogglePrefab;
+
+    [SerializeField]
+    ModelController controller;
+
+    [SerializeField]
+    Toggle VisibilityButton;
+    [SerializeField]
+    Toggle LockButton;
+    [SerializeField]
+    Button DeleteButton;
+    [SerializeField]
+    Button AddButton;
+    [SerializeField]
+    TMP_Text objectsStats;
+
+    private void UpdateObjects()
     {
-        
+        // Destroy old
+        foreach (Transform child in objectToggleGroup.transform)
+            Destroy(child.gameObject);
+        // Add new with listener
+        if (controller.models.Count == 0) return;
+        for (int i = 0; i < controller.models.Count; i++)
+        {
+            var g = Instantiate(TogglePrefab, objectToggleGroup.transform);
+            var m = controller.models[i];
+            g.GetComponentInChildren<TMP_Text>().text = m.name;
+            var index = i;
+            g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>
+            {
+                if (!value) return;
+                controller.selected = index;
+                UpdateSelected();
+            });
+        }
+        var t = objectToggleGroup.GetComponentsInChildren<Toggle>()[controller.selected];
+        t.Select();
+        UpdateSelected();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void UpdateSelected()
     {
-        
+        var m = controller.SelectedModel;
+        VisibilityButton.GetComponentInChildren<TMP_Text>().text = m.isVisible ? "Hide" : "Show";
+        VisibilityButton.isOn = m.isVisible;
+        LockButton.GetComponentInChildren<TMP_Text>().text = m.isLocked ? "Unlock" : "Lock";
+        LockButton.isOn = m.isLocked;
+        objectsStats.text = string.Format("Selected: {0}, {1}V {2}F {3}T {4}SE", m.name, m.vertices.Count, m.faces.Count, m.TriangleCount, m.singleEdges.Count);
     }
+
+    void DeleteSelected()
+    {
+        controller.RemoveSelectedModel();
+        UpdateObjects();
+    }
+    void AddObject()
+    {
+        controller.AddModel();
+        UpdateObjects();
+    }
+    void ChangeVisibility(bool value)
+    {
+        controller.SelectedModel.isVisible = value;
+        UpdateSelected();
+    }
+    void ChangeLocked(bool value)
+    {
+        controller.SelectedModel.isLocked = value;
+        UpdateSelected();
+    }
+
+    public void OnEnable()
+    {
+        UpdateObjects();
+    }
+
+    public void Start()
+    {
+        UpdateObjects();
+        DeleteButton.onClick.AddListener(DeleteSelected);
+        AddButton.onClick.AddListener(AddObject);
+        VisibilityButton.onValueChanged.AddListener(ChangeVisibility);
+        LockButton.onValueChanged.AddListener(ChangeLocked);
+    }
+
 }

@@ -11,7 +11,7 @@ public enum SelectionMode
     Faces,
 }
 
-public class SelectionController : Singleton
+public class SelectionController : MonoBehaviour
 {
     public SelectionMode selectionMode = SelectionMode.Vertecies;
     private Mesh mesh => GetComponent<MeshFilter>().sharedMesh;

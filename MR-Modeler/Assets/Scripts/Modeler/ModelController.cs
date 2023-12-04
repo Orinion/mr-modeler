@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ModelController : Singleton
+public class ModelController : MonoBehaviour
 {
     public List<Model> models = new List<Model>();
     public int selected = 0;
@@ -58,6 +58,14 @@ public class ModelController : Singleton
             triangles = mesh.triangles
         };
         models.Add(g.GetComponent<Model>());
+    }
+
+    public void RemoveSelectedModel()
+    {
+        var old = SelectedModel;
+        models.RemoveAt(selected);
+        Destroy(old);
+        selected = 0;
     }
 
 }

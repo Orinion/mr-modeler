@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,16 +12,22 @@ public class HeaderController : MonoBehaviour
 
     ToggleGroup menuSelector;
 
-    public void Start()
+    public void Awake()
     {
         menuSelector = GetComponentInChildren<ToggleGroup>();
         var toggles = menuSelector.GetComponentsInChildren<Toggle>();
-        for(int i = 0; i < toggles.Length; i++)
+        for (int i = 0; i < toggles.Length; i++)
         {
             var index = i; // Remember index in local var for listener
-            toggles[index].onValueChanged.AddListener((value) => { SetMenuActive(index, value); });
-            SetMenuActive(i, toggles[i].isOn);
+            toggles[i].onValueChanged.AddListener((value) => { SetMenuActive(index, value); });
         }
+    }
+
+    public void Start()
+    {
+        var toggles = menuSelector.GetComponentsInChildren<Toggle>();
+        for(int i = 0; i < toggles.Length; i++)
+            SetMenuActive(i, toggles[i].isOn);
     }
 
     private void SetMenuActive(int index, bool active)
@@ -40,7 +43,6 @@ public class HeaderController : MonoBehaviour
             case 2:
                 MrMenuCanvas.SetActive(active);
                 break;
-
         }
     }
  
