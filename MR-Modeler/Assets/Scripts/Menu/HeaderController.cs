@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,27 +13,35 @@ public class HeaderController : MonoBehaviour
     [SerializeField]
     GameObject MrMenuCanvas;
 
-    [SerializeField]
     ToggleGroup menuSelector;
 
-    private void Start()
+    public void Start()
     {
+        menuSelector = GetComponentInChildren<ToggleGroup>();
         var toggles = menuSelector.GetComponentsInChildren<Toggle>();
-        toggles[0].onValueChanged.AddListener((value)=>{ ObjectMenuCanvas.SetActive(value); });
-        toggles[1].onValueChanged.AddListener((value) => { ToolMenuCanvas.SetActive(value); });
-        toggles[2].onValueChanged.AddListener((value) => { MrMenuCanvas.SetActive(value); });
+        for(int i = 0; i < toggles.Length; i++)
+        {
+            var index = i; // Remember index in local var for listener
+            toggles[index].onValueChanged.AddListener((value) => { SetMenuActive(index, value); });
+            SetMenuActive(i, toggles[i].isOn);
+        }
     }
 
-    void UpdateMenus()
+    private void SetMenuActive(int index, bool active)
     {
-        var toggles = menuSelector.GetComponentsInChildren<Toggle>();
-        ObjectMenuCanvas.SetActive(toggles[0].isOn);
-        ToolMenuCanvas.SetActive(toggles[1].isOn);
-        MrMenuCanvas.SetActive(toggles[2].isOn);
+        switch(index)
+        {
+            case 0:
+                ObjectMenuCanvas.SetActive(active);
+                break;
+            case 1:
+                ToolMenuCanvas.SetActive(active);
+                break;
+            case 2:
+                MrMenuCanvas.SetActive(active);
+                break;
+
+        }
     }
-  
-    void FixedUpdate()
-    {
-        //UpdateMenus();
-    }
+ 
 }
