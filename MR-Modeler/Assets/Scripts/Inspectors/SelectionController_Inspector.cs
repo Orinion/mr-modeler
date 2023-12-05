@@ -70,7 +70,7 @@ public class SelectionController_Inspector : Editor
                 {
                     startBoxSelect = false;
                     var pos2 = selectHelper.transform.localPosition;
-                    controller.SelectClosestBox(boxSelect1, pos2);
+                    controller.SelectBox(boxSelect1, pos2);
                 }
             }
 

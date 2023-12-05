@@ -36,6 +36,7 @@ public class ObjectSelectionMenu : MonoBehaviour
             var m = controller.models[i];
             g.GetComponentInChildren<TMP_Text>().text = m.name;
             var index = i;
+            g.GetComponent<Toggle>().group = objectToggleGroup;
             g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>
             {
                 if (!value) return;
@@ -66,6 +67,7 @@ public class ObjectSelectionMenu : MonoBehaviour
     void AddObject()
     {
         controller.AddModel();
+        controller.LoadModelFromFilter();
         UpdateObjects();
     }
     void ChangeVisibility(bool value)
@@ -84,9 +86,8 @@ public class ObjectSelectionMenu : MonoBehaviour
         UpdateObjects();
     }
 
-    public void Start()
+    public void Awake()
     {
-        UpdateObjects();
         DeleteButton.onClick.AddListener(DeleteSelected);
         AddButton.onClick.AddListener(AddObject);
         VisibilityButton.onValueChanged.AddListener(ChangeVisibility);

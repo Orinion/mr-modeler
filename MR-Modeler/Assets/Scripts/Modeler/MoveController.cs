@@ -15,7 +15,7 @@ public class MoveController : MonoBehaviour
     public void StartTracking(Transform t)
     {
         movingObject = t;
-        lastPosition = t.localPosition;
+        lastPosition = t.position;
     }
 
     public void StopTracking()
@@ -49,7 +49,7 @@ public class MoveController : MonoBehaviour
         if (!isTracking)
             return;
         // update position
-        var newPosition = movingObject.transform.localPosition;
+        var newPosition = movingObject.position;
         if (newPosition == lastPosition) return;
         var newMovement = newPosition - lastPosition;
         lastPosition = newPosition;

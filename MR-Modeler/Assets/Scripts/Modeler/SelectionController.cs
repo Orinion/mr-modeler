@@ -9,6 +9,7 @@ public enum SelectionMode
     Edges,
     Triangles,
     Faces,
+    NONE
 }
 
 public class SelectionController : MonoBehaviour
@@ -23,6 +24,8 @@ public class SelectionController : MonoBehaviour
     public HashSet<Triangle> SelectedTriangles = new();
     public HashSet<Face> SelectedFaces = new();
 
+    public int SelectionCount => SelectedFaces.Count + SelectedTriangles.Count 
+        + SelectedEdges.Count + SelectedVertecies.Count;
     public bool drawDebugLines = false;
 
     public Vertex[] GetAllSelectedVertices()
@@ -69,6 +72,7 @@ public class SelectionController : MonoBehaviour
         SelectedEdges.Clear();
         SelectedTriangles.Clear();
         SelectedFaces.Clear();
+        UpdateSelectionMesh();
     }
 
     public void UpdateSelectionMesh()
@@ -146,7 +150,7 @@ public class SelectionController : MonoBehaviour
     }
 
 
-    public void SelectClosestBox(Vector3 position1, Vector3 position2)
+    public void SelectBox(Vector3 position1, Vector3 position2)
     {
         var posMin = Vector3.Min(position1, position2);
         var posMax = Vector3.Max(position1, position2);

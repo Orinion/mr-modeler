@@ -118,6 +118,14 @@ public class Model : MonoBehaviour
         }
     }
 
+    public void RemoveTriangle(Triangle t)
+    {
+        if (t.face.triangles.Count > 1)
+            t.face.triangles.Remove(t);
+        else
+            faces.Remove(t.face);
+    }
+
     public void AddVertexToNearestFace(Vector3 position)
     {
         // Find closest Face

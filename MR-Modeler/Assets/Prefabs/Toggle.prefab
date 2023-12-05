@@ -321,7 +321,7 @@ MonoBehaviour:
   onValueChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_IsOn: 1
+  m_IsOn: 0
 --- !u!222 &8148263166906720428
 CanvasRenderer:
   m_ObjectHideFlags: 0
