@@ -6,7 +6,13 @@ public class BoxSelectionTool : ToolInterface
 
     SelectionController controller;
 
-    Vector3 start;
+    Vector3 start = Vector3.zero;
+
+    [SerializeField]
+    GameObject prefab;
+
+    Vector3 rhand => OVRInput.GetLocalControllerPosition(OVRInput.Controller.RHand);
+    GameObject preview;
 
     // Called when the Tool is selected
     public override void OnSelect()
@@ -25,26 +31,33 @@ public class BoxSelectionTool : ToolInterface
     {
         if (OVRInput.GetDown(OVRInput.Button.PrimaryHandTrigger))
         {
-            start = OVRInput.GetLocalControllerPosition(OVRInput.Controller.RHand);
+            start = rhand;
+            preview = Instantiate(prefab, transform);
         }
-        if (OVRInput.GetUp(OVRInput.Button.PrimaryHandTrigger))
+        if(preview)
         {
-            var end = OVRInput.GetLocalControllerPosition(OVRInput.Controller.RHand);
-            controller.SelectBox(start, end);
+            var hand = rhand;
+            var posMin = Vector3.Min(start, hand);
+            var posMax = Vector3.Max(start, hand);
+            preview.transform.position = posMin;
+            preview.transform.localScale = posMax - posMin;
+            if (OVRInput.GetUp(OVRInput.Button.PrimaryHandTrigger))
+            {
+                controller.SelectBox(posMin, posMax);
+                Destroy(preview);
+                preview = null;
+            }
         }
+       
         if (OVRInput.GetDown(OVRInput.Button.One))
-        {
-            controller.selectionMode = (SelectionMode)(((int)controller.selectionMode + 1) % (int)SelectionMode.NONE);
-        }
+            controller.selectionMode = (SelectionMode)(((int)controller.selectionMode + 1) % (int)SelectionMode.NONE);        
         if (OVRInput.GetDown(OVRInput.Button.Two))
-        {
-            controller.Clear();
-        }
+            controller.Clear();        
     }
 
     public override string GetInfoText()
     {
-        return "BoxSelect Mode(A):" + controller.selectionMode.ToString() + " Clear(B), Selected:" + controller.SelectionCount;
+        return "BoxSelect Mode(A):" + controller.selectionMode.ToString() + " Clear(B), Selecting:"+ (preview != null).ToString() +" Selected:" + controller.SelectionCount;
     }
 
 }

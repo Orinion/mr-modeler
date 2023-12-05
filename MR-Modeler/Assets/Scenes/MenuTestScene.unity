@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.44202876, g: 0.45022064, b: 0.47379428, a: 1}
+  m_IndirectSpecularColor: {r: 0.44202837, g: 0.4502243, b: 0.4737963, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -1115,6 +1115,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f6c80df790640742bae9c7a3bd4ea47, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &124710531 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4519461025698783881, guid: fbfc588a949bb1a42b20e5bddc4cf8cf, type: 3}
+  m_PrefabInstance: {fileID: 3597954127442772763}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &151065026
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5458,7 +5463,7 @@ GameObject:
   - component: {fileID: 1002765356}
   - component: {fileID: 1002765355}
   m_Layer: 0
-  m_Name: MoveTool
+  m_Name: MoveSelectionTool
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6916,6 +6921,7 @@ MonoBehaviour:
   - {fileID: 1822162890}
   - {fileID: 46432351}
   - {fileID: 1002765355}
+  - {fileID: 1722314566}
   currentTool: {fileID: 0}
   togglePrefab: {fileID: 8148263166906720432, guid: f6b04516508c26642a76c23984ad1946, type: 3}
   toolsToggleGroup: {fileID: 362856658288281010}
@@ -6939,6 +6945,7 @@ Transform:
   - {fileID: 46432350}
   - {fileID: 891425309}
   - {fileID: 1002765356}
+  - {fileID: 1722314565}
   m_Father: {fileID: 0}
   m_RootOrder: 5
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8692,6 +8699,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1681240195}
   m_CullTransparentMesh: 1
+--- !u!1 &1722314564
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1722314565}
+  - component: {fileID: 1722314566}
+  m_Layer: 0
+  m_Name: MoveObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1722314565
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1722314564}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1387962663}
+  m_RootOrder: 5
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1722314566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1722314564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1978e3d6dbed1d04e802c4ddc9c23840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  controllerPos: {fileID: 124710531}
 --- !u!1 &1723934487
 GameObject:
   m_ObjectHideFlags: 0
@@ -9380,6 +9432,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38e172b57943a5d4396b14047b76c4d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  prefab: {fileID: 3537733895126656941, guid: a96d56ab7fb02074b89d2b0b77fd810b, type: 3}
 --- !u!1 &1842950547
 GameObject:
   m_ObjectHideFlags: 0

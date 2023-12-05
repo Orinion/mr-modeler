@@ -56,7 +56,7 @@ public class MoveController : MonoBehaviour
         // Apply to vertecies
         var vs = selection.GetAllSelectedVertices();
         foreach (Vertex v in vs)
-            v.position += newMovement;
+            v.position += model.transform.InverseTransformVector(newMovement);
         // Check for new faces
         foreach (Vertex v in vs)
         {

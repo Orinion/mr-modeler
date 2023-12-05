@@ -152,24 +152,25 @@ public class SelectionController : MonoBehaviour
 
     public void SelectBox(Vector3 position1, Vector3 position2)
     {
+        var m = selectedtModel;
         var posMin = Vector3.Min(position1, position2);
         var posMax = Vector3.Max(position1, position2);
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-                var vertecies = selectedtModel.vertices.FindAll(v => Vector3.Min(posMin, v.position) == posMin
-                && Vector3.Max(posMax, v.position) == posMax);
+                var vertecies = selectedtModel.vertices.FindAll(v => Vector3.Min(posMin, v.GlobalPosition(m)) == posMin
+                && Vector3.Max(posMax, v.GlobalPosition(m)) == posMax);
                 vertecies.All(v => SelectedVertecies.Add(v));
                 break;
             case SelectionMode.Triangles:
-                var triangles = selectedtModel.triangles.ToList().FindAll(t => Vector3.Min(posMin, t.Center) == posMin
-                && Vector3.Max(posMax, t.Center) == posMax);
+                var triangles = selectedtModel.triangles.ToList().FindAll(t => Vector3.Min(posMin, m.transform.TransformPoint(t.Center)) == posMin
+                && Vector3.Max(posMax, m.transform.TransformPoint(t.Center)) == posMax);
                 triangles.All(t => SelectedTriangles.Add(t));
                 break;
             case SelectionMode.Faces:
-                var faces = selectedtModel.faces.FindAll(f => Vector3.Min(posMin, f.Center()) == posMin
-                && Vector3.Max(posMax, f.Center()) == posMax);
-                faces.All(t => SelectedFaces.Add(t));
+                var faces = selectedtModel.faces.FindAll(f => Vector3.Min(posMin, m.transform.TransformPoint(f.Center())) == posMin
+                && Vector3.Max(posMax, m.transform.TransformPoint(f.Center())) == posMax);
+                faces.All(f => SelectedFaces.Add(f));
                 break;
             default:
                 break;
