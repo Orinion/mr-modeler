@@ -20,18 +20,22 @@ public class ToolController : MonoBehaviour
     [SerializeField]
     Button SelectButton;
 
+
     [SerializeField]
     TMP_Text ToolInfo;
+    [SerializeField]
+    TMP_Text ButtonInfo;
 
     private int selectedToolIndex = -1;
 
     // Update is called once per frame
     void Update()
     {
-        if(currentTool != null)
+        if (currentTool != null)
         {
             currentTool.OnUpdate();
             ToolInfo.text = currentTool.GetInfoText();
+            ButtonInfo.text = "Buttons: " + currentTool.GetButtonText();
         }
         else
             ToolInfo.text = "No Tool selected";

@@ -31,11 +31,13 @@ public class Triangle
         
         if(v1.GetEdge(v2) == null)
             new Edge(v1, v2);
+        v1.GetEdge(v2).SetDirEdge(v1, v2, this);
         if (v2.GetEdge(v3) == null)
              new Edge(v2, v3);
+        v2.GetEdge(v3).SetDirEdge(v2, v3, this);
         if (v3.GetEdge(v1) == null)
             new Edge(v3, v1);
-
+        v3.GetEdge(v1).SetDirEdge(v3, v1, this);
     }
     public bool Connected(Vertex v) => v1 == v || v2 == v || v3 == v;
     public bool Connected(Triangle t) => (t.Connected(v1)?1:0) + (t.Connected(v2) ? 1 : 0) + (t.Connected(v3) ? 1 : 0) == 2;

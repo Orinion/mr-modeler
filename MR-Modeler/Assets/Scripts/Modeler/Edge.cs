@@ -7,11 +7,14 @@ public class Edge
     public Vertex Start;
     public Vertex End;
 
-    public Triangle leftT;
-    public Triangle rightT;
+    private Triangle leftT = null;// has directional-edge End->Start
+    private Triangle rightT = null;// has directional-edge Start->End
 
     public Edge(Vertex start, Vertex end)
     {
+        Debug.Assert(start != null);
+        Debug.Assert(end != null);
+
         this.Start = start;
         this.End = end;
 
@@ -19,6 +22,21 @@ public class Edge
         End.edges.Add(this);
     }
 
+    public Triangle GetRight(Vertex start)
+    {
+        if (start == Start)
+            return rightT; 
+        else 
+            return leftT;
+    }
+
+    public void SetDirEdge(Vertex Start, Vertex End, Triangle t)
+    {
+        if(this.Start == Start && this.End == End) 
+            rightT = t;
+        if (this.Start == End && this.End == Start)
+            leftT = t;
+    }
     public bool Connects(Vertex vertex) => Start == vertex || End == vertex;
     public Vector3 Center => (Start.position + End.position) / 2;
     public Vector3 Direction => End.position - Start.position;

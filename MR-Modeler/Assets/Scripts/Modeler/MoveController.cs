@@ -62,7 +62,7 @@ public class MoveController : MonoBehaviour
         {
             foreach(var t in v.triangles.ToArray())
             {
-                model.CheckTriangleFace(t);
+                //model.CheckTriangleFace(t);
             }
         }
         modelC.SendModelToFilter();

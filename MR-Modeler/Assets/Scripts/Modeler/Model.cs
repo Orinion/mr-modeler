@@ -31,10 +31,11 @@ public class Model : MonoBehaviour
         ModelName = transform.name;
     }
 
-    public void AddVertex(Vector3 position)
+    public Vertex AddVertex(Vector3 position)
     {
         Vertex v = new(position, vertices.Count);
         vertices.Add(v);
+        return v;
     }
 
     public void RemoveVertex(Vertex v)
@@ -124,6 +125,8 @@ public class Model : MonoBehaviour
             t.face.triangles.Remove(t);
         else
             faces.Remove(t.face);
+        foreach (var v in t.Vertecies)
+            v.triangles.Remove(t);
     }
 
     public void AddVertexToNearestFace(Vector3 position)

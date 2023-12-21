@@ -10,7 +10,6 @@ public class SelectionController_Inspector : Editor
     public static bool autoSelect = false;
     public static bool startBoxSelect = false;
     public static Vector3 boxSelect1 = Vector3.zero;
-    public static float distaneStreshhold = 0.2f;
     public override void OnInspectorGUI()
     {
         var controller = target.GetComponent<SelectionController>();
@@ -50,7 +49,6 @@ public class SelectionController_Inspector : Editor
         else
         {
             autoSelect = EditorGUILayout.Toggle("Auto Select", autoSelect);
-            distaneStreshhold = EditorGUILayout.Slider("Min Dist", distaneStreshhold, 0.1f, 0.5f);
             if (GUILayout.Button("Select Nearest"))
             {
                 var pos = selectHelper.transform.localPosition;

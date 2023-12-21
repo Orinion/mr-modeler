@@ -27,4 +27,9 @@ public abstract class ToolInterface : MonoBehaviour
     public virtual string GetInfoText() { 
         return "No Info";
     }
+
+    public virtual string GetButtonText()
+    {
+        return "No Buttons";
+    }
 }

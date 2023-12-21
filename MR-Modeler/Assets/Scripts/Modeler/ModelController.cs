@@ -11,7 +11,12 @@ public class ModelController : MonoBehaviour
     [SerializeField]
     public GameObject modelPrefab;
 
+    [SerializeField]
+    public Mesh[] MeshPrefabs;
     public Model SelectedModel => models.Count > selected && selected >= 0 ? models[selected] : null;
+
+    [SerializeField]
+    GameObject vertexPrefab;
 
     public void LoadModelFromFilter()
     {
@@ -43,6 +48,12 @@ public class ModelController : MonoBehaviour
         m.Clear();
         m.vertices = model.vertices.Select(v => v.position).ToArray();
         m.triangles = model.faces.SelectMany(v => v.triangles).SelectMany(t => t.Indecies).ToArray();
+
+        foreach (Transform child in model.transform)
+            Destroy(child.gameObject);
+        foreach (Vertex v in model.vertices)
+            if (v.triangles.Count < 3)
+                Instantiate(vertexPrefab, model.transform).transform.position = model.transform.TransformPoint(v.position);
     }
 
     public void AddModel()
@@ -58,13 +69,14 @@ public class ModelController : MonoBehaviour
             triangles = mesh.triangles
         };
         models.Add(g.GetComponent<Model>());
+        selected = models.Count - 1;
     }
 
     public void RemoveSelectedModel()
     {
         var old = SelectedModel;
         models.RemoveAt(selected);
-        Destroy(old);
+        Destroy(old.gameObject);
         selected = 0;
     }
 

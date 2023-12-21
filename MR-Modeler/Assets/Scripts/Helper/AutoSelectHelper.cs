@@ -10,11 +10,7 @@ public class AutoSelectHelper : MonoBehaviour
     {
         if(SelectionController_Inspector.autoSelect)
         {
-            var dist = Controller.getClosestDistance(transform.localPosition);
-            if (dist < SelectionController_Inspector.distaneStreshhold)
-            {
-                Controller.SelectClosest(transform.localPosition);
-            }
+           Controller.SelectClosest(transform.localPosition);
         }
     }
 }

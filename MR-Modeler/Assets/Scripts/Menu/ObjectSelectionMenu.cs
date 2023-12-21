@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,6 +7,8 @@ public class ObjectSelectionMenu : MonoBehaviour
 {
     [SerializeField]
     ToggleGroup objectToggleGroup;
+    [SerializeField]
+    ToggleGroup prefabToggleGroup;
     [SerializeField]
     GameObject TogglePrefab;
 
@@ -23,6 +26,7 @@ public class ObjectSelectionMenu : MonoBehaviour
     [SerializeField]
     TMP_Text objectsStats;
 
+    private Mesh selectedMesh = null;
     private void UpdateObjects()
     {
         // Destroy old
@@ -67,6 +71,12 @@ public class ObjectSelectionMenu : MonoBehaviour
     void AddObject()
     {
         controller.AddModel();
+        if (selectedMesh)
+            controller.SelectedModel.GetComponent<MeshFilter>().sharedMesh = new Mesh()
+            {
+                vertices = selectedMesh.vertices,
+                triangles = selectedMesh.triangles
+            };
         controller.LoadModelFromFilter();
         UpdateObjects();
     }
@@ -86,8 +96,30 @@ public class ObjectSelectionMenu : MonoBehaviour
         UpdateObjects();
     }
 
+    private void UpdatePrefabs()
+    {
+        foreach (Transform child in prefabToggleGroup.transform)
+            Destroy(child.gameObject);
+
+        for (int i = 0; i < controller.MeshPrefabs.Length; i++)
+        {
+            var g = Instantiate(TogglePrefab, prefabToggleGroup.transform);
+            var m = controller.MeshPrefabs[i];
+            g.GetComponentInChildren<TMP_Text>().text = m?.name;
+            var index = i;
+            g.GetComponent<Toggle>().group = prefabToggleGroup;
+            g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>
+            {
+                if (value)
+                    selectedMesh = m;
+            });
+        }
+        selectedMesh = controller.MeshPrefabs[0];
+    }
+
     public void Awake()
     {
+        UpdatePrefabs();
         DeleteButton.onClick.AddListener(DeleteSelected);
         AddButton.onClick.AddListener(AddObject);
         VisibilityButton.onValueChanged.AddListener(ChangeVisibility);

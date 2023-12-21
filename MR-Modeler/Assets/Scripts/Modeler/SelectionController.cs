@@ -1,14 +1,15 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public enum SelectionMode
 {
-    All,
     Vertecies,
     Edges,
     Triangles,
     Faces,
+    All,
     NONE
 }
 
@@ -23,6 +24,10 @@ public class SelectionController : MonoBehaviour
     public HashSet<Edge> SelectedEdges = new();
     public HashSet<Triangle> SelectedTriangles = new();
     public HashSet<Face> SelectedFaces = new();
+
+    [SerializeField]
+    public GameObject VertexHighlightPrefab;
+    public List<GameObject> VertecyHighlighters = new();
 
     public int SelectionCount => SelectedFaces.Count + SelectedTriangles.Count 
         + SelectedEdges.Count + SelectedVertecies.Count;
@@ -99,6 +104,17 @@ public class SelectionController : MonoBehaviour
                 tris.Add(new Vector3[] { tri.v1.position, tri.v2.position, tri.v3.position });
         var triangles = tris.SelectMany(vs => vs.Select(v => vertecies.IndexOf(v))); // convert to index
         m.triangles = triangles.ToArray();
+
+        // Create Highlighted Vertecies
+        foreach(var v in VertecyHighlighters)
+            Destroy(v);
+        VertecyHighlighters.Clear();
+        foreach (var v in GetAllSelectedVertices())
+        {
+            var h = Instantiate(VertexHighlightPrefab, transform);
+            h.transform.localPosition = v.position;
+            VertecyHighlighters.Add(h);
+        }
     }
 
     public float getDistance(Model m, Vector3 localPosition, Vector3 position)
@@ -106,7 +122,10 @@ public class SelectionController : MonoBehaviour
         return (localPosition+m.transform.position - position).magnitude;
     }
 
-    public float getClosestDistance(Vector3 position)
+    /**
+     * Get closest Distance object to local position
+     */
+    private float getClosestDistance(Vector3 position)
     {
         var m = selectedtModel;
         switch (selectionMode)
@@ -114,9 +133,7 @@ public class SelectionController : MonoBehaviour
             case SelectionMode.Vertecies:
                 return m.vertices.Min(v => (v.position - position).magnitude);
             case SelectionMode.Edges:
-                // TODO
-                
-                return 0;
+                return m.edges.Min(e => (e.Center - position).magnitude);
             case SelectionMode.Triangles:
                 return m.triangles.Min(t => (t.Center - position).magnitude);
             case SelectionMode.Faces:
@@ -126,22 +143,74 @@ public class SelectionController : MonoBehaviour
         }
     }
 
-    public void SelectClosest(Vector3 pos)
+    public Vertex GetClosestVertex(Vector3 pos)
     {
+        Debug.Assert(selectionMode == SelectionMode.Vertecies);
+        pos = selectedtModel.transform.InverseTransformPoint(pos);
         var dist = getClosestDistance(pos);
+        return selectedtModel.vertices.First(v => (v.position - pos).magnitude == dist);
+    }
+
+    public Edge GetClosestEdge(Vector3 pos)
+    {
+        Debug.Assert(selectionMode == SelectionMode.Edges);
+        pos = selectedtModel.transform.InverseTransformPoint(pos);
+        var dist = getClosestDistance(pos);
+        return selectedtModel.edges.First(v => (v.Center - pos).magnitude == dist);
+    }
+
+    public Triangle GetClosestTriangle(Vector3 pos)
+    {
+        Debug.Assert(selectionMode == SelectionMode.Triangles);
+        pos = selectedtModel.transform.InverseTransformPoint(pos);
+        var dist = getClosestDistance(pos);
+        return selectedtModel.triangles.First(t => (t.Center - pos).magnitude == dist);
+    }
+
+    public Face GetClosestFace(Vector3 pos)
+    {
+        Debug.Assert(selectionMode == SelectionMode.Faces);
+        pos = selectedtModel.transform.InverseTransformPoint(pos);
+        var dist = getClosestDistance(pos);
+        return selectedtModel.faces.First(f => (f.Center() - pos).magnitude == dist);
+    }
+
+    private Vector3 GetClosestVector(Vector3 pos)
+    {
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-                var vert = selectedtModel.vertices.First(v => (v.position - pos).magnitude == dist);
-                SelectedVertecies.Add(vert);
+                return GetClosestVertex(pos).position;
+                case SelectionMode.Edges:
+                return GetClosestEdge(pos).Center;
+            case SelectionMode.Triangles:
+                return GetClosestTriangle(pos).Center;
+            case SelectionMode.Faces:
+                return GetClosestFace(pos).Center();
+            default:
+                return Vector3.zero;
+        }
+    }
+    public Vector3 GetClosestGlobalVector(Vector3 pos)
+    {
+        return selectedtModel.transform.TransformPoint(GetClosestVector(pos));
+    }
+
+    public void SelectClosest(Vector3 pos)
+    {
+        switch (selectionMode)
+        {
+            case SelectionMode.Vertecies:
+                SelectedVertecies.Add(GetClosestVertex(pos));
+                break;
+            case SelectionMode.Edges:
+                SelectedEdges.Add(GetClosestEdge(pos));
                 break;
             case SelectionMode.Triangles:
-                var triangle = selectedtModel.triangles.First(t => (t.Center - pos).magnitude == dist);
-                SelectedTriangles.Add(triangle);
+                SelectedTriangles.Add(GetClosestTriangle(pos));
                 break;
             case SelectionMode.Faces:
-                var face = selectedtModel.faces.First(f => (f.Center() - pos).magnitude == dist);
-                SelectedFaces.Add(face);
+                SelectedFaces.Add(GetClosestFace(pos));
                 break;
             default:
                 break;
