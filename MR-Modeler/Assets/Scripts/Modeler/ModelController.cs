@@ -18,6 +18,15 @@ public class ModelController : MonoBehaviour
     [SerializeField]
     GameObject vertexPrefab;
 
+    [SerializeField]
+    Material lineMaterial;
+
+    [SerializeField]
+    Material WireFrameMRTK;
+    public bool useMRTKwireframe = false;
+
+    [SerializeField]
+    Color lineColor;
     public void LoadModelFromFilter()
     {
         var model = SelectedModel;
@@ -54,6 +63,27 @@ public class ModelController : MonoBehaviour
         foreach (Vertex v in model.vertices)
             if (v.triangles.Count < 3)
                 Instantiate(vertexPrefab, model.transform).transform.position = model.transform.TransformPoint(v.position);
+        if (useMRTKwireframe) /// CHANGE FOR TESTING
+            model.GetComponent<MeshRenderer>().material = WireFrameMRTK;
+        else
+            foreach (Edge e in model.edges)
+            {
+                var lr = new GameObject("LineRenderer - AddTool");
+                lr.transform.parent = model.transform;
+                var lineRenderer = lr.AddComponent<LineRenderer>();
+                lineRenderer.widthMultiplier = 0.002f;
+                lineRenderer.material = lineMaterial;
+                Gradient gradient = new Gradient();
+                gradient.SetKeys(
+                    new GradientColorKey[] { new GradientColorKey(lineColor, 0.0f), new GradientColorKey(lineColor, 1.0f) },
+                    new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(1f, 1.0f) }
+                );
+                lineRenderer.colorGradient = gradient;
+                lineRenderer.loop = false;
+                lineRenderer.positionCount = 2;
+                lineRenderer.SetPosition(0, model.transform.TransformPoint(e.Start.position));
+                lineRenderer.SetPosition(1, model.transform.TransformPoint(e.End.position));
+            }
     }
 
     public void AddModel()

@@ -10,7 +10,7 @@ public class ModelController_Inspector : Editor
     public void DrawModelMenu(ModelController controller, Model m)
     {
 
-        EditorGUILayout.LabelField(string.Format("Selected: {0}, {1}V {2}F {3}T {4}SE", m.name, m.vertices.Count, m.faces.Count, m.TriangleCount, m.singleEdges.Count));
+        EditorGUILayout.LabelField(string.Format("Selected: {0}, {1}V {2}F {3}T {4}E", m.name, m.vertices.Count, m.faces.Count, m.TriangleCount, m.edges.Length));
         m.isVisible = GUILayout.Toggle(m.isVisible, "Visible");
         m.isLocked = GUILayout.Toggle(m.isLocked, "Locked");
         EditorGUILayout.BeginHorizontal("box");

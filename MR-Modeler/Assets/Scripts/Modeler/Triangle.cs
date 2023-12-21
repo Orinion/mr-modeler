@@ -18,7 +18,17 @@ public class Triangle
         v2.triangles.Add(this);
         v3.triangles.Add(this);
 
+        if (v1.GetEdge(v2) == null)
+            new Edge(v1, v2);
+        v1.GetEdge(v2).SetDirEdge(v1, v2, this);
+        if (v2.GetEdge(v3) == null)
+            new Edge(v2, v3);
+        v2.GetEdge(v3).SetDirEdge(v2, v3, this);
+        if (v3.GetEdge(v1) == null)
+            new Edge(v3, v1);
+        v3.GetEdge(v1).SetDirEdge(v3, v1, this);
     }
+
     public Triangle(Face face, Vertex v1, Vertex v2, Vertex v3)
     {
         this.face = face;
