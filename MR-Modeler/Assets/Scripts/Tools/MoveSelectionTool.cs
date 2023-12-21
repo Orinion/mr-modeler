@@ -72,6 +72,7 @@ public class MoveSelectionTool : ToolInterface
             {
                 var diff = controllerPos.transform.position - lastPos;
                 model.transform.position += diff;
+                modelC.SendModelToFilter();
                 lastPos = controllerPos.transform.position;
             }
             if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
