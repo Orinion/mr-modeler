@@ -69,9 +69,7 @@ public class AddTool : ToolInterface
                 case SelectionMode.Triangles:
                     var vs = FindVsForTriangle();
                     var ps = vs.Select(v => model.transform.TransformPoint(v.position)).ToArray();
-                    Debug.Log(vs.Length);
                     lineRenderer.SetPositions(vs.Select(v => model.transform.TransformPoint(v.position)).ToArray());
-                    Debug.Log(lineRenderer.positionCount);
                     var p = (vs[0].position + vs[1].position + vs[2].position) / 3;
                     closestPreview.transform.position = model.transform.TransformPoint(p);
                     break;

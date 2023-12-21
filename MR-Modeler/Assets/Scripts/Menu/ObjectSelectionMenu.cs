@@ -78,6 +78,7 @@ public class ObjectSelectionMenu : MonoBehaviour
                 triangles = selectedMesh.triangles
             };
         controller.LoadModelFromFilter();
+        controller.SendModelToFilter();
         UpdateObjects();
     }
     void ChangeVisibility(bool value)
