@@ -42,10 +42,10 @@ public class ModelController_Inspector : Editor
         EditorGUILayout.LabelField(string.Format("{0} Models", controller.models.Count));
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("R"))
-            controller.transform.localScale = Vector3.one;
-        controller.transform.localScale = Vector3.one * EditorGUILayout.Slider("Global Zoom:",controller.transform.localScale.x, 0.1f, 10f);
+            controller.Zoom = 1f;
+        controller.Zoom =  EditorGUILayout.Slider("Global Zoom:",controller.Zoom, 0.1f, 10f);
         EditorGUILayout.EndHorizontal ();
-        controller.selected = EditorGUILayout.IntSlider("Selected: ",controller.selected, 0, controller.models.Count-1);
+        controller.Selected = EditorGUILayout.IntSlider("Selected: ",controller.Selected, 0, controller.models.Count-1);
         // content
         if (controller.SelectedModel == null)
         {
@@ -59,6 +59,8 @@ public class ModelController_Inspector : Editor
         if (GUILayout.Button("Add Model"))
             controller.AddModel();
 
+        if (GUILayout.Button("Remove Model"))
+            controller.RemoveSelectedModel();
         GUILayout.Space(50);
 
         DrawDefaultInspector();

@@ -1,5 +1,4 @@
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,22 +36,23 @@ public class ObjectSelectionMenu : MonoBehaviour
         for (int i = 0; i < controller.models.Count; i++)
         {
             var g = Instantiate(TogglePrefab, objectToggleGroup.transform);
-            var m = controller.models[i];
-            g.GetComponentInChildren<TMP_Text>().text = m.name;
+            g.GetComponentInChildren<TMP_Text>().text = controller.models[i].name;
+            var t = g.GetComponent<Toggle>();
+            t.group = objectToggleGroup;
+            t.isOn = i == controller.Selected;
             var index = i;
-            g.GetComponent<Toggle>().group = objectToggleGroup;
-            g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>
+            t.onValueChanged.AddListener((bool value) =>
             {
-                if (!value) return;
-                controller.selected = index;
-                UpdateSelected();
+                if (value) SelectModel(index);
             });
         }
-        var t = objectToggleGroup.GetComponentsInChildren<Toggle>()[controller.selected];
-        t.Select();
         UpdateSelected();
     }
-
+    void SelectModel(int index)
+    {
+        controller.Selected = index;
+        UpdateSelected();
+    }
     private void UpdateSelected()
     {
         var m = controller.SelectedModel;
@@ -71,12 +71,19 @@ public class ObjectSelectionMenu : MonoBehaviour
     void AddObject()
     {
         controller.AddModel();
+        var m = controller.SelectedModel;
         if (selectedMesh)
-            controller.SelectedModel.GetComponent<MeshFilter>().sharedMesh = new Mesh()
+            m.meshFilter.sharedMesh = new Mesh()
             {
                 vertices = selectedMesh.vertices,
                 triangles = selectedMesh.triangles
             };
+        // Spawn at hand that didnt press the Button
+        if (Vector3.Distance(AddButton.transform.position, HandPosition.Instance.lPos) > Vector3.Distance(AddButton.transform.position, HandPosition.Instance.rPos))
+            m.transform.position = HandPosition.Instance.lPos;
+        else
+            m.transform.position = HandPosition.Instance.rPos;
+
         controller.LoadModelFromFilter();
         controller.SendModelToFilter();
         UpdateObjects();
@@ -85,11 +92,13 @@ public class ObjectSelectionMenu : MonoBehaviour
     {
         controller.SelectedModel.isVisible = value;
         UpdateSelected();
+        controller.SendModelToFilter();
     }
     void ChangeLocked(bool value)
     {
         controller.SelectedModel.isLocked = value;
         UpdateSelected();
+        controller.SendModelToFilter();
     }
 
     public void OnEnable()
@@ -107,7 +116,6 @@ public class ObjectSelectionMenu : MonoBehaviour
             var g = Instantiate(TogglePrefab, prefabToggleGroup.transform);
             var m = controller.MeshPrefabs[i];
             g.GetComponentInChildren<TMP_Text>().text = m?.name;
-            var index = i;
             g.GetComponent<Toggle>().group = prefabToggleGroup;
             g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>
             {

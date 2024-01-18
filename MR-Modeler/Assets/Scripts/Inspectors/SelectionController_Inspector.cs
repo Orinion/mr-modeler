@@ -28,8 +28,6 @@ public class SelectionController_Inspector : Editor
         if(mesh)
             EditorGUILayout.LabelField(string.Format("Selection Mesh: {0}V {1}T", mesh.vertexCount, mesh.triangles.Length / 3));
 
-        controller.selectionMode = (SelectionMode)EditorGUILayout.EnumPopup(controller.selectionMode);
-
         if (GUILayout.Button("Clear"))
             controller.Clear();
 

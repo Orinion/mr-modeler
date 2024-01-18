@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,47 +9,72 @@ public class MrMenu : MonoBehaviour
 {
     [SerializeField]
     Button MR_Toggle;
+    [SerializeField]
+    Button Walls_Toggle;
+
+    [SerializeField]
+    Slider Zoom;
+    [SerializeField]
+    TMP_Text ZoomValueText;
 
     [SerializeField]
     GameObject VR_Background;
     [SerializeField]
     OVRSceneManager VR_SceneManager;
 
-    private bool isMREnabled = true;
+    public bool isMREnabled = false;
 
-    // Depth occlusion for scene objects
-    OVRScenePrefabOverride override_prefab;
-    OVRSceneAnchor PlanePrefab;
-    OVRSceneAnchor VolumePrefab;
+    [SerializeField]
+    Material[] RoomMaterials;
+    private int currentMaterialIndedx = 0;
 
+    public static MrMenu instance;
+    MrMenu() { instance = this; }
     // Start is called before the first frame update
     public void Start()
     {
-        override_prefab = VR_SceneManager.PrefabOverrides[0];
-        PlanePrefab = VR_SceneManager.PlanePrefab;
-        VolumePrefab = VR_SceneManager.VolumePrefab;
-        MR_Toggle.onClick.AddListener(() => { TogggleMR(); });
-        TogggleMR();
+        MR_Toggle.onClick.AddListener(() => { isMREnabled = !isMREnabled; UpdateMR(); });
+        if(VR_SceneManager.LoadSceneModel())
+            UpdateMR();
+        Walls_Toggle.onClick.AddListener(() => { TogggleWalls(); });
+        Zoom.onValueChanged.AddListener(UpdateZoom);
     }
 
-    public void TogggleMR()
+    void UpdateZoom(float zoom)
     {
-        isMREnabled = !isMREnabled;
-        VR_Background.SetActive(!isMREnabled);
-        VR_SceneManager.GetComponent<OVRPassthroughLayer>().enabled = isMREnabled;
+        float zoomValue = (float)Math.Pow(2f, zoom - 1f) - 1f; 
         if (!isMREnabled)
         {
-            VR_SceneManager.PlanePrefab = null;
-            VR_SceneManager.VolumePrefab = null;
-            VR_SceneManager.PrefabOverrides.RemoveAt(0);
+            ModelController.Instance.Zoom = zoomValue;
+            ZoomValueText.text = string.Format(zoomValue >= 1.5f  ? "{0:N2}" : "{0:N3}", zoomValue);
         }
         else
         {
-            VR_SceneManager.PlanePrefab = PlanePrefab;
-            VR_SceneManager.VolumePrefab = VolumePrefab;
-            VR_SceneManager.PrefabOverrides.Add(override_prefab);
+            Zoom.value = 2f;
+            ZoomValueText.text = "1.0f";
         }
-           
+    }
+
+    public void UpdateMR()
+    {
+        VR_Background.SetActive(!isMREnabled);
+        VR_SceneManager.GetComponent<OVRPassthroughLayer>().enabled = isMREnabled;
+        RoomMeshHelper.Instance?.gameObject.SetActive(isMREnabled);
+        Zoom.interactable = !isMREnabled;
+        UpdateZoom(Zoom.value);
+        ModelController.Instance.UpdateAllMeshes();
+    }
+
+    public void TogggleWalls()
+    {
+        var roomMesh = RoomMeshHelper.Instance;
+        currentMaterialIndedx = (currentMaterialIndedx + 1) % RoomMaterials.Length;
+        bool wireframe = RoomMaterials[currentMaterialIndedx].name.Contains("Wireframe");
+        
+        roomMesh.meshRenderer.enabled = !wireframe;
+        roomMesh.wireframeRenderer.enabled = wireframe;
+        if(!wireframe)
+            roomMesh.meshRenderer.material = RoomMaterials[currentMaterialIndedx];
     }
 
 }

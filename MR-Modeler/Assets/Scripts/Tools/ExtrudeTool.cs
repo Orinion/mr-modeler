@@ -5,13 +5,14 @@ using UnityEngine;
 
 public class ExtrudeTool : ToolInterface
 {
-    public override string ToolName => "Extrude Tool";
+    public override string ToolName => "Extrude";
+    public override SelectionMode[] SupportedModes => new SelectionMode[]{
+        SelectionMode.Triangles};
 
     private ModelController controller => FindObjectOfType<ModelController>();
     private SelectionController selectionC => FindObjectOfType<SelectionController>();
     private Model model => controller.SelectedModel;
-    private Vector3 handR => OVRInput.GetLocalControllerPosition(OVRInput.Controller.RHand);
-
+    
     private GameObject closestPreview;
 
     // Called when the Tool is selected
@@ -58,7 +59,7 @@ public class ExtrudeTool : ToolInterface
     // Update is called once per frame
     public override void OnUpdate()
     {
-        if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+        if (hand.TriggerDown)
         {
             //Start preview
             closestPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
@@ -70,17 +71,17 @@ public class ExtrudeTool : ToolInterface
             {
                 case SelectionMode.Triangles:
                 case SelectionMode.Faces:
-                    closestPreview.transform.position = selectionC.GetClosestGlobalVector(handR);
+                    closestPreview.transform.position = selectionC.GetClosestGlobalVector(hand.triggerPos);
                     break;
             }
         }
-        if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
+        if (hand.TriggerUp)
         {
             // Add to model
             switch(selectionC.selectionMode)
             {
                 case SelectionMode.Triangles:
-                    Extrude(selectionC.GetClosestTriangle(handR));
+                    Extrude(selectionC.GetClosestTriangle(hand.triggerPos));
                     break;
                 case SelectionMode.Faces:
                     break;
@@ -100,6 +101,6 @@ public class ExtrudeTool : ToolInterface
     }
     public override string GetButtonText()
     {
-        return "Closest: (Grip)";
+        return "Closest: (Trigger)";
     }
 }

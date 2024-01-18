@@ -41,4 +41,5 @@ public class Edge
     public Vector3 Center => (Start.position + End.position) / 2;
     public Vector3 Direction => End.position - Start.position;
     public int[] Indecies => new int[] { Start.index, End.index };
+    public Vertex[] vertices => new Vertex[] {Start, End};
 }

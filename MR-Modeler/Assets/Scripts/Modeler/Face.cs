@@ -27,6 +27,12 @@ public class Face
      */
     public Vertex[] BorderVertices() => triangles.SelectMany(t => t.Vertecies).GroupBy(v => v).
         Where(g => g.Count() == 1).Select(g => g.First()).ToArray();
+    /**
+     * Get Edges that are part of exactly one Triangle
+     */
+    public Edge[] BorderEdges() => triangles.SelectMany(t => t.Edges).GroupBy(e => e).
+       Where(g => g.Count() == 1).Select(g => g.First()).ToArray();
+
 
     public bool Connects(Vertex vertex) => triangles.Any(t => t.Connected(vertex));
 

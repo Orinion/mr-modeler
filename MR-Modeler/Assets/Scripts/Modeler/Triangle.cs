@@ -50,7 +50,10 @@ public class Triangle
         v3.GetEdge(v1).SetDirEdge(v3, v1, this);
     }
     public bool Connected(Vertex v) => v1 == v || v2 == v || v3 == v;
+    public bool Connects(Vertex v1, Vertex v2, Vertex v3) => Connected(v1) && Connected(v2) && Connected(v3);
     public bool Connected(Triangle t) => (t.Connected(v1)?1:0) + (t.Connected(v2) ? 1 : 0) + (t.Connected(v3) ? 1 : 0) == 2;
+    public bool Connected(Edge e) => Connected(e.Start) && Connected(e.End);
+
     public Vector3 Center => (v1.position + v2.position + v3.position) / 3;
     public Vector3 Normal => Vector3.Cross(v2.position - v1.position, v3.position - v1.position);
 

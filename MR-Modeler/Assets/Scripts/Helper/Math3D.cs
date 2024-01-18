@@ -2,26 +2,10 @@ using UnityEngine;
 using System.Collections;
 using System;
 
+// Greg Lukosek 2015
+// https://github.com/GregLukosek/3DMath/tree/master
 public class Math3d : MonoBehaviour
 {
-
-    private static Transform tempChild = null;
-    private static Transform tempParent = null;
-
-    public static void Init()
-    {
-        tempChild = (new GameObject("Math3d_TempChild")).transform;
-        tempParent = (new GameObject("Math3d_TempParent")).transform;
-
-        tempChild.gameObject.hideFlags = HideFlags.HideAndDontSave;
-        DontDestroyOnLoad(tempChild.gameObject);
-
-        tempParent.gameObject.hideFlags = HideFlags.HideAndDontSave;
-        DontDestroyOnLoad(tempParent.gameObject);
-
-        //set the parent
-        tempChild.parent = tempParent;
-    }
 
 
     //increase or decrease the length of vector by size
@@ -462,38 +446,7 @@ public class Math3d : MonoBehaviour
         gameObjectInOut.transform.rotation = rotationA * Quaternion.Inverse(rotationB);
     }
 
-    //This function transforms one object as if it was parented to the other.
-    //Before using this function, the Init() function must be called
-    //Input: parentRotation and parentPosition: the current parent transform.
-    //Input: startParentRotation and startParentPosition: the transform of the parent object at the time the objects are parented.
-    //Input: startChildRotation and startChildPosition: the transform of the child object at the time the objects are parented.
-    //Output: childRotation and childPosition.
-    //All transforms are in world space.
-    public static void TransformWithParent(out Quaternion childRotation, out Vector3 childPosition, Quaternion parentRotation, Vector3 parentPosition, Quaternion startParentRotation, Vector3 startParentPosition, Quaternion startChildRotation, Vector3 startChildPosition)
-    {
-
-        childRotation = Quaternion.identity;
-        childPosition = Vector3.zero;
-
-        //set the parent start transform
-        tempParent.rotation = startParentRotation;
-        tempParent.position = startParentPosition;
-        tempParent.localScale = Vector3.one; //to prevent scale wandering
-
-        //set the child start transform
-        tempChild.rotation = startChildRotation;
-        tempChild.position = startChildPosition;
-        tempChild.localScale = Vector3.one; //to prevent scale wandering
-
-        //translate and rotate the child by moving the parent
-        tempParent.rotation = parentRotation;
-        tempParent.position = parentPosition;
-
-        //get the child transform
-        childRotation = tempChild.rotation;
-        childPosition = tempChild.position;
-    }
-
+   
     //With this function you can align a triangle of an object with any transform.
     //Usage: gameObjectInOut is the game object you want to transform.
     //alignWithVector, alignWithNormal, and alignWithPosition is the transform with which the triangle of the object should be aligned with.
@@ -518,14 +471,6 @@ public class Math3d : MonoBehaviour
         gameObjectInOut.transform.Translate(translateVector, Space.World);
     }
 
-
-    //Convert a position, direction, and normal vector to a transform
-    void VectorsToTransform(ref GameObject gameObjectInOut, Vector3 positionVector, Vector3 directionVector, Vector3 normalVector)
-    {
-
-        gameObjectInOut.transform.position = positionVector;
-        gameObjectInOut.transform.rotation = Quaternion.LookRotation(directionVector, normalVector);
-    }
 
     //This function finds out on which side of a line segment the point is located.
     //The point is assumed to be on a line created by linePoint1 and linePoint2. If the point is not on

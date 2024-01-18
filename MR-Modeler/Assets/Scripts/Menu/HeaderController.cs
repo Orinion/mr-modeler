@@ -9,6 +9,8 @@ public class HeaderController : MonoBehaviour
     GameObject ToolMenuCanvas;
     [SerializeField]
     GameObject MrMenuCanvas;
+    [SerializeField]
+    GameObject SaveCanvas;
 
     ToggleGroup menuSelector;
 
@@ -42,6 +44,9 @@ public class HeaderController : MonoBehaviour
                 break;
             case 2:
                 MrMenuCanvas.SetActive(active);
+                break;
+            case 3:
+                SaveCanvas.SetActive(active);
                 break;
         }
     }

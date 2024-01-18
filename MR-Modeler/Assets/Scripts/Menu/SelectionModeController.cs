@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,29 +16,52 @@ public class SelectionModeController : MonoBehaviour
     [SerializeField]
     TMP_Text SelectionText;
 
-    public SelectionController controller => FindAnyObjectByType<SelectionController>();
+    public SelectionController controller => SelectionController.Instance;
+    Dictionary<SelectionMode, Toggle> SelectionToggles = new();
+
+    public static SelectionModeController Instance;
+    SelectionModeController() { Instance = this; }
+
+    [SerializeField]
+    Color enabledColor = Color.blue;
+    [SerializeField]
+    Color disabledColor = Color.white;
 
     void InitListeners()
     {
+        controller.selectionMode = SelectionMode.Vertecies;
         var toggles = selectionModeToggleGroup.GetComponentsInChildren<Toggle>();
         foreach(SelectionMode mode in System.Enum.GetValues(typeof(SelectionMode)))
         {
             if(mode == SelectionMode.NONE) continue;
-
+            SelectionToggles[mode] = toggles[(int)mode];
             toggles[(int)mode].onValueChanged.AddListener((bool value) =>
             {
-                var my_mode = mode;
                 if (value)
                 {
-                    controller.Clear();
+                    //controller.Clear();
                     controller.selectionMode = mode;
                 }
             });
         }
-
         ClearButton.onClick.AddListener(ClearSelection);
     }
 
+    public void UpdateToggles(SelectionMode[] modes)
+    {
+        foreach(KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
+        {
+            var compatible = modes.Contains(pair.Key);
+            pair.Value.interactable = compatible;
+
+            pair.Value.GetComponentInChildren<Image>().color = compatible ? enabledColor : disabledColor;
+        }
+        if (!modes.Contains(controller.selectionMode))
+        {
+            // Select first compatible
+            SelectionToggles[modes[0]].Select();
+        }
+    }
     void ClearSelection()
     {
         controller.Clear();
@@ -58,7 +82,7 @@ public class SelectionModeController : MonoBehaviour
     }
     private void FixedUpdate()
     {
-        SelectionText.text = controller.SelectionCount.ToString();
+        SelectionText.text = GetCounts();
     }
 
     public void Awake()

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class MoveController : MonoBehaviour
@@ -32,13 +33,6 @@ public class MoveController : MonoBehaviour
         Gizmos.DrawWireSphere(movingObject.position, 0.01f);
     }
 
-
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
-
     // Update is called once per frame
     void FixedUpdate()
     {
@@ -58,13 +52,9 @@ public class MoveController : MonoBehaviour
         foreach (Vertex v in vs)
             v.position += model.transform.InverseTransformVector(newMovement);
         // Check for new faces
-        foreach (Vertex v in vs)
-        {
-            foreach(var t in v.triangles.ToArray())
-            {
-                //model.CheckTriangleFace(t);
-            }
-        }
+        foreach (var t in vs.SelectMany(v => v.triangles).Distinct().ToArray())
+            modelC.SelectedModel.CheckTriangleFace(t);
+
         modelC.SendModelToFilter();
         selection.UpdateSelectionMesh();
     }

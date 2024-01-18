@@ -1,40 +1,52 @@
+using Oculus.Interaction;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using static TreeEditor.TreeEditorHelper;
 
 public class MoveSelectionTool : ToolInterface
 {
-    public override string ToolName => "Move Tool";
+    public override string ToolName => "Move";
+    public override SelectionMode[] SupportedModes => new SelectionMode[]{
+        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
 
-    private enum moveType
+    private enum TargetType
     {
         Selection,
         Closest,
         Object
     }
-    private moveType mode = moveType.Object;
+    private enum MoveType
+    {
+        Relative,
+        Grab
+    }
+
+    private MoveType moveType = MoveType.Grab;
+    private TargetType mode = TargetType.Closest;
     private Model model;
-    [SerializeField]
-    GameObject controllerPos;
+
     ModelController modelC;
-    MoveController moveController;
     SelectionController selectionC;
 
     bool isMoving = false;
-    Vector3 lastPos = Vector3.zero;
+    //Vector3 lastPos = Vector3.zero;
+    Dictionary<Vertex, Vector3> vOffsets = new Dictionary<Vertex, Vector3>();
+    Pose objectOffset;
     Vertex[] vertices = null;
     // Called when the Tool is selected
     public override void OnSelect()
     {
-        moveController = FindObjectOfType<MoveController>();
         modelC = FindFirstObjectByType<ModelController>();
         model = modelC.SelectedModel;
         selectionC = FindObjectOfType<SelectionController>();
-
-        if(mode== moveType.Selection && selectionC.SelectionCount == 0)
-            mode = moveType.Object;
+        if (selectionC.SelectionCount > 0)
+            mode = TargetType.Selection;
+        if (mode== TargetType.Selection && selectionC.SelectionCount == 0)
+            mode = TargetType.Object;
     }
 
     // Called when the Tool is unselected
@@ -43,87 +55,107 @@ public class MoveSelectionTool : ToolInterface
 
     }
 
+    Vector3 GetHandOffset(Vector3 position)
+    {
+        return Quaternion.Inverse(hand.triggerT.rotation) * (position - hand.triggerPos);
+    }
+    Pose GetHandOffset(Vector3 position, Quaternion rotation)
+    {
+        return new Pose(GetHandOffset(position), Quaternion.Inverse(hand.triggerT.rotation) * rotation);
+    }
+    Pose GetHandPoseUpdated(Pose offset)
+    {
+        return new Pose(GetHandPoseUpdated(offset.position), hand.triggerT.rotation * offset.rotation);
+    }
+    Vector3 GetHandPoseUpdated(Vector3 offset)
+    {
+        return hand.triggerPos + hand.triggerT.rotation * offset;
+    }
+
     // Update is called once per frame
     public override void OnUpdate()
     {
         if (OVRInput.GetDown(OVRInput.Button.One))
-            mode = (moveType)((((int)mode)+1) % 3);
+            mode = (TargetType)((((int)mode)+1) % 3);
 
-         if (mode == moveType.Selection) { 
-            // only move selected vertecies
-            if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
-            {
-                moveController.StartTracking(controllerPos.transform);
-            }
-            if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
-            {
-                moveController.StopTracking();
-            }
-        }
-        if (mode == moveType.Object)
+        if (OVRInput.GetDown(OVRInput.Button.Two))
+            moveType = (MoveType)((((int)moveType) + 1) % 2);
+
+        if (model.isLocked) return;
+
+        if (mode == TargetType.Object)
         {
             // Move model position
-            if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+            if (hand.TriggerDown)
             {
-                lastPos = controllerPos.transform.position;
+                objectOffset = GetHandOffset(model.transform.position, model.transform.rotation);
                 isMoving = true;
             }
             if (isMoving)
             {
-                var diff = controllerPos.transform.position - lastPos;
-                model.transform.position += diff;
+                var p = GetHandPoseUpdated(objectOffset);
+                model.transform.SetPose(p);                
                 modelC.SendModelToFilter();
-                lastPos = controllerPos.transform.position;
             }
-            if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
+            if (hand.TriggerUp)
             {
                 isMoving = false;
             }
         }
-        if (mode == moveType.Closest)
+        if (mode == TargetType.Closest || mode == TargetType.Selection)
         {
             // Move closest position
-            if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+            if (hand.TriggerDown)
             {
-                lastPos = controllerPos.transform.position;
                 isMoving = true; 
-                switch (selectionC.selectionMode)
-                {
-                    case SelectionMode.Vertecies:
-                        vertices = new Vertex[]{ selectionC.GetClosestVertex(lastPos)};
-                        break;
-                    case SelectionMode.Triangles:
-                        vertices = selectionC.GetClosestTriangle(lastPos).Vertecies;
-                        break;
-                    case SelectionMode.Faces:
-                        vertices = selectionC.GetClosestFace(lastPos).Vertices();
-                        break;
-                }
+                if(mode == TargetType.Selection)
+                    vertices = selectionC.GetAllSelectedVertices();
+                else
+                    switch (selectionC.selectionMode)
+                    {
+                        case SelectionMode.Vertecies:
+                            vertices = new Vertex[]{ selectionC.GetClosestVertex(hand.triggerPos) };
+                            break;
+                        case SelectionMode.Edges:
+                            vertices = selectionC.GetClosestEdge(hand.triggerPos).vertices;
+                            break;
+                        case SelectionMode.Triangles:
+                            vertices = selectionC.GetClosestTriangle(hand.triggerPos).Vertecies;
+                            break;
+                        case SelectionMode.Faces:
+                            vertices = selectionC.GetClosestFace(hand.triggerPos).Vertices();
+                            break;
+                    }
                 if (vertices == null)
                     isMoving = false;
+                else
+                    foreach (var v in vertices)
+                        vOffsets[v] = GetHandOffset(v.GlobalPosition(model));
             }
             if (isMoving)
             {
-                var diff = model.transform.InverseTransformVector(controllerPos.transform.position - lastPos);
                 foreach (var v in vertices)
-                    v.position += diff;
+                    v.position = model.transform.InverseTransformPoint(GetHandPoseUpdated(vOffsets[v]));
+                foreach (var t in vertices.SelectMany(v => v.triangles).Distinct().ToArray())
+                    modelC.SelectedModel.CheckTriangleFace(t);
                 modelC.SendModelToFilter();
-                lastPos = controllerPos.transform.position;
             }
-            if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
+            if (hand.TriggerUp)
             {
                 isMoving = false;
                 vertices = null;
+                vOffsets.Clear();
             }
         }
     }
 
     public override string GetInfoText()
     {
-        return "Mode: "+ mode.ToString() + " Moving: " + (moveController.isTracking || isMoving);
+        if (model.isLocked) return "Model is Locked";
+        return "Mode: "+ mode.ToString()+ "\n Type:" + moveType.ToString();
     }
     public override string GetButtonText()
     {
-        return "Move: (Grip), Mode: (A)";
+        return "Move: (Trigger), Mode: (A), Type: (B)";
     }
 }

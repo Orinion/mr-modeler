@@ -17,28 +17,31 @@ public class ToolController : MonoBehaviour
     ToggleGroup toolsToggleGroup;
     [SerializeField]
     Button AbortButton;
-    [SerializeField]
-    Button SelectButton;
 
+    [SerializeField]
+    GameObject ToolCanvas;
 
     [SerializeField]
     TMP_Text ToolInfo;
     [SerializeField]
     TMP_Text ButtonInfo;
 
-    private int selectedToolIndex = -1;
-
     // Update is called once per frame
     void Update()
     {
-        if (currentTool != null)
+        if (currentTool == null)
         {
-            currentTool.OnUpdate();
-            ToolInfo.text = currentTool.GetInfoText();
-            ButtonInfo.text = "Buttons: " + currentTool.GetButtonText();
-        }
-        else
             ToolInfo.text = "No Tool selected";
+            return;
+        }
+        if (!ToolCanvas.activeSelf)
+        {
+            UnSelect();
+            return;
+        }
+        currentTool.OnUpdate();
+        ToolInfo.text = currentTool.GetInfoText();
+        ButtonInfo.text = "Buttons: " + currentTool.GetButtonText();        
     }
 
     public void UnSelect()
@@ -49,16 +52,12 @@ public class ToolController : MonoBehaviour
         currentTool = null; 
     }
 
-    public void Select(string toolName)
+    public void Select(int index)
     {
+        if (currentTool == tools[index]) return;
         UnSelect();
-        currentTool = tools.First(t => t.ToolName.Equals(toolName));
-        currentTool.OnSelect();
-    }
-    public void Select()
-    {
-        UnSelect();
-        currentTool = tools[selectedToolIndex];
+        currentTool = tools[index];
+        SelectionModeController.Instance.UpdateToggles(currentTool.SupportedModes);
         currentTool.OnSelect();
     }
 
@@ -71,16 +70,18 @@ public class ToolController : MonoBehaviour
         for (int i = 0; i < tools.Length; i++)
         {
             var g = Instantiate(togglePrefab, toolsToggleGroup.transform);
-            var m = tools[i];
-            g.GetComponentInChildren<TMP_Text>().text = m.ToolName;
+            var tool = tools[i];
+            g.GetComponentInChildren<TMP_Text>().text = tool.ToolName;
             var index = i;
-            g.GetComponent<Toggle>().group = toolsToggleGroup;
-            g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>
+            var toggle = g.GetComponent<Toggle>();
+            toggle.group = toolsToggleGroup;
+            toggle.isOn = currentTool == tool;
+            toggle.onValueChanged.AddListener((bool value) =>
             {
                 if (value)
-                    selectedToolIndex = index;
+                    Select(index);    
                 else
-                    selectedToolIndex = -1;
+                    UnSelect();
             });
         }
     }
@@ -89,6 +90,5 @@ public class ToolController : MonoBehaviour
     {
         UpdateTools();
         AbortButton.onClick.AddListener(UnSelect);
-        SelectButton.onClick.AddListener(Select);
     }
 }

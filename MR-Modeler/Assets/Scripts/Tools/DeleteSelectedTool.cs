@@ -4,12 +4,13 @@ using UnityEngine;
 
 public class DeleteSelectedTool : ToolInterface
 {
-    public override string ToolName => "Delete Tool";
+    public override string ToolName => "Delete";
+    public override SelectionMode[] SupportedModes => new SelectionMode[]{
+        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
 
     private ModelController controller => FindObjectOfType<ModelController>();
     private SelectionController selectionC => FindObjectOfType<SelectionController>();
-    private Vector3 handR => OVRInput.GetLocalControllerPosition(OVRInput.Controller.RHand);
-
+   
     private GameObject closestPreview;
 
     // Called when the Tool is selected
@@ -46,34 +47,35 @@ public class DeleteSelectedTool : ToolInterface
             selectionC.Clear();
         }
 
-        if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+        if (hand.TriggerDown)
         {
             //Start preview
             closestPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
         }
+        var pos = hand.triggerPos;
         if(closestPreview != null)
         {
             // update preview
-            closestPreview.transform.position = selectionC.GetClosestGlobalVector(handR);
+            closestPreview.transform.position = selectionC.GetClosestGlobalVector(pos);
         }
-        if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
+        if (hand.TriggerUp)
         {
             // Apply to previewed closest object
             switch(selectionC.selectionMode)
             {
                 case SelectionMode.Vertecies:
-                    controller.SelectedModel.RemoveVertex(selectionC.GetClosestVertex(handR));
+                    controller.SelectedModel.RemoveVertex(selectionC.GetClosestVertex(pos));
                     break;
                 case SelectionMode.Edges:
-                    var edge = selectionC.GetClosestEdge(handR);
+                    var edge = selectionC.GetClosestEdge(pos);
                     controller.SelectedModel.RemoveTriangle(edge.GetRight(edge.Start));
                     controller.SelectedModel.RemoveTriangle(edge.GetRight(edge.End));
                     break;
                 case SelectionMode.Triangles:
-                    controller.SelectedModel.RemoveTriangle(selectionC.GetClosestTriangle(handR));
+                    controller.SelectedModel.RemoveTriangle(selectionC.GetClosestTriangle(pos));
                     break;
                 case SelectionMode.Faces:
-                    controller.SelectedModel.faces.Remove(selectionC.GetClosestFace(handR));
+                    controller.SelectedModel.faces.Remove(selectionC.GetClosestFace(pos));
                     break;
             }
 
@@ -90,6 +92,6 @@ public class DeleteSelectedTool : ToolInterface
     }
     public override string GetButtonText()
     {
-        return "Delete Selected: A, Delete Closest: (Grip)";
+        return "Delete Selected: A, Delete Closest: (Trigger)";
     }
 }

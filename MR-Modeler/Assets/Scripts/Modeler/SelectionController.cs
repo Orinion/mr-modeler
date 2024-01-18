@@ -16,10 +16,11 @@ public enum SelectionMode
 public class SelectionController : MonoBehaviour
 {
     public SelectionMode selectionMode = SelectionMode.Vertecies;
-    private Mesh mesh => GetComponent<MeshFilter>().sharedMesh;
+    private MeshFilter meshFilter;
+    private Mesh mesh => meshFilter.sharedMesh;
     private ModelController controller => GetComponentInParent<ModelController>();
     private Model selectedtModel => controller?.SelectedModel;
-    private int modelIndex = -1;
+    private Model lastModel = null;
     public HashSet<Vertex> SelectedVertecies = new();
     public HashSet<Edge> SelectedEdges = new();
     public HashSet<Triangle> SelectedTriangles = new();
@@ -33,6 +34,9 @@ public class SelectionController : MonoBehaviour
         + SelectedEdges.Count + SelectedVertecies.Count;
     public bool drawDebugLines = false;
 
+    public static SelectionController Instance;
+
+    SelectionController() { Instance = this; }
     public Vertex[] GetAllSelectedVertices()
     {
        return SelectedVertecies.Concat(SelectedEdges.SelectMany(e => new Vertex[] { e.Start, e.End }))
@@ -41,13 +45,12 @@ public class SelectionController : MonoBehaviour
     }
 
     void FixedUpdate() {
-        var m = selectedtModel;
-        if (m == null) return;
+        if (selectedtModel == null) return;
         // Reset Selection if model changed
-        if(modelIndex != controller.selected)
+        if(selectedtModel != lastModel)
         {
             Clear();
-            modelIndex = controller.selected;
+            lastModel = selectedtModel;
         }
         // Copy transform settings of current model for easy math
         transform.localScale = selectedtModel.transform.localScale;
@@ -198,6 +201,7 @@ public class SelectionController : MonoBehaviour
 
     public void SelectClosest(Vector3 pos)
     {
+        if (selectedtModel.vertices.Count == 0) return;
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
@@ -249,6 +253,7 @@ public class SelectionController : MonoBehaviour
 
     void Awake()
     {
-        GetComponent<MeshFilter>().sharedMesh = new Mesh();
+        meshFilter = GetComponent<MeshFilter>();
+        meshFilter.sharedMesh = new Mesh();
     }
 }

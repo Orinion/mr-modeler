@@ -5,11 +5,12 @@ using UnityEngine;
 
 public class MeasureDistanceTool : ToolInterface
 {
-    public override string ToolName => "Distance Tool";
+    public override string ToolName => "Distance";
+    public override SelectionMode[] SupportedModes => new SelectionMode[]{ SelectionMode.Vertecies, SelectionMode.Edges};
 
     private SelectionController selectionC => FindObjectOfType<SelectionController>();
-    private Vector3 handR => OVRInput.GetLocalControllerPosition(OVRInput.Controller.RHand);
-    private Vector3 pos => attatchToClosest ? selectionC.GetClosestGlobalVector(handR) : handR;
+    private Vector3 pos => attatchToClosest ? selectionC.GetClosestGlobalVector(hand.triggerPos) : hand.triggerPos;
+    private float zoom => ModelController.Instance.Zoom;
     private bool attatchToClosest = false;
     private GameObject startPreview;
 
@@ -41,29 +42,34 @@ public class MeasureDistanceTool : ToolInterface
         if(startPreview != null)
         {
             // Update preview position
-            last_distance = (startPreview.transform.position - pos).sqrMagnitude;
-            if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
+            last_distance = Vector3.Distance(startPreview.transform.position, pos) * zoom;
+            if (hand.TriggerUp)
             {               
                 // Cleanup
                 Destroy(startPreview);
                 startPreview = null;
             }
         }
-        else if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+        else if (hand.TriggerDown)
         {
             //Start preview
             startPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
             startPreview.transform.position = pos;
         }
-
     }
 
     public override string GetInfoText()
     {
-        return "Measured Disntance: " + last_distance;
+
+        bool cm = last_distance < 1f;
+        var distance = cm ? last_distance * 100 : last_distance;
+        var format = distance >= 10f ? "{0:N1}" : distance >= 1.5f ? "{0:N2}" : "{0:N3}";
+        return "Distance: " + string.Format(format, distance) + (cm ? "cm" : "m") + "\n"
+            + "Attatch: " + attatchToClosest;
     }
+
     public override string GetButtonText()
     {
-        return "Toggle Attatch: (A), Measure: (Grip)";
+        return "Toggle Attatch: (A), Measure: (Trigger)";
     }
 }

@@ -3,19 +3,21 @@ using UnityEngine;
 public class SelectClosestTool : ToolInterface
 {
 
-    public override string ToolName => "Select Tool";
+    public override string ToolName => "Select";
+    public override SelectionMode[] SupportedModes => new SelectionMode[]{
+        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces, SelectionMode.All};
 
     SelectionController controller;
 
-    Vector3 rhand => OVRInput.GetLocalControllerPosition(OVRInput.Controller.RHand);
     private GameObject closestPreview;
 
     private bool boxSelect = false;
 
     [SerializeField]
     GameObject boxSelectPrefab;
-    Vector3 box_start = Vector3.zero;
-    GameObject box_preview;
+
+    BoxPreviewHeper box_preview;
+
     // Called when the Tool is selected
     public override void OnSelect()
     {
@@ -44,35 +46,31 @@ public class SelectClosestTool : ToolInterface
             // Box Select
             if (box_preview)
             {
-                var hand = rhand;
-                var posMin = Vector3.Min(box_start, hand);
-                var posMax = Vector3.Max(box_start, hand);
-                box_preview.transform.position = posMin;
-                box_preview.transform.localScale = posMax - posMin;
-                if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
+                box_preview.UpdatePreview(hand.triggerPos);
+
+                if (hand.TriggerUp)
                 {
-                    controller.SelectBox(posMin, posMax);
+                    controller.SelectBox(box_preview.pos1, box_preview.pos2);
                     Destroy(box_preview);
                     box_preview = null;
                 }
             }
             else
             {
-                if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+                if (hand.TriggerDown)
                 {
-                    box_start = rhand;
-                    box_preview = Instantiate(boxSelectPrefab, transform);
+                    box_preview = Instantiate(boxSelectPrefab, transform).GetComponent<BoxPreviewHeper>();
+                    box_preview.StartPreview(hand.triggerPos);
                 }
             }
         }
         else
         { 
-            // Select Closest
-            
+            // Select Closest            
             if(closestPreview != null)
             {
-                closestPreview.transform.position = controller.GetClosestGlobalVector(rhand); 
-                if (OVRInput.GetUp(OVRInput.Button.SecondaryHandTrigger))
+                closestPreview.transform.position = controller.GetClosestGlobalVector(hand.triggerPos); 
+                if (hand.TriggerUp)
                 {
                     controller.SelectClosest(closestPreview.transform.position);
                     Destroy(closestPreview);
@@ -81,7 +79,7 @@ public class SelectClosestTool : ToolInterface
             }
             else
             {
-                if (OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+                if (hand.TriggerDown)
                 {
                     closestPreview = Instantiate(controller.VertexHighlightPrefab, transform);
                 }

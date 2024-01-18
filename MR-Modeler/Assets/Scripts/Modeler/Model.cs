@@ -23,12 +23,16 @@ public class Model : MonoBehaviour
 
     public Triangle[] triangles => faces.SelectMany(f => f.triangles).ToArray();
     public Edge[] edges => triangles.SelectMany(t => t.Edges).Distinct().Concat(singleEdges).ToArray();
+    public Edge[] border => faces.SelectMany(f => f.BorderEdges()).Distinct().Concat(singleEdges).ToArray();
     public int TriangleCount => faces.Select(f => f.triangles.Count).Sum();
-
+    public MeshFilter meshFilter;
+    public MeshRenderer meshRenderer;
 
     private void Awake()
     {
         ModelName = transform.name;
+        meshFilter = GetComponent<MeshFilter>();
+        meshRenderer = GetComponent<MeshRenderer>();
     }
 
     public Vertex AddVertex(Vector3 position)
@@ -90,7 +94,10 @@ public class Model : MonoBehaviour
         foreach (var v in t)
             if(!vertices.Contains(v))
                 vertices.Add(v);
-
+        // Check if triangle is part of single edge
+        var cEdges = singleEdges.FindAll(e => triangle.Connected(e)).ToArray();
+        foreach (var c in cEdges)
+            singleEdges.Remove(c);
         // Check if triangle is part of existing face
         var f = faces.Where(f => f.Compatible(triangle)).ToArray();
         var fc = f.Length;
@@ -157,8 +164,7 @@ public class Model : MonoBehaviour
     public Vertex FindVertex(Vector3 position) => vertices.Find(v => v.position == position);
     public Triangle FindTriangle(Vertex a, Vertex b, Vertex c)
     {
-        return faces.SelectMany(f => f.triangles)
-            .FirstOrDefault(t => t.Connected(a) && t.Connected(b) && t.Connected(c));
+        return triangles.FirstOrDefault(t =>  t.Connects(a, b, c));
     }
 
     public void AddEdge(Vertex u, Vertex v) {

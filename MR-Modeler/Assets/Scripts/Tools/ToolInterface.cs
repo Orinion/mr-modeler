@@ -1,3 +1,4 @@
+using Oculus.Interaction;
 using UnityEngine;
 /**
 * Abstract class for each tool to have a streamlined interface 
@@ -5,6 +6,12 @@ using UnityEngine;
 public abstract class ToolInterface : MonoBehaviour
 {
     public abstract string ToolName { get; }
+    public abstract SelectionMode[] SupportedModes { get; }
+    protected HandPosition hand => HandPosition.Instance;
+    protected Vector3 handR => hand.rPos;
+    protected Vector3 handL => hand.lPos;
+
+
 
     // Called when the Tool is selected
     public virtual void OnSelect()

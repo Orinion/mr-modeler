@@ -6,7 +6,7 @@ using UnityEngine;
 public class ModelController : MonoBehaviour
 {
     public List<Model> models = new List<Model>();
-    public int selected = 0;
+    private int selected = 0;
 
     [SerializeField]
     public GameObject modelPrefab;
@@ -15,9 +15,30 @@ public class ModelController : MonoBehaviour
     public Mesh[] MeshPrefabs;
     public Model SelectedModel => models.Count > selected && selected >= 0 ? models[selected] : null;
 
+    public int Selected
+    {
+        get => selected;
+        set
+        {
+            if(selected == value) return;
+            var previous = selected;
+            selected = value;
+            UpdateMesh(models[previous]);
+            UpdateMesh(models[selected]);
+        }
+    }
+
     [SerializeField]
     GameObject vertexPrefab;
 
+    [SerializeField]
+    Material SelectedModelMaterial;
+
+    [SerializeField]
+    Material unselectedModelMaterial;
+
+    [SerializeField]
+    Material lockedMaterial;
     [SerializeField]
     Material lineMaterial;
 
@@ -27,10 +48,33 @@ public class ModelController : MonoBehaviour
 
     [SerializeField]
     Color lineColor;
+
+    public static ModelController Instance;
+    ModelController() { Instance = this; }
+    private float zoom = 1f;
+
+    public float Zoom { get => zoom;
+        set {
+            if(zoom == value) return;
+            zoom = value;
+            foreach(var model in models)
+            {
+                model.transform.localScale = Vector3.one * zoom;
+                UpdateMesh(model);
+            }
+        } 
+    }
+
+    public void UpdateAllMeshes() {
+        foreach (var model in models)
+        {
+            UpdateMesh(model);
+        }
+    }
     public void LoadModelFromFilter()
     {
         var model = SelectedModel;
-        var m = model.GetComponent<MeshFilter>().sharedMesh;
+        var m = model.meshFilter.sharedMesh;
 
         foreach(var v in m.vertices)
         {
@@ -50,45 +94,71 @@ public class ModelController : MonoBehaviour
             model.AddTriangle(t);
     }
 
-    public void SendModelToFilter()
+    private Material GetMaterial(Model model)
     {
-        var model = SelectedModel;
-        var m = model.GetComponent<MeshFilter>().sharedMesh;
-        m.Clear();
-        m.vertices = model.vertices.Select(v => v.position).ToArray();
-        m.triangles = model.faces.SelectMany(v => v.triangles).SelectMany(t => t.Indecies).ToArray();
+        if (useMRTKwireframe) /// CHANGE FOR TESTING
+            model.meshRenderer.material = WireFrameMRTK;
+        if (model.isLocked || MrMenu.instance.isMREnabled) return lockedMaterial;
+        if (model == SelectedModel) return SelectedModelMaterial;
+        return unselectedModelMaterial;
+    }
 
+    private void SetupLines(Transform t, Edge[] edges)
+    {
+        foreach (Edge e in edges)
+        {
+            var lr = new GameObject("LineRenderer - Edge");
+            lr.transform.parent = t;
+            var lineRenderer = lr.AddComponent<LineRenderer>();
+            lineRenderer.widthMultiplier = 0.001f;
+            lineRenderer.material = lineMaterial;
+            Gradient gradient = new Gradient();
+            gradient.SetKeys(
+                new GradientColorKey[] { new GradientColorKey(lineColor, 0.0f), new GradientColorKey(lineColor, 1.0f) },
+                new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(1f, 1.0f) }
+            );
+            lineRenderer.colorGradient = gradient;
+            lineRenderer.loop = false;
+            lineRenderer.positionCount = 2;
+            lineRenderer.SetPosition(0, t.TransformPoint(e.Start.position));
+            lineRenderer.SetPosition(1, t.TransformPoint(e.End.position));
+        }
+
+    }
+
+    public void UpdateMesh(Model model)
+    {
+        if(model == null) return;
+        var m = model.meshFilter.sharedMesh;
+        bool isSelected = model == SelectedModel;
+        m.Clear();
         foreach (Transform child in model.transform)
             Destroy(child.gameObject);
+        if (!model.isVisible) return;
+        m.vertices = model.vertices.Select(v => v.position).ToArray();
+        m.triangles = model.faces.SelectMany(v => v.triangles).SelectMany(t => t.Indecies).ToArray();
+        m.RecalculateBounds();
+        m.RecalculateNormals();
+
         foreach (Vertex v in model.vertices)
             if (v.triangles.Count < 3)
                 Instantiate(vertexPrefab, model.transform).transform.position = model.transform.TransformPoint(v.position);
-        if (useMRTKwireframe) /// CHANGE FOR TESTING
-            model.GetComponent<MeshRenderer>().material = WireFrameMRTK;
-        else
-            foreach (Edge e in model.edges)
-            {
-                var lr = new GameObject("LineRenderer - AddTool");
-                lr.transform.parent = model.transform;
-                var lineRenderer = lr.AddComponent<LineRenderer>();
-                lineRenderer.widthMultiplier = 0.002f;
-                lineRenderer.material = lineMaterial;
-                Gradient gradient = new Gradient();
-                gradient.SetKeys(
-                    new GradientColorKey[] { new GradientColorKey(lineColor, 0.0f), new GradientColorKey(lineColor, 1.0f) },
-                    new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(1f, 1.0f) }
-                );
-                lineRenderer.colorGradient = gradient;
-                lineRenderer.loop = false;
-                lineRenderer.positionCount = 2;
-                lineRenderer.SetPosition(0, model.transform.TransformPoint(e.Start.position));
-                lineRenderer.SetPosition(1, model.transform.TransformPoint(e.End.position));
-            }
+
+        model.meshRenderer.material = GetMaterial(model);
+
+        if (!model.isLocked)
+            SetupLines(model.transform, model.border);
+    }
+
+    public void SendModelToFilter()
+    {
+        UpdateMesh(SelectedModel);
     }
 
     public void AddModel()
     {
-        var g = Instantiate(modelPrefab, transform);
+        var g = Instantiate(modelPrefab, transform); 
+        g.transform.localScale = Vector3.one * zoom;
         g.name = "Model " + (models.Count + 1);
         var mf = g.GetComponent<MeshFilter>();
         var mesh = mf.sharedMesh;
@@ -99,7 +169,7 @@ public class ModelController : MonoBehaviour
             triangles = mesh.triangles
         };
         models.Add(g.GetComponent<Model>());
-        selected = models.Count - 1;
+        Selected = models.Count - 1;
     }
 
     public void RemoveSelectedModel()
@@ -108,6 +178,7 @@ public class ModelController : MonoBehaviour
         models.RemoveAt(selected);
         Destroy(old.gameObject);
         selected = 0;
+        UpdateMesh(SelectedModel);
     }
 
 }
