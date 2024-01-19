@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +27,7 @@ public class ObjectSelectionMenu : MonoBehaviour
     TMP_Text objectsStats;
 
     private Mesh selectedMesh = null;
+    private float prefabM = 0.2f;
     private void UpdateObjects()
     {
         // Destroy old
@@ -75,7 +77,7 @@ public class ObjectSelectionMenu : MonoBehaviour
         if (selectedMesh)
             m.meshFilter.sharedMesh = new Mesh()
             {
-                vertices = selectedMesh.vertices,
+                vertices = selectedMesh.vertices.Select(v=> v* prefabM).ToArray(),
                 triangles = selectedMesh.triangles
             };
         // Spawn at hand that didnt press the Button
