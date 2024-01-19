@@ -49,7 +49,8 @@ public class ToolController : MonoBehaviour
         if (currentTool == null)
             return;
         currentTool.OnUnSelect();
-        currentTool = null; 
+        currentTool = null;
+        UpdateTools();
     }
 
     public void Select(int index)

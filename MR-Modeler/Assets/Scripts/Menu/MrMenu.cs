@@ -1,6 +1,5 @@
+using Meta.XR.Depth;
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,7 +20,10 @@ public class MrMenu : MonoBehaviour
     GameObject VR_Background;
     [SerializeField]
     OVRSceneManager VR_SceneManager;
-
+    [SerializeField]
+    EnvironmentDepthOcclusionController depthOcclusion;
+    [SerializeField]
+    OVRPassthroughLayer passthroughlayer;
     public bool isMREnabled = false;
 
     [SerializeField]
@@ -34,8 +36,8 @@ public class MrMenu : MonoBehaviour
     public void Start()
     {
         MR_Toggle.onClick.AddListener(() => { isMREnabled = !isMREnabled; UpdateMR(); });
-        if(VR_SceneManager.LoadSceneModel())
-            UpdateMR();
+        VR_SceneManager.LoadSceneModel();
+        UpdateMR();
         Walls_Toggle.onClick.AddListener(() => { TogggleWalls(); });
         Zoom.onValueChanged.AddListener(UpdateZoom);
     }
@@ -57,11 +59,15 @@ public class MrMenu : MonoBehaviour
 
     public void UpdateMR()
     {
+        if(!isMREnabled)
+            depthOcclusion.EnableOcclusionType(OcclusionType.NoOcclusion);
         VR_Background.SetActive(!isMREnabled);
-        VR_SceneManager.GetComponent<OVRPassthroughLayer>().enabled = isMREnabled;
-        RoomMeshHelper.Instance?.gameObject.SetActive(isMREnabled);
+        passthroughlayer.enabled = isMREnabled;
+        //RoomMeshHelper.Instance?.gameObject.SetActive(isMREnabled);
         Zoom.interactable = !isMREnabled;
         UpdateZoom(Zoom.value);
+        if (isMREnabled)
+            depthOcclusion.EnableOcclusionType(OcclusionType.SoftOcclusion);
         ModelController.Instance.UpdateAllMeshes();
     }
 
@@ -71,7 +77,7 @@ public class MrMenu : MonoBehaviour
         currentMaterialIndedx = (currentMaterialIndedx + 1) % RoomMaterials.Length;
         bool wireframe = RoomMaterials[currentMaterialIndedx].name.Contains("Wireframe");
         
-        roomMesh.meshRenderer.enabled = !wireframe;
+        roomMesh.meshRenderer.enabled = currentMaterialIndedx>0; // Volume / Unselected only, 0=disable 
         roomMesh.wireframeRenderer.enabled = wireframe;
         if(!wireframe)
             roomMesh.meshRenderer.material = RoomMaterials[currentMaterialIndedx];

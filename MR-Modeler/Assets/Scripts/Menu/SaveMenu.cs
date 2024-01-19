@@ -28,14 +28,15 @@ public class SaveMenu : MonoBehaviour
         var mesh = model.meshFilter;
         var meshData = new MeshData(mesh);
         var p = Path.Combine(path, modelName);
-        if (File.Exists(p))
+        if (File.Exists(p+ ".3D"))
         {
             // Find alternative name
             int i = 1;
-            while (File.Exists(p +" "+ i) && i<10)
+            while (File.Exists(p +" "+ i+ ".3D") && i<10)
                 i++;
             p += " " + i;
         }
+        p += ".3D";
         if (!File.Exists(p))
         {
             File.WriteAllBytes(p, meshData.data);
@@ -59,13 +60,15 @@ public class SaveMenu : MonoBehaviour
             triangles = mesh.triangles
         };
         ModelController.Instance.LoadModelFromFilter();
+#if !UNITY_EDITOR
         File.Delete(selectedFile);
-
+#endif
         UpdatePrefabs();
     }
 
     public void Awake()
     {
+        selectedFile = "";
         UpdatePrefabs();
         SaveButton.onClick.AddListener(SaveModel);
         LoadButton.onClick.AddListener(LoadModel);
@@ -76,7 +79,7 @@ public class SaveMenu : MonoBehaviour
         foreach (Transform child in SavesGroup.transform)
             Destroy(child.gameObject);
 
-        foreach(var filePath in Directory.GetFiles(path))
+        foreach(var filePath in Directory.GetFiles(path, "*.3D"))
         {
             var g = Instantiate(TogglePrefab, SavesGroup.transform);
             g.GetComponentInChildren<TMP_Text>().text = Path.GetFileName(filePath);

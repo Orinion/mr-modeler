@@ -167,6 +167,11 @@ public class AddTool : ToolInterface
             } else if (v.Length == 4) {
                 Triangle t1 = model.FindTriangle(v[0], v[1], v[2]);
                 Triangle t2 = model.FindTriangle(v[2], v[3], v[0]);
+                if (t1 == null && t2 == null)
+                {
+                    t1 = model.FindTriangle(v[0], v[1], v[3]);
+                    t2 = model.FindTriangle(v[2], v[3], v[1]);
+                }
                 if (t1 != null && t2 != null)
                 {
                     // Combine to Plane

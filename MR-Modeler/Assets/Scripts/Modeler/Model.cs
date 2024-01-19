@@ -37,6 +37,8 @@ public class Model : MonoBehaviour
 
     public Vertex AddVertex(Vector3 position)
     {
+        if (FindVertex(position) != null)
+            return FindVertex(position);
         Vertex v = new(position, vertices.Count);
         vertices.Add(v);
         return v;

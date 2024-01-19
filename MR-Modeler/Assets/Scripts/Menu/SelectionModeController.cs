@@ -56,7 +56,7 @@ public class SelectionModeController : MonoBehaviour
 
             pair.Value.GetComponentInChildren<Image>().color = compatible ? enabledColor : disabledColor;
         }
-        if (!modes.Contains(controller.selectionMode))
+        if (!modes.Contains(controller.selectionMode) && modes.Length>0)
         {
             // Select first compatible
             SelectionToggles[modes[0]].Select();

@@ -54,6 +54,13 @@ public class Triangle
     public bool Connected(Triangle t) => (t.Connected(v1)?1:0) + (t.Connected(v2) ? 1 : 0) + (t.Connected(v3) ? 1 : 0) == 2;
     public bool Connected(Edge e) => Connected(e.Start) && Connected(e.End);
 
+    public void Flip()
+    {
+        var temp = v2;
+        v2 = v3;
+        v3 = temp;
+    }
+
     public Vector3 Center => (v1.position + v2.position + v3.position) / 3;
     public Vector3 Normal => Vector3.Cross(v2.position - v1.position, v3.position - v1.position);
 

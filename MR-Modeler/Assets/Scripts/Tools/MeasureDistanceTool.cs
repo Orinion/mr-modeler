@@ -15,11 +15,23 @@ public class MeasureDistanceTool : ToolInterface
     private GameObject startPreview;
 
     private float last_distance = 0;
+
+    [SerializeField]
+    Material lineMaterial;
+    private LineRenderer lineRenderer;
     // Called when the Tool is selected
     public override void OnSelect()
     {
-       
+        var lr = new GameObject("LineRenderer - AddTool");
+        lr.transform.parent = transform;
+        lineRenderer = lr.AddComponent<LineRenderer>();
+        lineRenderer.widthMultiplier = 0.02f;
+        lineRenderer.material = lineMaterial;
+        lineRenderer.enabled = false;
+        lineRenderer.loop = false;
+        lineRenderer.positionCount = 2;
     }
+
 
     // Called when the Tool is unselected
     public override void OnUnSelect()
@@ -29,6 +41,7 @@ public class MeasureDistanceTool : ToolInterface
             Destroy(startPreview);
             startPreview = null;
         }
+        Destroy(lineRenderer.gameObject);
     }
 
     // Update is called once per frame
@@ -43,11 +56,13 @@ public class MeasureDistanceTool : ToolInterface
         {
             // Update preview position
             last_distance = Vector3.Distance(startPreview.transform.position, pos) * zoom;
+            lineRenderer.SetPosition(1, pos);
             if (hand.TriggerUp)
             {               
                 // Cleanup
                 Destroy(startPreview);
-                startPreview = null;
+                startPreview = null; 
+                lineRenderer.enabled = false;
             }
         }
         else if (hand.TriggerDown)
@@ -55,6 +70,9 @@ public class MeasureDistanceTool : ToolInterface
             //Start preview
             startPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
             startPreview.transform.position = pos;
+            lineRenderer.SetPosition(0, pos);
+            lineRenderer.SetPosition(1, pos);
+            lineRenderer.enabled = true;
         }
     }
 

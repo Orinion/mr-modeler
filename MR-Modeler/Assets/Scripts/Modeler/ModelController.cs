@@ -98,7 +98,7 @@ public class ModelController : MonoBehaviour
     {
         if (useMRTKwireframe) /// CHANGE FOR TESTING
             model.meshRenderer.material = WireFrameMRTK;
-        if (model.isLocked || MrMenu.instance.isMREnabled) return lockedMaterial;
+        if (model.isLocked) return lockedMaterial;
         if (model == SelectedModel) return SelectedModelMaterial;
         return unselectedModelMaterial;
     }

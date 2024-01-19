@@ -1,11 +1,7 @@
 using Oculus.Interaction;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
-using static TreeEditor.TreeEditorHelper;
 
 public class MoveSelectionTool : ToolInterface
 {
@@ -21,8 +17,9 @@ public class MoveSelectionTool : ToolInterface
     }
     private enum MoveType
     {
-        Relative,
-        Grab
+        Relative, // copy xyz change
+        Turn, // copy rotation change
+        Grab // realistic Grab
     }
 
     private MoveType moveType = MoveType.Grab;
@@ -57,31 +54,38 @@ public class MoveSelectionTool : ToolInterface
 
     Vector3 GetHandOffset(Vector3 position)
     {
+        if (moveType == MoveType.Relative) return (position - hand.triggerPos);
         return Quaternion.Inverse(hand.triggerT.rotation) * (position - hand.triggerPos);
     }
     Pose GetHandOffset(Vector3 position, Quaternion rotation)
     {
+        if (moveType == MoveType.Relative)
+            return new Pose(GetHandOffset(position), rotation);
         return new Pose(GetHandOffset(position), Quaternion.Inverse(hand.triggerT.rotation) * rotation);
-    }
-    Pose GetHandPoseUpdated(Pose offset)
-    {
-        return new Pose(GetHandPoseUpdated(offset.position), hand.triggerT.rotation * offset.rotation);
     }
     Vector3 GetHandPoseUpdated(Vector3 offset)
     {
+        if (moveType == MoveType.Relative) return (offset + hand.triggerPos);
         return hand.triggerPos + hand.triggerT.rotation * offset;
+    }
+    Pose GetHandPoseUpdated(Pose offset)
+    {
+        if(moveType == MoveType.Relative) 
+            return new Pose(GetHandPoseUpdated(offset.position), offset.rotation);
+        return new Pose(GetHandPoseUpdated(offset.position), hand.triggerT.rotation * offset.rotation);
     }
 
     // Update is called once per frame
     public override void OnUpdate()
     {
-        if (OVRInput.GetDown(OVRInput.Button.One))
-            mode = (TargetType)((((int)mode)+1) % 3);
+        if (!isMoving) {
+            if (OVRInput.GetDown(OVRInput.Button.One))
+                mode = mode.Next();
 
         if (OVRInput.GetDown(OVRInput.Button.Two))
-            moveType = (MoveType)((((int)moveType) + 1) % 2);
-
-        if (model.isLocked) return;
+            moveType = moveType.Next();
+        }
+        if (model == null || model.isLocked || model.vertices.Count == 0) return;
 
         if (mode == TargetType.Object)
         {
@@ -137,7 +141,7 @@ public class MoveSelectionTool : ToolInterface
                 foreach (var v in vertices)
                     v.position = model.transform.InverseTransformPoint(GetHandPoseUpdated(vOffsets[v]));
                 foreach (var t in vertices.SelectMany(v => v.triangles).Distinct().ToArray())
-                    modelC.SelectedModel.CheckTriangleFace(t);
+                    model.CheckTriangleFace(t);
                 modelC.SendModelToFilter();
             }
             if (hand.TriggerUp)
@@ -156,6 +160,7 @@ public class MoveSelectionTool : ToolInterface
     }
     public override string GetButtonText()
     {
+        if (isMoving) return "Stop: (Trigger)";
         return "Move: (Trigger), Mode: (A), Type: (B)";
     }
 }

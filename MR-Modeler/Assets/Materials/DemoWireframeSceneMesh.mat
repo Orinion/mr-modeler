@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: DemoWireframeSceneMesh
-  m_Shader: {fileID: 4800000, guid: 5009e5d9661683d4ea61124ecb0e0069, type: 3}
+  m_Shader: {fileID: 4800000, guid: 83939a337c81659489289faa35f968a5, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -63,6 +63,7 @@ Material:
     m_Floats:
     - _BumpScale: 1
     - _Cutoff: 0.5
+    - _DepthBias: 0.06
     - _DetailNormalMapScale: 1
     - _DistanceMultipler: 1
     - _DstBlend: 0
