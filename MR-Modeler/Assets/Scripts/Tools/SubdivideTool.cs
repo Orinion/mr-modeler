@@ -71,7 +71,7 @@ public class SubdivideTool : ToolInterface
         if (hand.TriggerDown)
         {
             //Start preview
-            closestPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
+            closestPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
         }
         if(closestPreview != null)
         {

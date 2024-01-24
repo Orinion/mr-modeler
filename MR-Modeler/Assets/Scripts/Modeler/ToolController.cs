@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,9 +7,9 @@ public class ToolController : MonoBehaviour
     [SerializeField]
     ToolInterface[] tools;
 
+    [HideInInspector]
     public ToolInterface currentTool = null;
-    [SerializeField]
-    GameObject togglePrefab;
+
     [SerializeField]
     ToggleGroup toolsToggleGroup;
     [SerializeField]
@@ -31,7 +28,6 @@ public class ToolController : MonoBehaviour
     {
         if (currentTool == null)
         {
-            ToolInfo.text = "No Tool selected";
             return;
         }
         if (!ToolCanvas.activeSelf)
@@ -51,6 +47,8 @@ public class ToolController : MonoBehaviour
         currentTool.OnUnSelect();
         currentTool = null;
         UpdateTools();
+        ToolInfo.text = "No Tool selected";
+        ButtonInfo.text = "";
     }
 
     public void Select(int index)
@@ -70,7 +68,7 @@ public class ToolController : MonoBehaviour
         // Add new with listener
         for (int i = 0; i < tools.Length; i++)
         {
-            var g = Instantiate(togglePrefab, toolsToggleGroup.transform);
+            var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, toolsToggleGroup.transform);
             var tool = tools[i];
             g.GetComponentInChildren<TMP_Text>().text = tool.ToolName;
             var index = i;

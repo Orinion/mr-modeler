@@ -9,8 +9,6 @@ public class ObjectSelectionMenu : MonoBehaviour
     ToggleGroup objectToggleGroup;
     [SerializeField]
     ToggleGroup prefabToggleGroup;
-    [SerializeField]
-    GameObject TogglePrefab;
 
     [SerializeField]
     ModelController controller;
@@ -37,7 +35,7 @@ public class ObjectSelectionMenu : MonoBehaviour
         if (controller.models.Count == 0) return;
         for (int i = 0; i < controller.models.Count; i++)
         {
-            var g = Instantiate(TogglePrefab, objectToggleGroup.transform);
+            var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, objectToggleGroup.transform);
             g.GetComponentInChildren<TMP_Text>().text = controller.models[i].name;
             var t = g.GetComponent<Toggle>();
             t.group = objectToggleGroup;
@@ -115,7 +113,7 @@ public class ObjectSelectionMenu : MonoBehaviour
 
         for (int i = 0; i < controller.MeshPrefabs.Length; i++)
         {
-            var g = Instantiate(TogglePrefab, prefabToggleGroup.transform);
+            var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, prefabToggleGroup.transform);
             var m = controller.MeshPrefabs[i];
             g.GetComponentInChildren<TMP_Text>().text = m?.name;
             g.GetComponent<Toggle>().group = prefabToggleGroup;

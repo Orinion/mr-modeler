@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class ModelController : MonoBehaviour
 {
-    public List<Model> models = new List<Model>();
+    public List<Model> models = new();
     private int selected = 0;
 
     [SerializeField]
@@ -140,9 +140,14 @@ public class ModelController : MonoBehaviour
         m.RecalculateBounds();
         m.RecalculateNormals();
 
+        
         foreach (Vertex v in model.vertices)
-            if (v.triangles.Count < 3)
-                Instantiate(vertexPrefab, model.transform).transform.position = model.transform.TransformPoint(v.position);
+            if (v.triangles.Count == 0)
+            {
+                var marker = Instantiate(vertexPrefab, model.transform);
+                marker.transform.localPosition = v.position;
+                marker.transform.localScale = Vector3.one * 0.02f;
+            }
 
         model.meshRenderer.material = GetMaterial(model);
 

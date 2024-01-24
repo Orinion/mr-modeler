@@ -16,8 +16,6 @@ public class SaveMenu : MonoBehaviour
     [SerializeField]
     ToggleGroup SavesGroup;
 
-    [SerializeField]
-    GameObject TogglePrefab;
     string path => Application.persistentDataPath;
     Model model => ModelController.Instance.SelectedModel;
     public string selectedFile = "";
@@ -81,7 +79,7 @@ public class SaveMenu : MonoBehaviour
 
         foreach(var filePath in Directory.GetFiles(path, "*.3D"))
         {
-            var g = Instantiate(TogglePrefab, SavesGroup.transform);
+            var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, SavesGroup.transform);
             g.GetComponentInChildren<TMP_Text>().text = Path.GetFileName(filePath);
             g.GetComponent<Toggle>().group = SavesGroup;
             g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>

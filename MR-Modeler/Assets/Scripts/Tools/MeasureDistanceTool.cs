@@ -68,7 +68,7 @@ public class MeasureDistanceTool : ToolInterface
         else if (hand.TriggerDown)
         {
             //Start preview
-            startPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
+            startPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
             startPreview.transform.position = pos;
             lineRenderer.SetPosition(0, pos);
             lineRenderer.SetPosition(1, pos);

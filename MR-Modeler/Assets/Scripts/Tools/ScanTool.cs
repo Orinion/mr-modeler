@@ -1,39 +1,42 @@
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using UnityEngine;
-using static EnvironmentDepthAccess;
 
 public class ScanTool : ToolInterface
 {
     public override string ToolName => "Scan";
     private Resolution resolution = Resolution.low;
+    int pixel => (int)resolution;
     private ScanSize distance = ScanSize.small;
-    private EnvironmentDepthAccess depthAccess => Instance;
-    private Vector3 goal => hand.triggerPos + hand.triggerT.forward * 0.1f;
+    float diameter => ((int)distance) / 100f;
+    float radius => ((int)distance) / 200f;
+    private Vector3 goal => hand.triggerPos // start at hand
+        + hand.triggerT.up * radius; // go up by radius
+    private Vector3 cameraP => cameraT.transform.position;
+    [SerializeField]
+    private EnvironmentDepthAccess depthAccess;
     [SerializeField]
     Camera cameraT;
-    [SerializeField]
-    GameObject boxSelectPrefab;
-    BoxPreviewHeper box_preview;
     GameObject preview = null;
-    float last = 0f;
+
     public enum Resolution : int
     {
-        box = 0,
-        single =1,
         low = 10,
-        mid = 50,
-        high = 200
+        mid = 25,
+        high = 50,
     }
 
     public enum ScanSize : int
     {
-        small = 5,
-        mid = 10,
-        high = 45
+        small = 10,
+        mid = 20,
+        high = 50
     }
-    private Vector3 WorldTo2d(Vector3 pos) => cameraT.WorldToViewportPoint(pos, Camera.MonoOrStereoscopicEye.Left);
+    private Vector2 WorldTo2d(Vector3 pos) => cameraT.WorldToViewportPoint(pos, Camera.MonoOrStereoscopicEye.Left);
+    private Vector3 DepthToPosition(float returnedDepth, Vector3 requestedPosition) => (requestedPosition - cameraP).normalized * returnedDepth + cameraP;
     public override SelectionMode[] SupportedModes => new SelectionMode[] { SelectionMode.All };
+
     public override void OnUpdate()
     {
         if (!MrMenu.instance.isMREnabled) return;
@@ -44,26 +47,18 @@ public class ScanTool : ToolInterface
             distance = distance.Next();
         if (hand.TriggerDown)
         {
-            if(resolution == Resolution.box)
-            {
-                box_preview = Instantiate(boxSelectPrefab, transform).GetComponent<BoxPreviewHeper>();
-                box_preview.StartPreview(goal);
-            }
-            else
-                preview = Instantiate(SelectionController.Instance.VertexHighlightPrefab, transform);
+            preview = Instantiate(PrefabHelper.prefabs.box_prefab, transform);
         }
-        if (preview)        
-            preview.transform.localPosition = goal;        
-        if (box_preview)
-            box_preview.UpdatePreview(goal);
+        if (preview)
+        {
+            var size = new Vector3(diameter, diameter, diameter);
+            preview.transform.localPosition = goal - size/2;
+            preview.transform.localScale = size;
+            preview.transform.rotation = hand.triggerT.rotation;
+        }
         if (hand.TriggerUp)
         {
-            if (resolution == Resolution.box)
-                SimpleBoxScan();
-            else if (resolution == Resolution.single)
-                CreateSingleScan();
-            else
-                CreateScan();
+            CreateScan();
         }
     }
 
@@ -72,15 +67,10 @@ public class ScanTool : ToolInterface
         var mc = ModelController.Instance;
         // Raycasting at the controller anchor's position
         var scanCenter = goal;
-        List<Vector2> coords = new List<Vector2>();
-        int pixel = (int)resolution;
-        float diameter = ((int)distance) / 100f; // in cm
+        List<Vector3> coords = new();
         Vector3 up = cameraT.transform.up;
         Vector3 right = cameraT.transform.right;
-        Debug.Log("T:" + up + " " + right);
-        float radius = diameter / 2f;
         float rPerPixel = diameter / pixel;
-        Debug.Log("R:" + rPerPixel);
 
         // create list of viewspace vectors
         for (int y = 0; y < pixel; y++)
@@ -89,27 +79,24 @@ public class ScanTool : ToolInterface
                 var xdiff = up * (x * rPerPixel - radius);
                 var ydiff = right * (y * rPerPixel - radius);
                 var wp = scanCenter + xdiff + ydiff;
-               coords.Add(WorldTo2d(wp));
+               coords.Add(wp);
             }
 
         // Perform ray casts
-        depthAccess.RaycastViewSpaceBlocking(coords, out List<DepthRaycastResult> results);
+        depthAccess.RaycastViewSpaceBlocking(coords.Select(wp=>WorldTo2d(wp)).ToList(), out List<float> results);
 
- 
+        // Add new model
         mc.AddModel();
         var m = mc.SelectedModel;
         m.name = "new Scan";
         m.transform.position = scanCenter;
-
-        var vs = results.Select(r => r.Position).Select(p => {
-            Debug.Log(p);
+        // Add scanned positions to model
+        var vs = results.Select((depth,i) => DepthToPosition(depth, coords[i])).Select((p, i) => {
             if (float.IsNaN(p.x) || float.IsInfinity(p.x)) return null;
+            if (Vector3.Distance(coords[i],p) > diameter) return null;
             return m.AddVertex(m.transform.InverseTransformPoint(p));
         } ).ToArray();
-
-        Debug.Log("C:" + coords.Count);
-        Debug.Log("1."+results.First().Position);
-        Debug.Log("3." + vs.First()?.position);
+        // connect vertecies to create mesh
         for (int y = 0; y + 1 < pixel; y++)
             for (int x = 0; x + 1 < pixel; x++)
             {
@@ -133,19 +120,15 @@ public class ScanTool : ToolInterface
         // create list of viewspace vectors
         var viewSpaceCoordinate = WorldTo2d(worldCenter);
         // Perform ray casts
-        Debug.Log("1:" + viewSpaceCoordinate);
-        var r = depthAccess.RaycastViewSpaceBlocking(viewSpaceCoordinate);
-
-        Debug.Log("2:" + r.Position);
-        var vp = r.Position - worldCenter;
+        var depth = depthAccess.RaycastViewSpaceBlocking(viewSpaceCoordinate);
+        var p = DepthToPosition(depth, worldCenter);
+        var vp = p - worldCenter;
         mc.AddModel();
         var m = mc.SelectedModel;
         m.name = "new Scan";
         m.transform.position = worldCenter;
         if(float.IsNormal(vp.x))
             m.AddVertex(vp);
-        last = vp.x;
-        Debug.Log("3:" + vp);
        
         mc.SendModelToFilter();
         Destroy(preview);
@@ -154,6 +137,7 @@ public class ScanTool : ToolInterface
 
     private void SimpleBoxScan()
     {
+        BoxPreviewHeper box_preview = null;
         var posMin = Vector3.Min(box_preview.pos1, box_preview.pos2);
         var posMax = Vector3.Max(box_preview.pos1, box_preview.pos2);
         var roomT = RoomMeshHelper.Instance.transform;
@@ -195,7 +179,7 @@ public class ScanTool : ToolInterface
     {
         if(!MrMenu.instance.isMREnabled) return "MR Required"; 
        
-        return "Scan " + " Res: "+ resolution.ToString() + " Size: " + ((int)distance) + "cm" + "\n" + last.ToString();
+        return "Scan " + " Res: "+ resolution.ToString() + " Size: " + ((int)distance) + "cm";
     }
 
     public override string GetButtonText()

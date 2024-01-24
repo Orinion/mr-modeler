@@ -150,7 +150,7 @@ public class AddTool : ToolInterface
         if (hand.TriggerDown)
         {
             //Start preview
-            addPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
+            addPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
             addPreview.transform.localScale *= 0.3f;
             lineRenderer.enabled = true;
             return;

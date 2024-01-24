@@ -13,9 +13,6 @@ public class SelectClosestTool : ToolInterface
 
     private bool boxSelect = false;
 
-    [SerializeField]
-    GameObject boxSelectPrefab;
-
     BoxPreviewHeper box_preview;
 
     // Called when the Tool is selected
@@ -59,7 +56,7 @@ public class SelectClosestTool : ToolInterface
             {
                 if (hand.TriggerDown)
                 {
-                    box_preview = Instantiate(boxSelectPrefab, transform).GetComponent<BoxPreviewHeper>();
+                    box_preview = Instantiate(PrefabHelper.prefabs.box_prefab, transform).GetComponent<BoxPreviewHeper>();
                     box_preview.StartPreview(hand.triggerPos);
                 }
             }
@@ -81,7 +78,7 @@ public class SelectClosestTool : ToolInterface
             {
                 if (hand.TriggerDown)
                 {
-                    closestPreview = Instantiate(controller.VertexHighlightPrefab, transform);
+                    closestPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
                 }
             }
         }

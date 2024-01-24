@@ -50,7 +50,7 @@ public class DeleteSelectedTool : ToolInterface
         if (hand.TriggerDown)
         {
             //Start preview
-            closestPreview = Instantiate(selectionC.VertexHighlightPrefab, transform);
+            closestPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
         }
         var pos = hand.triggerPos;
         if(closestPreview != null)

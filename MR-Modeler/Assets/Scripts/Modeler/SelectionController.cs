@@ -26,8 +26,6 @@ public class SelectionController : MonoBehaviour
     public HashSet<Triangle> SelectedTriangles = new();
     public HashSet<Face> SelectedFaces = new();
 
-    [SerializeField]
-    public GameObject VertexHighlightPrefab;
     public List<GameObject> VertecyHighlighters = new();
 
     public int SelectionCount => SelectedFaces.Count + SelectedTriangles.Count 
@@ -114,7 +112,7 @@ public class SelectionController : MonoBehaviour
         VertecyHighlighters.Clear();
         foreach (var v in GetAllSelectedVertices())
         {
-            var h = Instantiate(VertexHighlightPrefab, transform);
+            var h = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
             h.transform.localPosition = v.position;
             VertecyHighlighters.Add(h);
         }
