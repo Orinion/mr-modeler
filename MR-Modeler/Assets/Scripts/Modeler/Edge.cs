@@ -42,4 +42,5 @@ public class Edge
     public Vector3 Direction => End.position - Start.position;
     public int[] Indecies => new int[] { Start.index, End.index };
     public Vertex[] vertices => new Vertex[] {Start, End};
+    public Triangle[] triangles => new Triangle[] { leftT, rightT };
 }

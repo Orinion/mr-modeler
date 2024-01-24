@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Windows;
 
 public class FollowPlayer : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class FollowPlayer : MonoBehaviour
     float Speed = 2f;
 
     Vector3 goal => player.position + player.transform.forward * OptimalDistanceToPlayer;
+    Vector3 PlayerDistance => new Vector3(transform.position.x - player.position.x, 0, transform.position.z - player.position.z);
 
     // Update is called once per frame
     void FixedUpdate()
@@ -26,35 +28,33 @@ public class FollowPlayer : MonoBehaviour
         distance.y = 0;
         if (distance.sqrMagnitude > MaxDistanceToOptimalPosition)
         {
-            transform.position -= distance * Time.deltaTime * Speed;
+            transform.position -= distance * Time.fixedDeltaTime * Speed;
         }
         // Push away if to close to player
-        distance = transform.position - player.position;
-        distance.y = 0;
+        distance = PlayerDistance;
         if (distance.sqrMagnitude < MinDistancePlayer)
         {
-            transform.position += distance * Time.deltaTime * Speed;
+            transform.position += distance * Time.fixedDeltaTime * Speed;
         }
-        // orient like player
-        var dir = player.transform.rotation * Vector3.forward;
-        dir.y = 0;
-        transform.LookAt(transform.position + dir);
+        // orient for player
+        transform.LookAt(transform.position + PlayerDistance);
 
     }
 
     void Update()
     {
         // Rotate according to thumbstick
-        float f = OVRInput.Get(OVRInput.Axis2D.SecondaryThumbstick).x;
-        if (f != 0f)
+        Vector2 input = OVRInput.Get(OVRInput.Axis2D.SecondaryThumbstick);
+        if (input.x != 0f)
         {
-            var distance = transform.position - player.position;
-            distance.y = 0;            
-            transform.position += Quaternion.AngleAxis(f, Vector3.up) * distance - distance;
-
-            var dir = player.transform.rotation * Vector3.forward;
-            dir.y = 0;
-            transform.LookAt(transform.position + dir);
+            var distance = PlayerDistance;
+            transform.position += Quaternion.AngleAxis(input.x, Vector3.up) * distance - distance;
+        }
+        if (input.y != 0f)
+        {
+            var distance = PlayerDistance;
+            var newDistance = (1 + input.y / 100) * distance;
+            transform.position += newDistance - distance;
         }
     }
 }

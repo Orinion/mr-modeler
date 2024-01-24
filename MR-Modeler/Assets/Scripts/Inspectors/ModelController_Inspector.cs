@@ -45,7 +45,7 @@ public class ModelController_Inspector : Editor
             controller.Zoom = 1f;
         controller.Zoom =  EditorGUILayout.Slider("Global Zoom:",controller.Zoom, 0.1f, 10f);
         EditorGUILayout.EndHorizontal ();
-        controller.Selected = EditorGUILayout.IntSlider("Selected: ",controller.Selected, 0, controller.models.Count-1);
+        controller.Selected = EditorGUILayout.IntSlider("Selected: ",controller.Selected, 0, Mathf.Max(0, controller.models.Count-1));
         // content
         if (controller.SelectedModel == null)
         {
@@ -53,8 +53,7 @@ public class ModelController_Inspector : Editor
         }
         else
         {
-            var s = controller.SelectedModel;
-            DrawModelMenu(controller, s);
+            DrawModelMenu(controller, controller.SelectedModel);
         }
         if (GUILayout.Button("Add Model"))
             controller.AddModel();

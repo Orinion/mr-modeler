@@ -55,6 +55,7 @@ public class MoveSelectionTool : ToolInterface
     Vector3 GetHandOffset(Vector3 position)
     {
         if (moveType == MoveType.Relative) return (position - hand.triggerPos);
+        if (moveType == MoveType.Turn) return position;
         return Quaternion.Inverse(hand.triggerT.rotation) * (position - hand.triggerPos);
     }
     Pose GetHandOffset(Vector3 position, Quaternion rotation)
@@ -66,6 +67,7 @@ public class MoveSelectionTool : ToolInterface
     Vector3 GetHandPoseUpdated(Vector3 offset)
     {
         if (moveType == MoveType.Relative) return (offset + hand.triggerPos);
+        if (moveType == MoveType.Turn) return offset;
         return hand.triggerPos + hand.triggerT.rotation * offset;
     }
     Pose GetHandPoseUpdated(Pose offset)
@@ -98,7 +100,7 @@ public class MoveSelectionTool : ToolInterface
             if (isMoving)
             {
                 var p = GetHandPoseUpdated(objectOffset);
-                model.transform.SetPose(p);                
+                model.transform.SetPose(p);
                 modelC.SendModelToFilter();
             }
             if (hand.TriggerUp)

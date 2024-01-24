@@ -7,7 +7,7 @@ public class DeleteSelectedTool : ToolInterface
     public override string ToolName => "Delete";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
         SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
-
+    Model model => controller.SelectedModel;
     private ModelController controller => FindObjectOfType<ModelController>();
     private SelectionController selectionC => FindObjectOfType<SelectionController>();
    
@@ -16,6 +16,7 @@ public class DeleteSelectedTool : ToolInterface
     // Called when the Tool is selected
     public override void OnSelect()
     {
+
        
     }
 
@@ -35,13 +36,13 @@ public class DeleteSelectedTool : ToolInterface
         if (OVRInput.GetDown(OVRInput.Button.One))
         {
             // Delete all selected
-            if (controller.SelectedModel == null) return;
+            if (model == null) return;
             foreach (var v in selectionC.SelectedVertecies)
-                controller.SelectedModel.RemoveVertex(v);
+                model.RemoveVertex(v);
             foreach (var t in selectionC.SelectedTriangles)
-                controller.SelectedModel.RemoveTriangle(t);
+                model.RemoveTriangle(t);
             foreach (var f in selectionC.SelectedFaces)
-                controller.SelectedModel.faces.Remove(f);
+                model.faces.Remove(f);
 
             controller.SendModelToFilter();
             selectionC.Clear();
@@ -64,18 +65,18 @@ public class DeleteSelectedTool : ToolInterface
             switch(selectionC.selectionMode)
             {
                 case SelectionMode.Vertecies:
-                    controller.SelectedModel.RemoveVertex(selectionC.GetClosestVertex(pos));
+                    model.RemoveVertex(selectionC.GetClosestVertex(pos));
                     break;
                 case SelectionMode.Edges:
                     var edge = selectionC.GetClosestEdge(pos);
-                    controller.SelectedModel.RemoveTriangle(edge.GetRight(edge.Start));
-                    controller.SelectedModel.RemoveTriangle(edge.GetRight(edge.End));
+                    model.RemoveEdge(edge);
                     break;
                 case SelectionMode.Triangles:
-                    controller.SelectedModel.RemoveTriangle(selectionC.GetClosestTriangle(pos));
+                    model.RemoveTriangle(selectionC.GetClosestTriangle(pos));
                     break;
                 case SelectionMode.Faces:
-                    controller.SelectedModel.faces.Remove(selectionC.GetClosestFace(pos));
+                    var f = selectionC.GetClosestFace(pos);
+                    model.RemoveFace(f);
                     break;
             }
 

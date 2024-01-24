@@ -11,19 +11,20 @@ public class Model : MonoBehaviour
     public bool isVisible = true;
     // if true, the model can not be modified
     public bool isLocked = false;
+    public bool isSelected => ModelController.Instance.SelectedModel == this;
     public Color32 color;
     public string ModelName = "";
 
     // List of all vertecies
-    public List<Vertex> vertices = new List<Vertex>();
+    public List<Vertex> vertices = new();
     // List of "unconnected" Edges
-    public List<Edge> singleEdges = new List<Edge>();
+    public List<Edge> singleEdges = new();
     // List of faces, that create the mesh
-    public List<Face> faces = new List<Face>();
+    public List<Face> faces = new();
 
     public Triangle[] triangles => faces.SelectMany(f => f.triangles).ToArray();
     public Edge[] edges => triangles.SelectMany(t => t.Edges).Distinct().Concat(singleEdges).ToArray();
-    public Edge[] border => faces.SelectMany(f => f.BorderEdges()).Distinct().Concat(singleEdges).ToArray();
+    public Edge[] BorderEdges => faces.SelectMany(f => f.BorderEdges()).Distinct().Concat(singleEdges).ToArray();
     public int TriangleCount => faces.Select(f => f.triangles.Count).Sum();
     public MeshFilter meshFilter;
     public MeshRenderer meshRenderer;
@@ -51,7 +52,7 @@ public class Model : MonoBehaviour
         // remove invalid edges
         singleEdges.RemoveAll(e => e.Connects(v));
         // remove from faces
-        faces.Where(f => f.Connects(v)).ToList().ForEach(f =>
+        v.triangles.Select(t => t.face).Distinct().ToList().ForEach(f =>
         {
             f.Remove(v);
             // Remove invalid faces
@@ -63,11 +64,21 @@ public class Model : MonoBehaviour
             vertices[i].index = i;
         
     }
+    public void RemoveEdge(Edge e)
+    {
+        if(singleEdges.Contains(e))
+            singleEdges.Remove(e);
+        else
+        {
+            foreach(var t in e.triangles)
+                RemoveTriangle(t);
+        }
+    }
 
     /**
-     * Check whether the triangle is still aligned with its Face
-     * if not readd the triangle to create a new face
-     */
+        * Check whether the triangle is still aligned with its Face
+        * if not readd the triangle to create a new face
+        */
     public void CheckTriangleFace(Triangle t)
     {
         if (t.face.Compatible(t))
@@ -100,30 +111,30 @@ public class Model : MonoBehaviour
         var cEdges = singleEdges.FindAll(e => triangle.Connected(e)).ToArray();
         foreach (var c in cEdges)
             singleEdges.Remove(c);
-        // Check if triangle is part of existing face
-        var f = faces.Where(f => f.Compatible(triangle)).ToArray();
+        // Check if triangle is part of existing face, by checking triangles of Vs        
+        var f = triangle.ConnectedFaces.Where(f => f!=null && f.Compatible(triangle)).ToArray();
         var fc = f.Length;
         if(fc == 0)
         {
             // No, create new Face
             faces.Add(new Face(triangle));
         }
-        else if (fc == 1)
-        {
-            // yes, add to existing face
-            f.First().AddTriangle(triangle);
-        }
         else
         {
             // yes multiple, combine faces into a single one
             var first = f.First();
             first.AddTriangle(triangle);
+
             for (int index = 1; index < fc; index++)
             {
                 var face = f[index];
-                foreach (var tri in face.triangles)
-                    first.AddTriangle(tri);
-                faces.Remove(face);
+                foreach (var tri in face.triangles.ToArray())
+                    if (first.Compatible(tri)) {
+                        first.AddTriangle(tri);
+                        face.triangles.Remove(tri);
+                    }
+                if(face.triangles.Count == 0)
+                    faces.Remove(face);
             }                
         }
     }
@@ -138,20 +149,11 @@ public class Model : MonoBehaviour
             v.triangles.Remove(t);
     }
 
-    public void AddVertexToNearestFace(Vector3 position)
+    public void RemoveFace(Face f)
     {
-        // Find closest Face
-        // Project Vector3 to Face poistion
-        // Find Triangle in which position lies
-        // Split triangle into 3
-    }
-
-    public void AddVertexToNearestEdge(Vector3 position)
-    {
-        // Find closest Edge
-        // Project Vector3 to poistion on Edge
-        // Split Edge into 2
-        // Splt neighboring Triangles into two
+        foreach (var t in f.triangles)
+            RemoveTriangle(t);
+        // TODO: Also delete single edges / Vertecies?
     }
 
     private List<Vertex> FindCommonNeighbours(Vertex a, Vertex b)

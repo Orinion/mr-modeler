@@ -19,4 +19,7 @@ public class PrefabHelper : MonoBehaviour
 
     [SerializeField]
     public GameObject model_prefab;
+
+    [SerializeField]
+    public GameObject scan_prefab;
 }

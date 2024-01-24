@@ -11,7 +11,7 @@ public class AddTool : ToolInterface
 
     private ModelController controller => ModelController.Instance;
     private SelectionController selectionC => SelectionController.Instance;
-    private Model model => controller.SelectedModel;
+    private Model model => model;
 
 
     private GameObject addPreview;
@@ -123,10 +123,10 @@ public class AddTool : ToolInterface
                         break;
                     case SelectionMode.Edges:
                         var vs = FindVsForEdge();
-                        controller.SelectedModel.AddEdge(vs.First(), vs.Last());
+                        model.AddEdge(vs.First(), vs.Last());
                         break;
                     case SelectionMode.Triangles:
-                        controller.SelectedModel.AddTriangle(FindVsForTriangle());
+                        model.AddTriangle(FindVsForTriangle());
                         break;
                     case SelectionMode.Faces:
                         break;

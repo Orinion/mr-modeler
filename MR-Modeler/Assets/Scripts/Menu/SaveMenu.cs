@@ -10,6 +10,8 @@ public class SaveMenu : MonoBehaviour
     Button SaveButton; 
     [SerializeField]
     Button LoadButton;
+    [SerializeField]
+    Button DeleteButton;
 
     [SerializeField]
     TMP_InputField SaveName;
@@ -58,9 +60,13 @@ public class SaveMenu : MonoBehaviour
             triangles = mesh.triangles
         };
         ModelController.Instance.LoadModelFromFilter();
-#if !UNITY_EDITOR
+        UpdateButtons();
+    }
+
+    public void DeleteFile()
+    {
+        if (!File.Exists(selectedFile)) return;
         File.Delete(selectedFile);
-#endif
         UpdatePrefabs();
     }
 
@@ -70,28 +76,40 @@ public class SaveMenu : MonoBehaviour
         UpdatePrefabs();
         SaveButton.onClick.AddListener(SaveModel);
         LoadButton.onClick.AddListener(LoadModel);
+        DeleteButton.onClick.AddListener(DeleteFile);
     }
+    private void UpdateButtons()
+    {
 
+        bool fileSelected = File.Exists(selectedFile);
+        LoadButton.interactable = fileSelected;
+        DeleteButton.interactable = fileSelected;
+        SaveButton.interactable = model != null;
+    }
     private void UpdatePrefabs()
     {
         foreach (Transform child in SavesGroup.transform)
             Destroy(child.gameObject);
 
-        foreach(var filePath in Directory.GetFiles(path, "*.3D"))
+        foreach (var filePath in Directory.GetFiles(path, "*.3D"))
         {
             var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, SavesGroup.transform);
             g.GetComponentInChildren<TMP_Text>().text = Path.GetFileName(filePath);
-            g.GetComponent<Toggle>().group = SavesGroup;
-            g.GetComponent<Toggle>().onValueChanged.AddListener((bool value) =>
+            var t = g.GetComponent<Toggle>();
+            t.group = SavesGroup;
+            t.isOn = filePath == selectedFile;
+            t.onValueChanged.AddListener((bool value) =>
             {
                 if (value)
                     selectedFile = filePath;
+                UpdateButtons();
             });
         }
+        UpdateButtons();
     }
 
     private void OnEnable()
     {
-        UpdatePrefabs();
+        UpdateButtons();
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class ModelController : MonoBehaviour
@@ -87,8 +88,8 @@ public class ModelController : MonoBehaviour
             .Select(x => new Vertex[] {
                           x.ElementAt(0).elem,
                           x.ElementAt(1).elem,
-                          x.ElementAt(2).elem}
-            ).ToList();
+                          x.ElementAt(2).elem
+            }).ToList();
 
         foreach (var t in triangles)
             model.AddTriangle(t);
@@ -99,29 +100,46 @@ public class ModelController : MonoBehaviour
         if (useMRTKwireframe) /// CHANGE FOR TESTING
             model.meshRenderer.material = WireFrameMRTK;
         if (model.isLocked) return lockedMaterial;
-        if (model == SelectedModel) return SelectedModelMaterial;
+        if (model.isSelected) return SelectedModelMaterial;
         return unselectedModelMaterial;
     }
 
     private void SetupLines(Transform t, Edge[] edges)
     {
+        LineRenderer[] lrs = t.GetComponentsInChildren<LineRenderer>();
+        int index = 0;
         foreach (Edge e in edges)
         {
-            var lr = new GameObject("LineRenderer - Edge");
-            lr.transform.parent = t;
-            var lineRenderer = lr.AddComponent<LineRenderer>();
-            lineRenderer.widthMultiplier = 0.001f;
-            lineRenderer.material = lineMaterial;
-            Gradient gradient = new Gradient();
-            gradient.SetKeys(
-                new GradientColorKey[] { new GradientColorKey(lineColor, 0.0f), new GradientColorKey(lineColor, 1.0f) },
-                new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(1f, 1.0f) }
-            );
-            lineRenderer.colorGradient = gradient;
-            lineRenderer.loop = false;
-            lineRenderer.positionCount = 2;
-            lineRenderer.SetPosition(0, t.TransformPoint(e.Start.position));
-            lineRenderer.SetPosition(1, t.TransformPoint(e.End.position));
+            if (index < lrs.Length)
+            {
+                var lr = lrs[index];
+                lr.SetPosition(0, t.TransformPoint(e.Start.position));
+                lr.SetPosition(1, t.TransformPoint(e.End.position));
+            }
+            else
+            {
+                var lr = new GameObject("LineRenderer - Edge");
+                lr.transform.parent = t;
+                var lineRenderer = lr.AddComponent<LineRenderer>();
+                lineRenderer.widthMultiplier = 0.001f;
+                lineRenderer.material = lineMaterial;
+                Gradient gradient = new();
+                gradient.SetKeys(
+                    new GradientColorKey[] { new GradientColorKey(lineColor, 0.0f), new GradientColorKey(lineColor, 1.0f) },
+                    new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(1f, 1.0f) }
+                );
+                lineRenderer.colorGradient = gradient;
+                lineRenderer.loop = false;
+                lineRenderer.positionCount = 2;
+                lineRenderer.SetPosition(0, t.TransformPoint(e.Start.position));
+                lineRenderer.SetPosition(1, t.TransformPoint(e.End.position));
+            }
+            index++;
+        }
+        while(index<lrs.Length)
+        {
+            Destroy(lrs[index].gameObject);
+            index++;
         }
 
     }
@@ -130,13 +148,13 @@ public class ModelController : MonoBehaviour
     {
         if(model == null) return;
         var m = model.meshFilter.sharedMesh;
-        bool isSelected = model == SelectedModel;
         m.Clear();
         foreach (Transform child in model.transform)
-            Destroy(child.gameObject);
+            if(child.GetComponent<MeshRenderer>())
+                Destroy(child.gameObject);
         if (!model.isVisible) return;
         m.vertices = model.vertices.Select(v => v.position).ToArray();
-        m.triangles = model.faces.SelectMany(v => v.triangles).SelectMany(t => t.Indecies).ToArray();
+        m.triangles = model.triangles.SelectMany(t => t.Indecies).ToArray();
         m.RecalculateBounds();
         m.RecalculateNormals();
 
@@ -152,7 +170,10 @@ public class ModelController : MonoBehaviour
         model.meshRenderer.material = GetMaterial(model);
 
         if (!model.isLocked)
-            SetupLines(model.transform, model.border);
+            SetupLines(model.transform, model.BorderEdges);
+        else
+            SetupLines(model.transform, new Edge[0]);
+
     }
 
     public void SendModelToFilter()

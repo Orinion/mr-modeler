@@ -12,7 +12,8 @@ public class ScanTool : ToolInterface
     float diameter => ((int)distance) / 100f;
     float radius => ((int)distance) / 200f;
     private Vector3 goal => hand.triggerPos // start at hand
-        + hand.triggerT.up * radius; // go up by radius
+        + 0.5f * radius * hand.triggerT.forward // go f by half radius
+        + hand.triggerT.up * (radius + 0.05f); // go up by radius + 5cm
     private Vector3 cameraP => cameraT.transform.position;
     [SerializeField]
     private EnvironmentDepthAccess depthAccess;
@@ -22,16 +23,16 @@ public class ScanTool : ToolInterface
 
     public enum Resolution : int
     {
-        low = 10,
-        mid = 25,
-        high = 50,
+        low = 10, // 100
+        mid = 25, // 625
+        high = 40, // 1600
     }
 
     public enum ScanSize : int
     {
         small = 10,
         mid = 20,
-        high = 50
+        high = 50,
     }
     private Vector2 WorldTo2d(Vector3 pos) => cameraT.WorldToViewportPoint(pos, Camera.MonoOrStereoscopicEye.Left);
     private Vector3 DepthToPosition(float returnedDepth, Vector3 requestedPosition) => (requestedPosition - cameraP).normalized * returnedDepth + cameraP;
@@ -47,14 +48,13 @@ public class ScanTool : ToolInterface
             distance = distance.Next();
         if (hand.TriggerDown)
         {
-            preview = Instantiate(PrefabHelper.prefabs.box_prefab, transform);
+            preview = Instantiate(PrefabHelper.prefabs.scan_prefab, transform);
         }
         if (preview)
         {
-            var size = new Vector3(diameter, diameter, diameter);
-            preview.transform.localPosition = goal - size/2;
-            preview.transform.localScale = size;
-            preview.transform.rotation = hand.triggerT.rotation;
+            preview.transform.position = goal;
+            preview.transform.localScale = diameter * Vector3.one;
+            preview.transform.rotation = cameraT.transform.rotation;
         }
         if (hand.TriggerUp)
         {
@@ -81,7 +81,6 @@ public class ScanTool : ToolInterface
                 var wp = scanCenter + xdiff + ydiff;
                coords.Add(wp);
             }
-
         // Perform ray casts
         depthAccess.RaycastViewSpaceBlocking(coords.Select(wp=>WorldTo2d(wp)).ToList(), out List<float> results);
 
@@ -96,17 +95,24 @@ public class ScanTool : ToolInterface
             if (Vector3.Distance(coords[i],p) > diameter) return null;
             return m.AddVertex(m.transform.InverseTransformPoint(p));
         } ).ToArray();
+        MeasureTimeHelper timer = new();
         // connect vertecies to create mesh
         for (int y = 0; y + 1 < pixel; y++)
             for (int x = 0; x + 1 < pixel; x++)
             {
-                Vertex p1 = vs[x + y * pixel],p2 = vs[x + 1 + y * pixel];
-                Vertex p3 = vs[x + (y + 1) * pixel], p4 = vs[x + 1 + (y + 1) * pixel];
-                if (p1 != null && p2 != null && p3 != null)
+                /* p1-p2
+                 * | / |
+                 * p3-p4
+                 */
+                Vertex p3 = vs[x + (y + 1) * pixel], p2 = vs[x + 1 + y * pixel];
+                if (p2 == null || p3 == null) continue;
+                Vertex p1 = vs[x + y * pixel], p4 = vs[x + 1 + (y + 1) * pixel];
+                if (p1 != null)
                     m.AddTriangle(new Vertex[] { p1, p2, p3 });
-                if (p2 != null && p4 != null && p3 != null)
+                if (p4 != null)
                     m.AddTriangle(new Vertex[] { p2, p4, p3 });
             }
+        timer.LogTime("Scan Tool");
         mc.SendModelToFilter();
         Destroy(preview);
         preview = null;

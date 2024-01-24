@@ -66,11 +66,11 @@ public class Face
         // Always compatible with first triangle
         if(triangles.First().Equals(t))
             return true;
-        //Check shares edge with triangle
+        // Check if it shares edge with triangle
         if (!triangles.Any(t2 => t.Connected(t2)))
             return false;
-        //Check Normal
-        if (Vector3.Angle(t.Normal, Normal()) > 0.001f)
+        // Check if Normal close enough
+        if (Vector3.Angle(t.Normal, Normal()) > 1f)
             return false;
         return true;
     }

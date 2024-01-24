@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Triangle
@@ -7,6 +8,10 @@ public class Triangle
     public Face face = null;
     public Vertex v1, v2, v3;
     public Vertex[] Vertecies => new Vertex[] { v1, v2, v3 };
+    // Get neighboring faces by checking neighbor triangles
+    public Face[] ConnectedFaces => Vertecies.SelectMany(v => 
+        v.triangles.Where(t=>t.Connected(this) && t.face != face).Select(t=>t.face)
+        ).Distinct().ToArray();
     public Edge[] Edges => new Edge[] {v1.GetEdge(v2), v2.GetEdge(v3), v3.GetEdge(v1) };
 
     public Triangle(Vertex v1, Vertex v2, Vertex v3)

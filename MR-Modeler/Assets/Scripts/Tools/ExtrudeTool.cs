@@ -11,7 +11,7 @@ public class ExtrudeTool : ToolInterface
 
     private ModelController controller => FindObjectOfType<ModelController>();
     private SelectionController selectionC => FindObjectOfType<SelectionController>();
-    private Model model => controller.SelectedModel;
+    private Model model => model;
     
     private GameObject closestPreview;
 

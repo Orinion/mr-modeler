@@ -12,6 +12,7 @@ public class ObjectSelectionMenu : MonoBehaviour
 
     [SerializeField]
     ModelController controller;
+    Model model => controller.SelectedModel;
 
     [SerializeField]
     Toggle VisibilityButton;
@@ -55,7 +56,7 @@ public class ObjectSelectionMenu : MonoBehaviour
     }
     private void UpdateSelected()
     {
-        var m = controller.SelectedModel;
+        var m = model;
         VisibilityButton.GetComponentInChildren<TMP_Text>().text = m.isVisible ? "Hide" : "Show";
         VisibilityButton.isOn = m.isVisible;
         LockButton.GetComponentInChildren<TMP_Text>().text = m.isLocked ? "Unlock" : "Lock";
@@ -71,7 +72,7 @@ public class ObjectSelectionMenu : MonoBehaviour
     void AddObject()
     {
         controller.AddModel();
-        var m = controller.SelectedModel;
+        var m = model;
         if (selectedMesh)
             m.meshFilter.sharedMesh = new Mesh()
             {
@@ -90,13 +91,13 @@ public class ObjectSelectionMenu : MonoBehaviour
     }
     void ChangeVisibility(bool value)
     {
-        controller.SelectedModel.isVisible = value;
+        model.isVisible = value;
         UpdateSelected();
         controller.SendModelToFilter();
     }
     void ChangeLocked(bool value)
     {
-        controller.SelectedModel.isLocked = value;
+        model.isLocked = value;
         UpdateSelected();
         controller.SendModelToFilter();
     }
