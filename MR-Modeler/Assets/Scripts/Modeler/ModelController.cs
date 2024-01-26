@@ -185,7 +185,9 @@ public class ModelController : MonoBehaviour
     {
         var g = Instantiate(modelPrefab, transform); 
         g.transform.localScale = Vector3.one * zoom;
-        g.name = "Model " + (models.Count + 1);
+        int i = 1;
+        while (models.Any(m => m.name.Equals("Model " + i))) i++;
+        g.name = "Model " + i;
         var mf = g.GetComponent<MeshFilter>();
         var mesh = mf.sharedMesh;
         // Create Deep copy of Mesh to no override it

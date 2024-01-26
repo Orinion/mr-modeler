@@ -6,8 +6,10 @@ public class GrabController : MonoBehaviour
 {
     HandPosition hand;
     ModelController modelC;
+    Model model => modelC.SelectedModel;
     bool isMoving = false; 
     Vector3 lastPos = Vector3.zero;
+    Quaternion grabRotation;
 
     // Start is called before the first frame update
     void Start()
@@ -22,13 +24,14 @@ public class GrabController : MonoBehaviour
         // Move model position
         if (isMoving)
         {
-            if (hand.GripUp || modelC.SelectedModel == null)
+            if (hand.GripUp || model == null)
             {
                 isMoving = false;
                 return;
             }
             var p = hand.gripPos;
-            modelC.SelectedModel.transform.position += p - lastPos;
+            model.transform.position += p - lastPos;
+            model.transform.rotation = hand.gripT.rotation * grabRotation;
             modelC.SendModelToFilter();
             lastPos = p;
         }
@@ -36,6 +39,7 @@ public class GrabController : MonoBehaviour
         {
             isMoving = true;
             lastPos = hand.gripPos;
+            grabRotation = Quaternion.Inverse(hand.gripT.rotation) * model.transform.rotation;
         }
     }
 }

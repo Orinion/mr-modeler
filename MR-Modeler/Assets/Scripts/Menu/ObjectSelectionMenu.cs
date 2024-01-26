@@ -23,11 +23,25 @@ public class ObjectSelectionMenu : MonoBehaviour
     [SerializeField]
     Button AddButton;
     [SerializeField]
+    Button RenameButton;
+    [SerializeField]
+    Button AddConfirmButton;
+    [SerializeField]
     TMP_Text objectsStats;
+
+
+    [SerializeField]
+    GameObject DeleteMenu;
+    [SerializeField]
+    GameObject AddObjectMenu;
+    [SerializeField]
+    GameObject CombineMenu;
+    [SerializeField]
+    GameObject RenameMenu;
 
     private Mesh selectedMesh = null;
     private float prefabM = 0.2f;
-    private void UpdateObjects()
+    public void UpdateObjects()
     {
         // Destroy old
         foreach (Transform child in objectToggleGroup.transform)
@@ -64,11 +78,6 @@ public class ObjectSelectionMenu : MonoBehaviour
         objectsStats.text = string.Format("Selected: {0}, {1}V {2}F {3}T {4}SE", m.name, m.vertices.Count, m.faces.Count, m.TriangleCount, m.singleEdges.Count);
     }
 
-    void DeleteSelected()
-    {
-        controller.RemoveSelectedModel();
-        UpdateObjects();
-    }
     void AddObject()
     {
         controller.AddModel();
@@ -80,7 +89,7 @@ public class ObjectSelectionMenu : MonoBehaviour
                 triangles = selectedMesh.triangles
             };
         // Spawn at hand that didnt press the Button
-        if (Vector3.Distance(AddButton.transform.position, HandPosition.Instance.lPos) > Vector3.Distance(AddButton.transform.position, HandPosition.Instance.rPos))
+        if (Vector3.Distance(AddConfirmButton.transform.position, HandPosition.Instance.lPos) > Vector3.Distance(AddConfirmButton.transform.position, HandPosition.Instance.rPos))
             m.transform.position = HandPosition.Instance.lPos;
         else
             m.transform.position = HandPosition.Instance.rPos;
@@ -127,13 +136,26 @@ public class ObjectSelectionMenu : MonoBehaviour
         selectedMesh = controller.MeshPrefabs[0];
     }
 
+    public void SelectSubMenu(GameObject menu)
+    {
+        var menus = new GameObject[]{ DeleteMenu, AddObjectMenu, CombineMenu, RenameMenu };
+        foreach(var m in menus)
+            if(m == menu)
+                m.SetActive(!m.activeSelf);
+            else
+                m.SetActive(false);
+    }
+
     public void Awake()
     {
         UpdatePrefabs();
-        DeleteButton.onClick.AddListener(DeleteSelected);
-        AddButton.onClick.AddListener(AddObject);
+        AddConfirmButton.onClick.AddListener(AddObject);
         VisibilityButton.onValueChanged.AddListener(ChangeVisibility);
         LockButton.onValueChanged.AddListener(ChangeLocked);
+
+        DeleteButton.onClick.AddListener(()=>SelectSubMenu(DeleteMenu));
+        AddButton.onClick.AddListener(() => SelectSubMenu(AddObjectMenu));
+        RenameButton.onClick.AddListener(() => SelectSubMenu(RenameMenu));
     }
 
 }
