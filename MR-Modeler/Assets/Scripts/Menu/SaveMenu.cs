@@ -110,6 +110,7 @@ public class SaveMenu : MonoBehaviour
 
     private void OnEnable()
     {
+        VirtualKeyboardHandler.instance.InputField = SaveName;
         UpdateButtons();
     }
 }

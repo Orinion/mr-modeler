@@ -34,6 +34,7 @@ public class SubdivideTool : ToolInterface
 
     public void Subdivide(Triangle t)
     {
+        if (t == null) return;
         var n = model.AddVertex(t.Center);
 
         model.AddTriangle(new Vertex[] { t.v1, t.v2, n });
@@ -45,6 +46,7 @@ public class SubdivideTool : ToolInterface
 
     public void Subdivide(Edge e)
     {
+        if(e== null) return;
         var n = model.AddVertex(e.Center);
         Triangle t1 = e.GetRight(e.Start), t2 = e.GetRight(e.Start);
 
@@ -90,6 +92,7 @@ public class SubdivideTool : ToolInterface
         }
         if (hand.TriggerUp)
         {
+
             // Add to model
             switch(selectionC.selectionMode)
             {

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class ToolController : MonoBehaviour
 {
     [SerializeField]
-    ToolInterface[] tools;
+    public ToolInterface[] tools;
 
     [HideInInspector]
     public ToolInterface currentTool = null;
@@ -17,6 +17,7 @@ public class ToolController : MonoBehaviour
 
     [SerializeField]
     GameObject ToolCanvas;
+    public bool isSelected => ToolCanvas.activeSelf;
 
     [SerializeField]
     TMP_Text ToolInfo;
@@ -30,7 +31,7 @@ public class ToolController : MonoBehaviour
         {
             return;
         }
-        if (!ToolCanvas.activeSelf)
+        if (!isSelected)
         {
             UnSelect();
             return;

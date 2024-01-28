@@ -23,6 +23,8 @@ public class ObjectSelectionMenu : MonoBehaviour
     [SerializeField]
     Button AddButton;
     [SerializeField]
+    Button CombineButton;
+    [SerializeField]
     Button RenameButton;
     [SerializeField]
     Button AddConfirmButton;
@@ -155,6 +157,7 @@ public class ObjectSelectionMenu : MonoBehaviour
 
         DeleteButton.onClick.AddListener(()=>SelectSubMenu(DeleteMenu));
         AddButton.onClick.AddListener(() => SelectSubMenu(AddObjectMenu));
+        CombineButton.onClick.AddListener(() => SelectSubMenu(CombineMenu));
         RenameButton.onClick.AddListener(() => SelectSubMenu(RenameMenu));
     }
 

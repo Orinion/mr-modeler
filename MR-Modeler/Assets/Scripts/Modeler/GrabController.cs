@@ -35,7 +35,7 @@ public class GrabController : MonoBehaviour
             modelC.SendModelToFilter();
             lastPos = p;
         }
-        if (hand.GripDown)
+        if (hand.GripDown && model != null)
         {
             isMoving = true;
             lastPos = hand.gripPos;

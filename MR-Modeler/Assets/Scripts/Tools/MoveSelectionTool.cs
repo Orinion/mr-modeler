@@ -144,6 +144,7 @@ public class MoveSelectionTool : ToolInterface
                     v.position = model.transform.InverseTransformPoint(GetHandPoseUpdated(vOffsets[v]));
                 foreach (var t in vertices.SelectMany(v => v.triangles).Distinct().ToArray())
                     model.CheckTriangleFace(t);
+                selectionC.UpdateSelectionMesh();
                 modelC.SendModelToFilter();
             }
             if (hand.TriggerUp)

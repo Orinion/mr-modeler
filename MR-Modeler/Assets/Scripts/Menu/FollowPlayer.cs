@@ -17,24 +17,24 @@ public class FollowPlayer : MonoBehaviour
     [SerializeField]
     float Speed = 2f;
 
-    Vector3 goal => player.position + player.transform.forward * OptimalDistanceToPlayer;
-    Vector3 PlayerDistance => new Vector3(transform.position.x - player.position.x, 0, transform.position.z - player.position.z);
+    Vector3 goal => Player + player.transform.forward * OptimalDistanceToPlayer;
+    Vector3 Player => new Vector3(player.position.x, transform.position.y, player.position.z);
+    Vector3 PlayerDistance => transform.position - Player;
 
     // Update is called once per frame
     void FixedUpdate()
     {
         // Optimal point = infront of player
-        var distance = transform.position - goal;
-        distance.y = 0;
-        if (distance.sqrMagnitude > MaxDistanceToOptimalPosition)
+        var difference = transform.position - goal;
+        if (difference.sqrMagnitude > MaxDistanceToOptimalPosition)
         {
-            transform.position -= distance * Time.fixedDeltaTime * Speed;
+            transform.position -= difference * Time.fixedDeltaTime * Speed;
         }
         // Push away if to close to player
-        distance = PlayerDistance;
-        if (distance.sqrMagnitude < MinDistancePlayer)
+        difference = PlayerDistance;
+        if (difference.sqrMagnitude < MinDistancePlayer)
         {
-            transform.position += distance * Time.fixedDeltaTime * Speed;
+            transform.position += difference * Time.fixedDeltaTime * Speed;
         }
         // orient for player
         transform.LookAt(transform.position + PlayerDistance);
@@ -54,7 +54,10 @@ public class FollowPlayer : MonoBehaviour
         {
             var distance = PlayerDistance;
             var newDistance = (1 + input.y / 100) * distance;
-            transform.position += newDistance - distance;
+            var diff = newDistance - distance;
+            if((transform.position + diff - player.position).sqrMagnitude > MinDistancePlayer
+                && (transform.position + diff - goal).sqrMagnitude < MaxDistanceToOptimalPosition)
+                transform.position += diff;
         }
     }
 }

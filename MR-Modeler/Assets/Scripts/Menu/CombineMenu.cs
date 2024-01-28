@@ -29,7 +29,7 @@ public class CombineMenu : MonoBehaviour
     {
         modelC = ModelController.Instance;
         confirm.onClick.AddListener(Combine);
-        foreach (GameObject c in CombineMethods.transform) Destroy(c);
+        foreach (Transform c in CombineMethods.transform) Destroy(c.gameObject);
         foreach (CombineOperations operation in Enum.GetValues(typeof(CombineOperations)))
         {
             var t = Instantiate(PrefabHelper.prefabs.toggle_prefab, 

@@ -33,7 +33,8 @@ public class RenameObject : MonoBehaviour
 
     private void OnEnable()
     {
-        if(model != null)
+        VirtualKeyboardHandler.instance.InputField = NameField;
+        if (model != null)
             NameField.text = model.ModelName;
         else
             gameObject.SetActive(false);
