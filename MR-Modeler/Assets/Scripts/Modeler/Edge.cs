@@ -38,6 +38,7 @@ public class Edge
             leftT = t;
     }
     public bool Connects(Vertex vertex) => Start == vertex || End == vertex;
+    public bool Connects(Edge e) => Connects(e.Start) || Connects(e.End);
     public Vector3 Center => (Start.position + End.position) / 2;
     public Vector3 Direction => End.position - Start.position;
     public int[] Indecies => new int[] { Start.index, End.index };

@@ -37,6 +37,7 @@ public class GrabController : MonoBehaviour
         }
         if (hand.GripDown && model != null)
         {
+            UndoController.instance.SaveCopy();
             isMoving = true;
             lastPos = hand.gripPos;
             grabRotation = Quaternion.Inverse(hand.gripT.rotation) * model.transform.rotation;

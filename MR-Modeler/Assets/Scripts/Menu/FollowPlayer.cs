@@ -1,7 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Windows;
 
 public class FollowPlayer : MonoBehaviour
 {
@@ -17,7 +14,8 @@ public class FollowPlayer : MonoBehaviour
     [SerializeField]
     float Speed = 2f;
 
-    Vector3 goal => Player + player.transform.forward * OptimalDistanceToPlayer;
+    Vector3 forward => new Vector3 (player.forward.x, 0.0f, player.forward.z);
+    Vector3 goal => Player + forward * OptimalDistanceToPlayer;
     Vector3 Player => new Vector3(player.position.x, transform.position.y, player.position.z);
     Vector3 PlayerDistance => transform.position - Player;
 

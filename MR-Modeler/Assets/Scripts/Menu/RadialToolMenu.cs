@@ -36,7 +36,7 @@ public class RadialToolMenu : MonoBehaviour
 
     private int GetVectorIndex(Vector2 input)
     {
-        float angle = Vector2.SignedAngle(input,new Vector2(0, 1));
+        float angle = Vector2.SignedAngle(input, new Vector2(0, 1));
         return GetAngleIndex(angle);
     }
 
@@ -56,7 +56,6 @@ public class RadialToolMenu : MonoBehaviour
             return;
         }
       
-
         if(isHidden)
         {
             isHidden = false;
@@ -64,10 +63,9 @@ public class RadialToolMenu : MonoBehaviour
             radial_menu.SetActive(true);
         }
         Pointer.localPosition = 100 * input;
-        if (input.sqrMagnitude < 0.5f) return;
+        if (input.sqrMagnitude < 0.7f) return;
         var index = GetVectorIndex(input);
-        if (index == -1)
-            return;
+        if (index == -1)  return;
         selected = index;
         toggles[index].isOn = true;
     }

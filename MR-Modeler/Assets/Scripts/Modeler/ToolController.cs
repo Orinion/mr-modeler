@@ -12,13 +12,14 @@ public class ToolController : MonoBehaviour
 
     [SerializeField]
     ToggleGroup toolsToggleGroup;
-    [SerializeField]
-    Button AbortButton;
+
 
     [SerializeField]
     GameObject ToolCanvas;
     public bool isSelected => ToolCanvas.activeSelf;
 
+    [SerializeField]
+    TMP_Text ToolDescription;
     [SerializeField]
     TMP_Text ToolInfo;
     [SerializeField]
@@ -31,11 +32,12 @@ public class ToolController : MonoBehaviour
         {
             return;
         }
-        if (!isSelected)
+        if (!isSelected || currentTool.RequiresModel() && ModelController.Instance.SelectedModel == null)
         {
             UnSelect();
             return;
         }
+        // TODO undo button interactable
         currentTool.OnUpdate();
         ToolInfo.text = currentTool.GetInfoText();
         ButtonInfo.text = "Buttons: " + currentTool.GetButtonText();        
@@ -47,21 +49,42 @@ public class ToolController : MonoBehaviour
             return;
         currentTool.OnUnSelect();
         currentTool = null;
-        UpdateTools();
         ToolInfo.text = "No Tool selected";
         ButtonInfo.text = "";
+        ToolDescription.text = "Select a Tool using the left menu, or the radial menu by moving the left joystick.";
     }
 
     public void Select(int index)
     {
         if (currentTool == tools[index]) return;
-        UnSelect();
+        if(currentTool != null)
+            currentTool.OnUnSelect();
+        if (tools[index].RequiresModel() && ModelController.Instance.SelectedModel == null)
+        {
+            currentTool = null;
+            ToolInfo.text = "Add Object first";
+            ButtonInfo.text = "";
+            return;
+        }
         currentTool = tools[index];
+        ToolDescription.text = currentTool.GetDescription();
+        UpdateTools();
         SelectionModeController.Instance.UpdateToggles(currentTool.SupportedModes);
         currentTool.OnSelect();
     }
 
     private void UpdateTools()
+    {
+        var ts = toolsToggleGroup.GetComponentsInChildren<Toggle>();
+        // Add new with listener
+        for (int i = 0; i < tools.Length; i++)
+        {
+            var toggle = ts[i];
+            toggle.isOn = currentTool == tools[i];
+        }
+    }
+
+    private void CreateTools()
     {
         // Destroy old
         foreach (Transform child in toolsToggleGroup.transform)
@@ -79,16 +102,21 @@ public class ToolController : MonoBehaviour
             toggle.onValueChanged.AddListener((bool value) =>
             {
                 if (value)
-                    Select(index);    
+                    Select(index);
                 else
-                    UnSelect();
+                {
+                    if(currentTool == tool)
+                        UnSelect();
+                }
             });
         }
     }
 
     public void Awake()
     {
-        UpdateTools();
-        AbortButton.onClick.AddListener(UnSelect);
+        CreateTools();
+        ToolInfo.text = "No Tool selected";
+        ButtonInfo.text = "";
+        ToolDescription.text = "Select a Tool using the left menu, or the radial menu by moving the left joystick.";
     }
 }

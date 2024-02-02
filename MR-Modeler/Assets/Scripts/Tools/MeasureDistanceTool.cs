@@ -8,7 +8,6 @@ public class MeasureDistanceTool : ToolInterface
     public override string ToolName => "Distance";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{ SelectionMode.Vertecies, SelectionMode.Edges};
 
-    private SelectionController selectionC => FindObjectOfType<SelectionController>();
     private Vector3 pos => attatchToClosest ? selectionC.GetClosestGlobalVector(hand.triggerPos) : hand.triggerPos;
     private float zoom => ModelController.Instance.Zoom;
     private bool attatchToClosest = false;
@@ -17,7 +16,7 @@ public class MeasureDistanceTool : ToolInterface
     private float last_distance = 0;
 
     [SerializeField]
-    Material lineMaterial;
+    private Material lineMaterial;
     private LineRenderer lineRenderer;
     // Called when the Tool is selected
     public override void OnSelect()
@@ -25,11 +24,12 @@ public class MeasureDistanceTool : ToolInterface
         var lr = new GameObject("LineRenderer - AddTool");
         lr.transform.parent = transform;
         lineRenderer = lr.AddComponent<LineRenderer>();
-        lineRenderer.widthMultiplier = 0.02f;
+        lineRenderer.widthMultiplier = 0.01f;
         lineRenderer.material = lineMaterial;
         lineRenderer.enabled = false;
         lineRenderer.loop = false;
         lineRenderer.positionCount = 2;
+        last_distance = 0;
     }
 
 
@@ -51,8 +51,11 @@ public class MeasureDistanceTool : ToolInterface
         {
             attatchToClosest = !attatchToClosest;
         }
-               
-        if(startPreview != null)
+        if (ModelController.Instance.SelectedModel == null)
+            attatchToClosest = false;
+
+
+        if (startPreview != null)
         {
             // Update preview position
             last_distance = Vector3.Distance(startPreview.transform.position, pos) * zoom;
@@ -89,5 +92,13 @@ public class MeasureDistanceTool : ToolInterface
     public override string GetButtonText()
     {
         return "Toggle Attatch: (A), Measure: (Trigger)";
+    }
+
+    public override bool RequiresModel() => false;
+
+    public override string GetDescription()
+    {
+        return "Use this to measure the size of parts of the object or the environment. " +
+            "If attachmode is selected, the tool snaps to the closest part of the model.";
     }
 }

@@ -8,7 +8,7 @@ public class MoveSelectionTool : ToolInterface
     public override string ToolName => "Move";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
         SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
-
+    bool alignToSelection = true;
     private enum TargetType
     {
         Selection,
@@ -24,22 +24,15 @@ public class MoveSelectionTool : ToolInterface
 
     private MoveType moveType = MoveType.Grab;
     private TargetType mode = TargetType.Closest;
-    private Model model;
-
-    ModelController modelC;
-    SelectionController selectionC;
 
     bool isMoving = false;
     //Vector3 lastPos = Vector3.zero;
-    Dictionary<Vertex, Vector3> vOffsets = new Dictionary<Vertex, Vector3>();
+    Dictionary<Vertex, Vector3> vOffsets = new();
     Pose objectOffset;
     Vertex[] vertices = null;
     // Called when the Tool is selected
     public override void OnSelect()
     {
-        modelC = FindFirstObjectByType<ModelController>();
-        model = modelC.SelectedModel;
-        selectionC = FindObjectOfType<SelectionController>();
         if (selectionC.SelectionCount > 0)
             mode = TargetType.Selection;
         if (mode== TargetType.Selection && selectionC.SelectionCount == 0)
@@ -84,8 +77,12 @@ public class MoveSelectionTool : ToolInterface
             if (OVRInput.GetDown(OVRInput.Button.One))
                 mode = mode.Next();
 
-        if (OVRInput.GetDown(OVRInput.Button.Two))
-            moveType = moveType.Next();
+            if (OVRInput.GetDown(OVRInput.Button.Three))
+                moveType = moveType.Next();
+            if (OVRInput.GetDown(OVRInput.Button.Two))
+                alignToSelection = !alignToSelection;
+             if(mode != TargetType.Closest)
+                alignToSelection = false;
         }
         if (model == null || model.isLocked || model.vertices.Count == 0) return;
 
@@ -94,6 +91,7 @@ public class MoveSelectionTool : ToolInterface
             // Move model position
             if (hand.TriggerDown)
             {
+                UndoController.instance.SaveCopy();
                 objectOffset = GetHandOffset(model.transform.position, model.transform.rotation);
                 isMoving = true;
             }
@@ -113,6 +111,7 @@ public class MoveSelectionTool : ToolInterface
             // Move closest position
             if (hand.TriggerDown)
             {
+                UndoController.instance.SaveCopy();
                 isMoving = true; 
                 if(mode == TargetType.Selection)
                     vertices = selectionC.GetAllSelectedVertices();
@@ -141,7 +140,14 @@ public class MoveSelectionTool : ToolInterface
             if (isMoving)
             {
                 foreach (var v in vertices)
-                    v.position = model.transform.InverseTransformPoint(GetHandPoseUpdated(vOffsets[v]));
+                {
+                    var h = GetHandPoseUpdated(vOffsets[v]);
+                    if(alignToSelection && selectionC.SelectionCount > 0)
+                    {
+                        h = selectionC.AlignedPosition(h);
+                    }
+                    v.position = model.transform.InverseTransformPoint(h);
+                }
                 foreach (var t in vertices.SelectMany(v => v.triangles).Distinct().ToArray())
                     model.CheckTriangleFace(t);
                 selectionC.UpdateSelectionMesh();
@@ -158,12 +164,22 @@ public class MoveSelectionTool : ToolInterface
 
     public override string GetInfoText()
     {
-        if (model.isLocked) return "Model is Locked";
-        return "Mode: "+ mode.ToString()+ "\n Type:" + moveType.ToString();
+        if (model == null || model.isLocked) return "Model is Locked";
+        var aligned = alignToSelection ? " Aligned" : "";
+        return "Target: "+ mode.ToString()+ "\n Movement:" + moveType.ToString() + aligned;
     }
     public override string GetButtonText()
     {
         if (isMoving) return "Stop: (Trigger)";
-        return "Move: (Trigger), Mode: (A), Type: (B)";
+        if (mode == TargetType.Closest)
+            return "Move: (Trigger), Target: (X), Movement: (A), Align: (B)";
+        return "Move: (Trigger), Target: (X), Movement: (A)";
+    }
+
+    public override string GetDescription()
+    {
+        return "This Tool can move parts of the object. " +
+            "The target can be set to the closest vertex/edge/triangle, the parts selected with the select tool or the entire object. " +
+            "The type of movement can also be choosen. Relative copys the movements of the hand, grab works as if you physicaly hold it.";
     }
 }

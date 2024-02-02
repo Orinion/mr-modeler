@@ -7,7 +7,6 @@ using System;
 public class Math3d : MonoBehaviour
 {
 
-
     //increase or decrease the length of vector by size
     public static Vector3 AddVectorLength(Vector3 vector, float size)
     {
@@ -512,91 +511,6 @@ public class Math3d : MonoBehaviour
 
             return 1;
         }
-    }
-
-
-    //Returns the pixel distance from the mouse pointer to a line.
-    //Alternative for HandleUtility.DistanceToLine(). Works both in Editor mode and Play mode.
-    //Do not call this function from OnGUI() as the mouse position will be wrong.
-    public static float MouseDistanceToLine(Vector3 linePoint1, Vector3 linePoint2)
-    {
-
-        Camera currentCamera;
-        Vector3 mousePosition;
-
-#if UNITY_EDITOR
-        if (Camera.current != null)
-        {
-
-            currentCamera = Camera.current;
-        }
-
-        else
-        {
-
-            currentCamera = Camera.main;
-        }
-
-        //convert format because y is flipped
-        mousePosition = new Vector3(Event.current.mousePosition.x, currentCamera.pixelHeight - Event.current.mousePosition.y, 0f);
-
-#else
-		currentCamera = Camera.main;
-		mousePosition = Input.mousePosition;
-#endif
-
-        Vector3 screenPos1 = currentCamera.WorldToScreenPoint(linePoint1);
-        Vector3 screenPos2 = currentCamera.WorldToScreenPoint(linePoint2);
-        Vector3 projectedPoint = ProjectPointOnLineSegment(screenPos1, screenPos2, mousePosition);
-
-        //set z to zero
-        projectedPoint = new Vector3(projectedPoint.x, projectedPoint.y, 0f);
-
-        Vector3 vector = projectedPoint - mousePosition;
-        return vector.magnitude;
-    }
-
-
-    //Returns the pixel distance from the mouse pointer to a camera facing circle.
-    //Alternative for HandleUtility.DistanceToCircle(). Works both in Editor mode and Play mode.
-    //Do not call this function from OnGUI() as the mouse position will be wrong.
-    //If you want the distance to a point instead of a circle, set the radius to 0.
-    public static float MouseDistanceToCircle(Vector3 point, float radius)
-    {
-
-        Camera currentCamera;
-        Vector3 mousePosition;
-
-#if UNITY_EDITOR
-        if (Camera.current != null)
-        {
-
-            currentCamera = Camera.current;
-        }
-
-        else
-        {
-
-            currentCamera = Camera.main;
-        }
-
-        //convert format because y is flipped
-        mousePosition = new Vector3(Event.current.mousePosition.x, currentCamera.pixelHeight - Event.current.mousePosition.y, 0f);
-#else
-		currentCamera = Camera.main;
-		mousePosition = Input.mousePosition;
-#endif
-
-        Vector3 screenPos = currentCamera.WorldToScreenPoint(point);
-
-        //set z to zero
-        screenPos = new Vector3(screenPos.x, screenPos.y, 0f);
-
-        Vector3 vector = screenPos - mousePosition;
-        float fullDistance = vector.magnitude;
-        float circleDistance = fullDistance - radius;
-
-        return circleDistance;
     }
 
     //Returns true if a line segment (made up of linePoint1 and linePoint2) is fully or partially in a rectangle

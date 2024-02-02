@@ -5,14 +5,17 @@ using UnityEngine;
 // Based on OVRVirtualKeyboardInputFieldTextHandler
 public class VirtualKeyboardHandler : OVRVirtualKeyboard.AbstractTextHandler
 {
+    [SerializeField]
+    private OVRVirtualKeyboard virtualKeyboard;
+
     /// <summary>
     /// Set an input field to connect to the Virtual Keyboard with the Unity Inspector
     /// </summary>
     [SerializeField]
     private TMP_InputField inputField;
-
-    public static VirtualKeyboardHandler instance = null;
-    public VirtualKeyboardHandler() { instance = this; }
+    public bool wasFocused = false;
+    //public static VirtualKeyboardHandler instance = null;
+    //public VirtualKeyboardHandler() { instance = this; }
 
     /// <summary>
     /// Set/Get an input field to connect to the Virtual Keyboard at runtime
@@ -85,14 +88,46 @@ public class VirtualKeyboardHandler : OVRVirtualKeyboard.AbstractTextHandler
 
     protected void Start()
     {
-        if (inputField)
-        {
-            inputField.onValueChanged.AddListener(ProxyOnValueChanged);
+        virtualKeyboard.CommitTextEvent.AddListener(OnCommitText);
+        //virtualKeyboard.KeyboardHiddenEvent.AddListener(OnKeyboardHidden);
+    }
+
+    protected void Update()
+    {
+        if (IsFocused != wasFocused) { 
+            wasFocused = IsFocused;
+            OnInputFieldFocus(IsFocused);
         }
+    }
+
+
+    protected void OnInputFieldFocus(bool focused)
+    {
+        Debug.Log("Show: " + focused);
+        virtualKeyboard.gameObject.SetActive(focused);
+    }
+
+    private void OnCommitText(string arg0)
+    {
+        if (!inputField.isFocused)
+        {
+            return;
+        }
+        inputField.DeactivateInputField();
     }
 
     protected void ProxyOnValueChanged(string arg0)
     {
         OnTextChanged?.Invoke(arg0);
+    }
+
+    private void OnKeyboardHidden()
+    {
+        if (!inputField.isFocused)
+        {
+            return;
+        }
+        // if the user hides the keyboard
+        inputField.DeactivateInputField();
     }
 }

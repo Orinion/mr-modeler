@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class DeleteSelectedTool : ToolInterface
@@ -7,9 +5,6 @@ public class DeleteSelectedTool : ToolInterface
     public override string ToolName => "Delete";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
         SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
-    Model model => controller.SelectedModel;
-    private ModelController controller => FindObjectOfType<ModelController>();
-    private SelectionController selectionC => FindObjectOfType<SelectionController>();
    
     private GameObject closestPreview;
 
@@ -35,6 +30,7 @@ public class DeleteSelectedTool : ToolInterface
     {
         if (OVRInput.GetDown(OVRInput.Button.One))
         {
+            UndoController.instance.SaveCopy();
             // Delete all selected
             if (model == null) return;
             foreach (var v in selectionC.SelectedVertecies)
@@ -44,7 +40,7 @@ public class DeleteSelectedTool : ToolInterface
             foreach (var f in selectionC.SelectedFaces)
                 model.faces.Remove(f);
 
-            controller.SendModelToFilter();
+            modelC.SendModelToFilter();
             selectionC.Clear();
         }
 
@@ -61,8 +57,9 @@ public class DeleteSelectedTool : ToolInterface
         }
         if (hand.TriggerUp)
         {
+            UndoController.instance.SaveCopy();
             // Apply to previewed closest object
-            switch(selectionC.selectionMode)
+            switch (selectionC.selectionMode)
             {
                 case SelectionMode.Vertecies:
                     model.RemoveVertex(selectionC.GetClosestVertex(pos));
@@ -83,7 +80,7 @@ public class DeleteSelectedTool : ToolInterface
             // clean up
             Destroy(closestPreview);
             closestPreview = null;
-            controller.SendModelToFilter();
+            modelC.SendModelToFilter();
         }
     }
 
@@ -94,5 +91,11 @@ public class DeleteSelectedTool : ToolInterface
     public override string GetButtonText()
     {
         return "Delete Selected: A, Delete Closest: (Trigger)";
+    }
+
+    public override string GetDescription()
+    {
+        return "This tool can remove parts of the object. The tool delete all parts choosen by the select tool, " +
+            "or simply the closest Vertecy/Edge/Triangle/Face.";
     }
 }

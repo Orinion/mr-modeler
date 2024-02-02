@@ -101,7 +101,7 @@ public class Model : MonoBehaviour
     public void AddTriangle(Vertex[] t)
     {
         Assert.IsTrue(t.Length == 3, "Triangle Length is " + t.Length);
-        if (FindTriangle(t[0], t[1], t[2]) != null) return;
+        if (FindTriangle(t) != null) return;
         var triangle = new Triangle(t[0], t[1], t[2]);
 
         foreach (var v in t)
@@ -166,6 +166,11 @@ public class Model : MonoBehaviour
     }
 
     public Vertex FindVertex(Vector3 position) => vertices.Find(v => v.position == position);
+    public Triangle FindTriangle(Vertex[] vs)
+    {
+        Assert.IsTrue(vs.Length == 3, "Triangle should have 3 vs");
+        return FindTriangle(vs[0], vs[1], vs[2]);
+    }
     public Triangle FindTriangle(Vertex a, Vertex b, Vertex c)
     {
         return triangles.FirstOrDefault(t =>  t.Connects(a, b, c));
@@ -185,4 +190,45 @@ public class Model : MonoBehaviour
         }*/
     }
 
+    public void Split(Edge e, Vector3 position)
+    {
+        var n = AddVertex(position);
+        Triangle t1 = e.GetRight(e.Start), t2 = e.GetRight(e.Start);
+
+        if (t1 != null)
+        {
+            var r = t1.Vertecies.First(v => v != e.Start && v != e.End);
+            RemoveTriangle(t1);
+            AddTriangle(new Vertex[] { e.Start, n, r });
+            AddTriangle(new Vertex[] { n, e.End, r });
+        }
+        if (t2 != null)
+        {
+            var l = t2.Vertecies.First(v => v != e.Start && v != e.End);
+            RemoveTriangle(t2);
+            AddTriangle(new Vertex[] { e.Start, l, n });
+            AddTriangle(new Vertex[] { n, l, e.End });
+        }
+    }
+
+    public void Split(Triangle t, Vector3 p1, Vector3 p2)
+    { 
+        List<Edge> split = new(), notSplit = new();
+        foreach (Edge e in t.Edges)
+        {
+            if(Math3d.AreLineSegmentsCrossing(e.Start.position,e.End.position, p1, p2))
+                split.Add(e);
+            else
+                notSplit.Add(e);
+        }
+        if (split.Count == 0) return;
+        Assert.IsTrue(split.Count == 2, "Split count not 2, instead: " + split.Count);
+        Assert.IsTrue(notSplit.Count == 1, "Not Split count not 1, instead: " + split.Count);
+
+        foreach (Edge e in split)
+        {
+            var p = OrientationHelper.EdgeIntersection(e, p1, p2);
+            Split(e, p);
+        }
+    }
 }

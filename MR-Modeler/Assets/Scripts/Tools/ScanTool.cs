@@ -87,7 +87,7 @@ public class ScanTool : ToolInterface
         // Add new model
         mc.AddModel();
         var m = mc.SelectedModel;
-        m.name = "new Scan";
+        m.ModelName = "new Scan";
         m.transform.position = scanCenter;
         // Add scanned positions to model
         var vs = results.Select((depth,i) => DepthToPosition(depth, coords[i])).Select((p, i) => {
@@ -95,7 +95,6 @@ public class ScanTool : ToolInterface
             if (Vector3.Distance(coords[i],p) > diameter) return null;
             return m.AddVertex(m.transform.InverseTransformPoint(p));
         } ).ToArray();
-        MeasureTimeHelper timer = new();
         // connect vertecies to create mesh
         for (int y = 0; y + 1 < pixel; y++)
             for (int x = 0; x + 1 < pixel; x++)
@@ -112,8 +111,8 @@ public class ScanTool : ToolInterface
                 if (p4 != null)
                     m.AddTriangle(new Vertex[] { p2, p4, p3 });
             }
-        timer.LogTime("Scan Tool");
         mc.SendModelToFilter();
+        UndoController.instance.SaveCopy();
         Destroy(preview);
         preview = null;
     }
@@ -185,11 +184,21 @@ public class ScanTool : ToolInterface
     {
         if(!MrMenu.instance.isMREnabled) return "MR Required"; 
        
-        return "Scan " + " Res: "+ resolution.ToString() + " Size: " + ((int)distance) + "cm";
+        return "Resolution: "+ resolution.ToString() + "\nSize: " + ((int)distance) + "cm";
     }
 
     public override string GetButtonText()
     {
         return "Scan: (Trigger), Resolution: (A), Size: (B)";
+    }
+
+    public override bool RequiresModel() => false;
+
+    public override string GetDescription()
+    {
+        return "This tool can be used to create a virtual scan of an object. " +
+            "The level of detail of the scan and the size of the area that is scanned can be changed. " +
+            "When trigger is pressed, the scan area is shown. Only the area inside the cube is considered. " +
+            "The scan is executed when the button is released";
     }
 }

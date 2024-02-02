@@ -33,10 +33,17 @@ public class RenameObject : MonoBehaviour
 
     private void OnEnable()
     {
-        VirtualKeyboardHandler.instance.InputField = NameField;
-        if (model != null)
-            NameField.text = model.ModelName;
-        else
+        if (model == null)
+        {
             gameObject.SetActive(false);
+            return;
+        }
+        //VirtualKeyboardHandler.instance.InputField = NameField;        
+        NameField.text = model.ModelName;
+    }
+
+    private void OnDisable()
+    {
+        //VirtualKeyboardHandler.instance.InputField = null;
     }
 }

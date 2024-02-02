@@ -17,6 +17,7 @@ public class MoveController : MonoBehaviour
     {
         movingObject = t;
         lastPosition = t.position;
+        UndoController.instance.SaveCopy();
     }
 
     public void StopTracking()

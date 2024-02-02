@@ -5,6 +5,9 @@ using UnityEngine;
 **/
 public abstract class ToolInterface : MonoBehaviour
 {
+    protected ModelController modelC => ModelController.Instance;
+    protected SelectionController selectionC => SelectionController.Instance;
+    protected Model model => modelC.SelectedModel;
     public abstract string ToolName { get; }
     public abstract SelectionMode[] SupportedModes { get; }
     protected HandPosition hand => HandPosition.Instance;
@@ -31,12 +34,19 @@ public abstract class ToolInterface : MonoBehaviour
         
     }
 
+    // Returns info abut the current state of the tool
     public virtual string GetInfoText() { 
         return "No Info";
     }
 
+    // Returns general description of the tools functionality
+    public abstract string GetDescription();
+
+    // Returns buttons currently used by tool and their functionality
     public virtual string GetButtonText()
     {
         return "No Buttons";
     }
+
+    public virtual bool RequiresModel() => true;
 }

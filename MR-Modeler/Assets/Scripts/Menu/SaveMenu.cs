@@ -2,7 +2,6 @@ using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.XR;
 
 public class SaveMenu : MonoBehaviour
 {
@@ -53,7 +52,7 @@ public class SaveMenu : MonoBehaviour
         MeshData data = new MeshData(bytes);
         var mesh = data.GetMesh();
         ModelController.Instance.AddModel();
-        model.name = Path.GetFileName(selectedFile);
+        model.ModelName = Path.GetFileName(selectedFile);
         model.meshFilter.sharedMesh = new Mesh()
         {
             vertices = mesh.vertices,
@@ -110,7 +109,13 @@ public class SaveMenu : MonoBehaviour
 
     private void OnEnable()
     {
-        VirtualKeyboardHandler.instance.InputField = SaveName;
+        //VirtualKeyboardHandler.instance.InputField = SaveName;
+        //SaveName.ActivateInputField();
         UpdateButtons();
+    }
+
+    private void OnDisable()
+    {
+        //VirtualKeyboardHandler.instance.InputField = null;
     }
 }

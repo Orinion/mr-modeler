@@ -1,6 +1,5 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,11 +13,11 @@ public class CombineMenu : MonoBehaviour
     [SerializeField]
     TMP_Text FirstSelected;
 
-    ModelController modelC;
+    ModelController modelC => ModelController.Instance;
     Model selectedModel => modelC.SelectedModel;
     Model firstModel;
     ObjectSelectionMenu object_menu => FindAnyObjectByType<ObjectSelectionMenu>();
-    CombineOperations selectedOperation;
+    CombineOperations selectedOperation = CombineOperations.Merge;
     public enum CombineOperations
     {
         Merge,
@@ -27,7 +26,6 @@ public class CombineMenu : MonoBehaviour
 
     private void Awake()
     {
-        modelC = ModelController.Instance;
         confirm.onClick.AddListener(Combine);
         foreach (Transform c in CombineMethods.transform) Destroy(c.gameObject);
         foreach (CombineOperations operation in Enum.GetValues(typeof(CombineOperations)))
@@ -43,12 +41,12 @@ public class CombineMenu : MonoBehaviour
     }
     private void OnEnable()
     {
-        if(firstModel == null)
+        firstModel = selectedModel;
+        if (firstModel == null)
         {
             gameObject.SetActive(false);
             return;
         }
-        firstModel = selectedModel;
         FirstSelected.text = firstModel.ModelName;
     }
 
@@ -56,19 +54,21 @@ public class CombineMenu : MonoBehaviour
     {
         var m1 = firstModel;
         var m2 = selectedModel;
-        if (m1 == m2 || m2 == null) return;
+        if (m1 == m2 || m2 == null || m1 == m2) return;
 
         switch(selectedOperation)
         {
             case CombineOperations.Merge:
                 foreach (Vertex v in m2.vertices)
                     v.position = m1.transform.InverseTransformPoint(v.GlobalPosition(m2));
+                var nv = m2.vertices.Select(v => m1.AddVertex(v.position)).ToArray();
                 foreach (Triangle t in m2.triangles)
-                    m1.AddTriangle(t.Vertecies);
+                    m1.AddTriangle(t.Vertecies.Select(v => nv[v.index]).ToArray());
                 break;
         }
 
         modelC.RemoveSelectedModel();
+        modelC.SendModelToFilter();
         object_menu.UpdateObjects();
         gameObject.SetActive(false);
     }

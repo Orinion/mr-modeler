@@ -18,7 +18,7 @@ public class Model_Inspector : Editor
         }
 
         // general stats
-        EditorGUILayout.LabelField(string.Format("Stats: {0} {1}V {2}F {3}T {4}SE", model.name, model.vertices.Count, model.faces.Count, model.TriangleCount, model.singleEdges.Count));
+        EditorGUILayout.LabelField(string.Format("Stats: {0} {1}V {2}F {3}T {4}SE", model.ModelName, model.vertices.Count, model.faces.Count, model.TriangleCount, model.singleEdges.Count));
         var mesh = target.GetComponent<MeshFilter>().sharedMesh;
         EditorGUILayout.LabelField(string.Format("Mesh: {0}V {1}T", mesh.vertexCount, mesh.triangles.Length / 3));
 

@@ -9,10 +9,6 @@ public class ExtrudeTool : ToolInterface
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
         SelectionMode.Triangles};
 
-    private ModelController controller => FindObjectOfType<ModelController>();
-    private SelectionController selectionC => FindObjectOfType<SelectionController>();
-    private Model model => model;
-    
     private GameObject closestPreview;
 
     // Called when the Tool is selected
@@ -33,6 +29,7 @@ public class ExtrudeTool : ToolInterface
 
     public void Extrude(Triangle t)
     {
+        UndoController.instance.SaveCopy();
         float factor = 0.3f;
         var n = t.Normal * factor;
         // Duplicate Vs
@@ -53,7 +50,7 @@ public class ExtrudeTool : ToolInterface
 
         model.RemoveTriangle(t);
 
-        controller.SendModelToFilter();
+        modelC.SendModelToFilter();
     }
 
     // Update is called once per frame
@@ -89,7 +86,6 @@ public class ExtrudeTool : ToolInterface
             // Cleanup
             Destroy(closestPreview);
             closestPreview = null;
-            controller.SendModelToFilter();
         }
     }
 
@@ -99,8 +95,14 @@ public class ExtrudeTool : ToolInterface
             return "Only Triangles supported";
         return "Extrude Closest Triangle";
     }
+
     public override string GetButtonText()
     {
         return "Closest: (Trigger)";
+    }
+
+    public override string GetDescription()
+    {
+        return "This tool can extrude a triangle. This creates a copy that is connected to the original.";
     }
 }

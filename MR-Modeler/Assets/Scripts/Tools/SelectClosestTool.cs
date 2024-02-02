@@ -95,11 +95,19 @@ public class SelectClosestTool : ToolInterface
     public override string GetInfoText()
     {
         if(boxSelect)
-            return "Select Box :" + controller.SelectionCount;
-        return "Select Closest :" + controller.SelectionCount;
+            return "Box Select";
+        return "Select Closest ";
     }
+
     public override string GetButtonText()
     {
-        return "Clear: (B), Select: (Trigger), Switch Mode: (A)" ;
+        var b = boxSelect ? "Closest" : "Box";
+        return "Clear: (B), Select: (Trigger), "+b+": (A)" ;
+    }
+
+    public override string GetDescription()
+    {
+        return "This tool is used to select parts of the object. " +
+            "This can be done by drawing a box, or selecting the closest based on the selection mode.";
     }
 }

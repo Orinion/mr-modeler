@@ -53,7 +53,7 @@ public class ObjectSelectionMenu : MonoBehaviour
         for (int i = 0; i < controller.models.Count; i++)
         {
             var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, objectToggleGroup.transform);
-            g.GetComponentInChildren<TMP_Text>().text = controller.models[i].name;
+            g.GetComponentInChildren<TMP_Text>().text = controller.models[i].ModelName;
             var t = g.GetComponent<Toggle>();
             t.group = objectToggleGroup;
             t.isOn = i == controller.Selected;
@@ -77,7 +77,7 @@ public class ObjectSelectionMenu : MonoBehaviour
         VisibilityButton.isOn = m.isVisible;
         LockButton.GetComponentInChildren<TMP_Text>().text = m.isLocked ? "Unlock" : "Lock";
         LockButton.isOn = m.isLocked;
-        objectsStats.text = string.Format("Selected: {0}, {1}V {2}F {3}T {4}SE", m.name, m.vertices.Count, m.faces.Count, m.TriangleCount, m.singleEdges.Count);
+        objectsStats.text = string.Format("Selected: {0}, {1}V {2}F {3}T {4}SE", m.ModelName, m.vertices.Count, m.faces.Count, m.TriangleCount, m.singleEdges.Count);
     }
 
     void AddObject()

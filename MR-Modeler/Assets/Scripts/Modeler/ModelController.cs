@@ -77,11 +77,13 @@ public class ModelController : MonoBehaviour
         var model = SelectedModel;
         var m = model.meshFilter.sharedMesh;
 
-        foreach(var v in m.vertices)
+        model.vertices.Clear();
+        foreach (var v in m.vertices)
         {
             if (model.FindVertex(v) == null)
                 model.AddVertex(v);
         }
+        model.faces.Clear();
         // Convert single array to array of arrays for easier processing
         var triangles = m.triangles.Select(i => model.FindVertex(m.vertices[i])).Select((elem, index) => new { elem, index })
             .GroupBy(x => x.index / 3) // create groups of 3
@@ -186,8 +188,9 @@ public class ModelController : MonoBehaviour
         var g = Instantiate(modelPrefab, transform); 
         g.transform.localScale = Vector3.one * zoom;
         int i = 1;
-        while (models.Any(m => m.name.Equals("Model " + i))) i++;
+        while (models.Any(m => m.ModelName.Equals("Model " + i))) i++;
         g.name = "Model " + i;
+        g.GetComponent<Model>().ModelName = g.name;
         var mf = g.GetComponent<MeshFilter>();
         var mesh = mf.sharedMesh;
         // Create Deep copy of Mesh to no override it
