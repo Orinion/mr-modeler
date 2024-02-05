@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public enum SelectionMode
 {
@@ -85,12 +86,27 @@ public class SelectionController : MonoBehaviour
             Gizmos.DrawWireSphere(transform.TransformPoint(f.Center()), 0.01f);
 
     }
+
     public void Clear()
     {
         SelectedVertecies.Clear();
         SelectedEdges.Clear();
         SelectedTriangles.Clear();
         SelectedFaces.Clear();
+        UpdateSelectionMesh();
+    }
+
+    public void ClearDeleted()
+    {
+        foreach(Vertex v in SelectedVertecies.ToArray())
+            if(model.FindVertex(v.position) == null)
+                SelectedVertecies.Remove(v);
+        foreach (Edge e in SelectedEdges.ToArray())
+            if (model.FindEdge(e.Start, e.End) == null)
+                SelectedEdges.Remove(e);
+        foreach (Triangle t in SelectedTriangles.ToArray())
+            if (model.FindTriangle(t.Vertecies) == null)
+                SelectedTriangles.Remove(t);
         UpdateSelectionMesh();
     }
 
@@ -276,21 +292,27 @@ public class SelectionController : MonoBehaviour
         var m = model;
         var posMin = Vector3.Min(position1, position2);
         var posMax = Vector3.Max(position1, position2);
+        bool MinMax(Vector3 position){
+            return Vector3.Min(posMin, position) == posMin
+                && Vector3.Max(posMax, position) == posMax;
+        }
+
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-                var vertecies = model.vertices.FindAll(v => Vector3.Min(posMin, v.GlobalPosition(m)) == posMin
-                && Vector3.Max(posMax, v.GlobalPosition(m)) == posMax);
+                var vertecies = model.vertices.FindAll(v => MinMax(v.GlobalPosition(m)));
                 vertecies.ForEach(v => SelectedVertecies.Add(v));
                 break;
+            case SelectionMode.Edges:
+                var edges = model.edges.ToList().FindAll(e => MinMax(m.transform.TransformPoint(e.Center)));
+                edges.ForEach(e => SelectedEdges.Add(e));
+                break;
             case SelectionMode.Triangles:
-                var triangles = model.triangles.ToList().FindAll(t => Vector3.Min(posMin, m.transform.TransformPoint(t.Center)) == posMin
-                && Vector3.Max(posMax, m.transform.TransformPoint(t.Center)) == posMax);
+                var triangles = model.triangles.ToList().FindAll(t => MinMax(m.transform.TransformPoint(t.Center)));
                 triangles.ForEach(t => SelectedTriangles.Add(t));
                 break;
             case SelectionMode.Faces:
-                var faces = model.faces.FindAll(f => Vector3.Min(posMin, m.transform.TransformPoint(f.Center())) == posMin
-                && Vector3.Max(posMax, m.transform.TransformPoint(f.Center())) == posMax);
+                var faces = model.faces.FindAll(f => MinMax(m.transform.TransformPoint(f.Center())));
                 faces.ForEach(f => SelectedFaces.Add(f));
                 break;
             default:

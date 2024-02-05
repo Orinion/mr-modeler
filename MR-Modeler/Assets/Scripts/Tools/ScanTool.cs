@@ -24,8 +24,8 @@ public class ScanTool : ToolInterface
     public enum Resolution : int
     {
         low = 10, // 100
-        mid = 25, // 625
-        high = 40, // 1600
+        mid = 22, // 484 ~ 500
+        high = 33, // 999 ~ 1000
     }
 
     public enum ScanSize : int
@@ -89,6 +89,7 @@ public class ScanTool : ToolInterface
         var m = mc.SelectedModel;
         m.ModelName = "new Scan";
         m.transform.position = scanCenter;
+
         // Add scanned positions to model
         var vs = results.Select((depth,i) => DepthToPosition(depth, coords[i])).Select((p, i) => {
             if (float.IsNaN(p.x) || float.IsInfinity(p.x)) return null;
@@ -112,7 +113,12 @@ public class ScanTool : ToolInterface
                     m.AddTriangle(new Vertex[] { p2, p4, p3 });
             }
         mc.SendModelToFilter();
-        UndoController.instance.SaveCopy();
+        if(m.vertices.Count > 0)
+        {
+            UndoController.instance.SaveCopy();
+        }
+        else
+            mc.RemoveSelectedModel();
         Destroy(preview);
         preview = null;
     }

@@ -17,22 +17,13 @@ public abstract class ToolInterface : MonoBehaviour
 
 
     // Called when the Tool is selected
-    public virtual void OnSelect()
-    {
-        
-    }
+    public virtual void OnSelect() { }
 
     // Called when the Tool is unselected
-    public virtual void OnUnSelect()
-    {
-
-    }
+    public virtual void OnUnSelect() { }
 
     // Update is called once per frame
-    public virtual void OnUpdate()
-    {
-        
-    }
+    public virtual void OnUpdate() { }
 
     // Returns info abut the current state of the tool
     public virtual string GetInfoText() { 

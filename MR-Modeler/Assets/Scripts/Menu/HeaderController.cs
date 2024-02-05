@@ -3,14 +3,18 @@ using UnityEngine.UI;
 
 public class HeaderController : MonoBehaviour
 {
+    public static HeaderController instance;
+    public HeaderController() { instance = this; }
     [SerializeField]
-    GameObject ObjectMenuCanvas;
+    public GameObject ObjectMenuCanvas;
     [SerializeField]
-    GameObject ToolMenuCanvas;
+    public GameObject ToolMenuCanvas;
     [SerializeField]
-    GameObject MrMenuCanvas;
+    public GameObject MrMenuCanvas;
     [SerializeField]
-    GameObject SaveCanvas;
+    public GameObject SaveCanvas;
+    [SerializeField]
+    public GameObject TutorialCanvas;
 
     ToggleGroup menuSelector;
 
@@ -32,7 +36,7 @@ public class HeaderController : MonoBehaviour
             SetMenuActive(i, toggles[i].isOn);
     }
 
-    private void SetMenuActive(int index, bool active)
+    public void SetMenuActive(int index, bool active)
     {
         switch(index)
         {
@@ -47,6 +51,9 @@ public class HeaderController : MonoBehaviour
                 break;
             case 3:
                 SaveCanvas.SetActive(active);
+                break;
+            case 4:
+                TutorialCanvas.SetActive(active);
                 break;
         }
     }

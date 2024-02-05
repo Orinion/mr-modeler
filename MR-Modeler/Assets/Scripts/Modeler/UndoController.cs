@@ -31,6 +31,11 @@ public class UndoController : MonoBehaviour
 
     [SerializeField]
     Button UndoButton;
+
+    [SerializeField]
+    GameObject UndoButtonBG;
+    TMP_Text UndoButtonText;
+
     public static UndoController instance;
     public UndoController() { instance = this; }
 
@@ -45,13 +50,21 @@ public class UndoController : MonoBehaviour
     void Start()
     {
         UndoButton.onClick.AddListener(LoadCopy);
+        UndoButtonText = UndoButton.GetComponentInChildren<TMP_Text>();
     }
 
     private void FixedUpdate()
     {
-        UndoButton.interactable = CanUndo;
-        if(model != null && current != null)
-            UndoButton.GetComponentInChildren<TMP_Text>().text = "Undo " + current.Count;
+        UpdateButton();
+    }
+
+    private void UpdateButton()
+    {
+        var isInteractable = CanUndo;
+        UndoButton.interactable =  isInteractable;
+        UndoButtonBG.SetActive(isInteractable);
+        if (current != null)
+            UndoButtonText.text = "Undo " + current.Count;
     }
 
     public void SaveCopy()

@@ -12,13 +12,12 @@ public class RadialToolMenu : MonoBehaviour
     bool isHidden = false;
     [SerializeField]
     RectTransform Pointer;
-    ToolController toolController;
+    ToolController toolController => ToolController.instance;
     int selected = -1;
 
     // Start is called before the first frame update
     void Start()
     {
-        toolController = FindAnyObjectByType<ToolController>();
         Assert.IsTrue(toggles.Length == 8);
         for (int i = 0; i < 8; i++)
         {

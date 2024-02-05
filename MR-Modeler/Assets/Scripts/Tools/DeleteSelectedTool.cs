@@ -35,6 +35,8 @@ public class DeleteSelectedTool : ToolInterface
             if (model == null) return;
             foreach (var v in selectionC.SelectedVertecies)
                 model.RemoveVertex(v);
+            foreach (var e in selectionC.SelectedEdges)
+                model.RemoveEdge(e);
             foreach (var t in selectionC.SelectedTriangles)
                 model.RemoveTriangle(t);
             foreach (var f in selectionC.SelectedFaces)
@@ -81,6 +83,7 @@ public class DeleteSelectedTool : ToolInterface
             Destroy(closestPreview);
             closestPreview = null;
             modelC.SendModelToFilter();
+            selectionC.ClearDeleted();
         }
     }
 

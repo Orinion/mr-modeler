@@ -4,6 +4,9 @@ using UnityEngine.UI;
 
 public class ToolController : MonoBehaviour
 {
+    public static ToolController instance;
+    public ToolController() { instance = this; }
+
     [SerializeField]
     public ToolInterface[] tools;
 
@@ -37,9 +40,9 @@ public class ToolController : MonoBehaviour
             UnSelect();
             return;
         }
-        // TODO undo button interactable
+
         currentTool.OnUpdate();
-        ToolInfo.text = currentTool.GetInfoText();
+        ToolInfo.text = "Settings: " + currentTool.GetInfoText();
         ButtonInfo.text = "Buttons: " + currentTool.GetButtonText();        
     }
 

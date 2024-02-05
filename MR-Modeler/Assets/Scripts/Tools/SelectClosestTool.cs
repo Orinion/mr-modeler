@@ -107,7 +107,7 @@ public class SelectClosestTool : ToolInterface
 
     public override string GetDescription()
     {
-        return "This tool is used to select parts of the object. " +
+        return "This tool is used to select parts of the model. " +
             "This can be done by drawing a box, or selecting the closest based on the selection mode.";
     }
 }

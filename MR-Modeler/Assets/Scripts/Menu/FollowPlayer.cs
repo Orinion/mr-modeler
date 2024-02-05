@@ -35,7 +35,7 @@ public class FollowPlayer : MonoBehaviour
             transform.position += difference * Time.fixedDeltaTime * Speed;
         }
         // orient for player
-        transform.LookAt(transform.position + PlayerDistance);
+        transform.LookAt(transform.position + (forward.normalized + PlayerDistance.normalized).normalized);
 
     }
 
