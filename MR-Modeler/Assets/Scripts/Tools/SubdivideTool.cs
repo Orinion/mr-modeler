@@ -190,9 +190,9 @@ public class SubdivideTool : ToolInterface
     public override string GetInfoText()
     {
         if(!edgeSplit && selectionC.selectionMode != SelectionMode.Triangles && selectionC.selectionMode != SelectionMode.Edges)
-            return "Only Edges/Triangles supported in add vertex mode";
+            return "Only Edges/Triangles supported in add vertex selection mode";
         if (edgeSplit && selectionC.selectionMode != SelectionMode.Triangles && selectionC.selectionMode != SelectionMode.Faces)
-            return "Only Triangles/Faces supported in add edge mode";
+            return "Only Triangles/Faces supported in add edge selection mode";
 
         if (edgeSplit)
             return "Subdivide by adding an Edge";

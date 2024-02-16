@@ -5,9 +5,10 @@ public class TutorialStepSelect2 : TextTutorialStep
     public override Vector3 GetPosition() => new Vector2(-0.224f, 0.1163f);
     public override string GetText()
     {
-        return "Lets try it out! Mark 2 edges. " +
-            "First select the \"Edge\" mode. " +
-            "Then use the trigger button (at your index finger) to select an edge.";
+        return "Lets try it out! " +
+            "First select the \"Edge\" selection mode. " +
+            "Then use the trigger button (at your index finger) to select an edge. " +
+            "Mark 2 edges in total.";
     }
 
     public override float CompletedPercentage()

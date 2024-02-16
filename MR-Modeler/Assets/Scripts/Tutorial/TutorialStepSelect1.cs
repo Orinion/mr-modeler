@@ -6,8 +6,8 @@ public class TutorialStepSelect1 : TextTutorialStep
     public override string GetText()
     {
         return "The most versataile tool is the \"Select\" Tool. " +
-            "With it you can select the parts of the model you want to modify, " +
-            "and then modify specifically these parts with a different tool. " +
+            "With this tool, you can select the parts of the model you want to modify. " +
+            "Then using a different tool modify specifically these parts. " +
             "Select the \"Select\" Tool";
     }
 

@@ -7,8 +7,8 @@ public class TutorialStepSelect4 : TextTutorialStep
     {
         return "Alternatively, we can use the Box selection " +
             "to quickly select multiple elements." +
-            "Enable the Box mode with the A Button. " +
-            "Next, use it to select atleast 4 edges";
+            "Select the Box mode with the A Button. " +
+            "Next, by holding the trigger Button, use it to select atleast 4 edges";
     }
 
     public override float CompletedPercentage()
