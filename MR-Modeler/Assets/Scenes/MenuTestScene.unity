@@ -24059,7 +24059,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b71b80158df43354c917645bea43ba90, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  box_prefab: {fileID: 3537733895126656941, guid: a96d56ab7fb02074b89d2b0b77fd810b, type: 3}
+  box_prefab: {fileID: 8002522544910540481, guid: a96d56ab7fb02074b89d2b0b77fd810b, type: 3}
   vertex_prefab: {fileID: 8541591622784843527, guid: a55f0349bbf515841a80a9ddbfc41267, type: 3}
   highlight_prefab: {fileID: 4683767968411361437, guid: ce2e368bab5be2e498767c16a590758b, type: 3}
   toggle_prefab: {fileID: 8148263166906720432, guid: f6b04516508c26642a76c23984ad1946, type: 3}
