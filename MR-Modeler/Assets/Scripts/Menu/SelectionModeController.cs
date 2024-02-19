@@ -11,6 +11,9 @@ public class SelectionModeController : MonoBehaviour
     ToggleGroup selectionModeToggleGroup;
 
     [SerializeField]
+    ToggleGroup targetModeToggleGroup;
+
+    [SerializeField]
     Button ClearButton;
 
     [SerializeField]
@@ -44,6 +47,18 @@ public class SelectionModeController : MonoBehaviour
             });
         }
         ClearButton.onClick.AddListener(ClearSelection);
+
+        toggles = targetModeToggleGroup.GetComponentsInChildren<Toggle>();
+        foreach (TargetMode mode in System.Enum.GetValues(typeof(TargetMode)))
+        {
+            toggles[(int)mode].onValueChanged.AddListener((bool value) =>
+            {
+                if (value)
+                {
+                    controller.targetMode = mode;
+                }
+            });
+        }
     }
 
     public void UpdateToggles(SelectionMode[] modes)

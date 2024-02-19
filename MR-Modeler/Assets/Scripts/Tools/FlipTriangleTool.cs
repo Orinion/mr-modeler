@@ -1,41 +1,29 @@
-using UnityEngine;
-
-public class FlipTriangleTool : ToolInterface
+public class FlipTriangleTool : SelectToolInterface
 {
     public override string ToolName => "Flip Triangle";
 
     public override SelectionMode[] SupportedModes => new SelectionMode[] { SelectionMode.Triangles };
 
-    GameObject preview;
-    public override void OnUpdate()
-    {
-        if (hand.TriggerDown)
-        {
-            preview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
-        }
-        if (preview != null)
-            preview.transform.position = model.transform.TransformPoint(selectionC.GetClosestTriangle(hand.triggerPos).Center);
-        if (hand.TriggerUp)
-        {
-            //Start preview
-            var t = selectionC.GetClosestTriangle(hand.triggerPos);
-            if (t != null)
-            {
-                UndoController.instance.SaveCopy();
-                t.Flip();
-            }
-            Destroy(preview);
-            preview = null;
-            modelC.SendModelToFilter();
-        }
-    }
     public override string GetButtonText()
     {
-        return "Flip: (Trigger)";
+        return "Select: (Trigger)";
     }
 
     public override string GetDescription()
     {
-        return "This tool can flip the orientation of a triangle. Hold to preview release to flip.";
+        return "This tool can flip the orientation of a triangle. " +
+            "This is needed when the surface is on the wrong side. " +
+            "Select via \"Single\" or \"Box\" mode. " +
+            "Hold to select release to flip.";
+    }
+
+    protected override void OnSelected()
+    {
+        if (selectionC.SelectedTriangles.Count == 0) return;
+
+        UndoController.instance.SaveCopy();
+        foreach (Triangle t in selectionC.SelectedTriangles)
+            t.Flip();
+        modelC.SendModelToFilter();
     }
 }

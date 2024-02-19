@@ -9,7 +9,7 @@ public class TutorialStepCreateModel : TutorialStep
     {
         return "Your first step is to create a model. " +
             "Select the \"Models\" menu (at the bottom). " +
-            "Then click \"New\" and select the \"Cube\" preset. "
+            "Then click \"New\" and make sure the \"Cube\" preset is selected. "
           + "When you click \"Add\", the model will apear at the other hand.";
     }
 

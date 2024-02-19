@@ -9,6 +9,7 @@ public class TutorialStepStart : TextTutorialStep
     {
         return "Welcome to the tutorial! " +
             "In the following, you will learn how to use the software. " +
-            "If you ever wish to end or restart the tutorial, open the \"Tutorial\" menu.";
+            "If you ever wish to end the tutorial or look up the controlls, " +
+            "open the \"Tutorial\" menu.";
     }
 }

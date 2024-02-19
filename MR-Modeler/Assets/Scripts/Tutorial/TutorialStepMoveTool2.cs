@@ -1,0 +1,19 @@
+using UnityEngine;
+
+public class TutorialStepMoveTool2 : TutorialStep
+{
+    public override Vector3 GetPosition() => new Vector2(-0.1368f, 0.156f);
+    public override string GetText()
+    {
+        return "By Selecting the \"Edge\" selection mode, we change the behavior of the Tool. " +
+            "Next Press Trigger to select an Edge and Again to end the movement.";
+    }
+
+
+    public override bool IsCompleted()
+    {
+        var t = ToolController.instance.currentTool as MoveSelectionTool;
+        if (t == null) return false;
+        return SelectionController.Instance.SelectedEdges.Count > 0;
+    }
+}

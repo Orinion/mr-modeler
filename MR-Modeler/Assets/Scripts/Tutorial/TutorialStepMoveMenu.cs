@@ -7,7 +7,7 @@ public class TutorialStepMoveMenu : TextTutorialStep
     public override string GetText()
     {
         return "You can also move the menu if it gets in the way! " +
-            "For this simply push the thumb stick on the right controller. ";
+            "To do this, simply move the thumb stick on the right controller.";
     }
 
     new void OnEnable()

@@ -11,9 +11,17 @@ public enum SelectionMode
     Faces,
 }
 
+public enum TargetMode
+{
+    Single,
+    Multiple,
+    Box,
+}
+
 public class SelectionController : MonoBehaviour
 {
     public SelectionMode selectionMode = SelectionMode.Vertecies;
+    public TargetMode targetMode = TargetMode.Single;
     private MeshFilter meshFilter;
     private Mesh mesh => meshFilter.sharedMesh;
     private ModelController controller => ModelController.Instance;

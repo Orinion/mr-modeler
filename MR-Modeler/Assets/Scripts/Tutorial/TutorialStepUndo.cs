@@ -6,7 +6,8 @@ public class TutorialStepUndo : TutorialStep
 
     public override string GetText()
     {
-        return "If you want to undo something, simply press the \"undo\" Button! Press it until the cube is whole again.";
+        return "If you want to undo something, simply press the \"undo\" Button! " +
+            "Press it until the cube is whole again.";
     }
 
     public override bool IsCompleted()

@@ -9,7 +9,7 @@ public class TutorialStepTools1 : TextTutorialStep
     {
         return "The model consists of Points, Edges, " +
             "and Triangles, which make up the surface. " +
-            "A Face is a surface that consists of multiple Triangles. " +
+            "A Face is simply a plane that consists of multiple Triangles. " +
             "Tools function differently depending on which type is selected at the top.";
     }
 }

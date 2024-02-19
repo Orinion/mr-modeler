@@ -6,12 +6,12 @@ public class TutorialStepDelete : TutorialStep
 
     public override string GetText()
     {
-        return "Now Delete the selected Edges using the A Button.";
+        return "Now Delete atleast 4 Edges.";
     }
 
     public override bool IsCompleted()
     {
         if (ModelController.Instance.SelectedModel == null) return false;
-        return SelectionController.Instance.SelectionCount == 0 && ModelController.Instance.SelectedModel.edges.Length <= 14;
+        return ModelController.Instance.SelectedModel.edges.Length <= 14;
     }
 }

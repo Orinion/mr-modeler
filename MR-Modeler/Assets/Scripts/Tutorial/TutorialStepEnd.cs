@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class TutorialStepEnd : TextTutorialStep
 {
-    public override Vector3 GetPosition() => new Vector3(-0.08f, 0.238f, 0.09f);
+    public override Vector3 GetPosition() => new Vector3(-0.0078f, 0.2358f, 0.09f);
     public override string GetText()
     {
         return "Congratulations! You have sucesfully finished the Tutorial. " +

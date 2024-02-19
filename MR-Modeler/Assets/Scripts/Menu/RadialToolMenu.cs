@@ -49,7 +49,7 @@ public class RadialToolMenu : MonoBehaviour
         var t = ToolsList.transform;
         var y = (t.InverseTransformPoint(contentPanel.position)
                 - t.InverseTransformPoint(target.position)).y;
-        contentPanel.anchoredPosition = new Vector2(contentPanel.anchoredPosition.x, y - 1f);             
+        contentPanel.anchoredPosition = new Vector2(contentPanel.anchoredPosition.x, y - 20f);             
     }
 
     // Update is called once per frame
