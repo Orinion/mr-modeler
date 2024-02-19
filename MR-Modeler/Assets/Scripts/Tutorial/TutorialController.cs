@@ -1,3 +1,4 @@
+using Oculus.Interaction;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +19,9 @@ public class TutorialController : MonoBehaviour
     Button TutorialStepButton;
     [SerializeField]
     Image TutorialStepButtonBackground;
+
+    [SerializeField]
+    AudioTrigger NextReadyAudio;
 
     public int step_index = 0;
     public TutorialStep step => !isFinished ? steps[step_index] : null;
@@ -48,6 +52,7 @@ public class TutorialController : MonoBehaviour
     {
         if(isRunning)
         {
+            EndTutorial();
         }
         else
         {
@@ -78,10 +83,9 @@ public class TutorialController : MonoBehaviour
 
         if(btn_step)
         {
-            var btn_text = btn_step.GetButtonText();
             TutorialStepButton.gameObject.SetActive(true);
             TutorialStepButton.GetComponentInChildren<TMP_Text>().text = btn_step.GetButtonText();
-            TutorialStepButtonBackground.fillAmount = System.Math.Clamp(btn_step.CompletedPercentage(), 0f,1f);
+            TutorialStepButtonBackground.fillAmount = System.Math.Clamp(btn_step.CompletedPercentage(), 0f, 1f);
         }
         else
             TutorialStepButton.gameObject.SetActive(false);
@@ -93,7 +97,13 @@ public class TutorialController : MonoBehaviour
         if (step == null)
             return;
         if (btn_step)
-            TutorialStepButtonBackground.fillAmount = btn_step.CompletedPercentage();
+        {
+            var prev = TutorialStepButtonBackground.fillAmount;
+            var next = System.Math.Clamp(btn_step.CompletedPercentage(), 0f, 1f);
+            TutorialStepButtonBackground.fillAmount = next;
+            if (prev < 1 && next == 1f)
+                NextReadyAudio.PlayAudio();
+        }
 
         if (skip || isStepDone)
         {

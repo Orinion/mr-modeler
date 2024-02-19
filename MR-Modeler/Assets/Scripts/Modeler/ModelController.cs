@@ -12,7 +12,21 @@ public class ModelController : MonoBehaviour
 
     [SerializeField]
     public Mesh[] MeshPrefabs;
-    public Model SelectedModel => models.Count > selected && selected >= 0 ? models[selected] : null;
+    public Model SelectedModel
+    {
+        get => models.Count > selected && selected >= 0 ? models [selected] : null;
+        set
+        {
+            if (value == null) { selected = 0; }
+            for (int i = 0; i < models.Count; i++)            
+                if (models[i] == value)
+                {
+                    selected = i;
+                    return;
+                }
+            selected = 0;
+        }
+    } 
 
     public int Selected
     {
@@ -62,6 +76,17 @@ public class ModelController : MonoBehaviour
                 UpdateMesh(model);
             }
         } 
+    }
+    private bool drawOnlyBorder = true;
+    public bool DrawOnlyBorder
+    {
+        get => drawOnlyBorder;
+        set
+        {
+            if (drawOnlyBorder == value) return;
+            drawOnlyBorder = value;
+            UpdateAllMeshes();
+        }
     }
 
     public void UpdateAllMeshes() {
@@ -170,7 +195,13 @@ public class ModelController : MonoBehaviour
         model.meshRenderer.material = GetMaterial(model);
 
         if (!model.isLocked)
-            SetupLines(model.transform, model.BorderEdges);
+        {
+            if(drawOnlyBorder)
+                SetupLines(model.transform, model.BorderEdges);
+            else
+                SetupLines(model.transform, model.edges);
+
+        }
         else
             SetupLines(model.transform, new Edge[0]);
 

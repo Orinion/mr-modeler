@@ -37,7 +37,14 @@ public class Edge
         if (this.Start == End && this.End == Start)
             leftT = t;
     }
+
+    public void Remove(Triangle t)
+    {
+        if (leftT == t) leftT = null;
+        if (rightT == t) rightT = null;
+    }
     public bool Connects(Vertex vertex) => Start == vertex || End == vertex;
+    public bool OnlyTriangle(Triangle t) => (leftT == t || rightT == t) && (leftT == null || rightT == null);
     public bool Connects(Edge e) => Connects(e.Start) || Connects(e.End);
     public Vector3 Center => (Start.position + End.position) / 2;
     public Vector3 Direction => End.position - Start.position;

@@ -70,8 +70,17 @@ public class Model : MonoBehaviour
             singleEdges.Remove(e);
         else
         {
-            foreach(var t in e.triangles)
-                RemoveTriangle(t);
+            foreach(var et in e.triangles)
+            {
+                if(et == null) continue;
+                RemoveTriangle(et);
+                foreach(Edge te in et.Edges) { 
+                    if (te==e) continue;
+                    // If edge no longer part of triangle, add to singles
+                    if(te.OnlyTriangle(et))
+                        singleEdges.Add(te);
+                }
+            }
         }
     }
 
@@ -141,12 +150,15 @@ public class Model : MonoBehaviour
 
     public void RemoveTriangle(Triangle t)
     {
+        if(t==null) return;
         if (t.face.triangles.Count > 1)
             t.face.triangles.Remove(t);
         else
             faces.Remove(t.face);
         foreach (var v in t.Vertecies)
             v.triangles.Remove(t);
+        foreach (Edge e in t.Edges)
+            e.Remove(t);
     }
 
     public void RemoveFace(Face f)

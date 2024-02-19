@@ -39,6 +39,7 @@ public class CombineMenu : MonoBehaviour
         }
 
     }
+
     private void OnEnable()
     {
         firstModel = selectedModel;
@@ -50,11 +51,16 @@ public class CombineMenu : MonoBehaviour
         FirstSelected.text = firstModel.ModelName;
     }
 
+    private void FixedUpdate()
+    {
+        confirm.interactable = (firstModel != selectedModel && selectedModel != null);
+    }
+
     void Combine()
     {
         var m1 = firstModel;
         var m2 = selectedModel;
-        if (m1 == m2 || m2 == null || m1 == m2) return;
+        if (m1 == m2 || m2 == null || m1 == null) return;
 
         switch(selectedOperation)
         {
@@ -68,6 +74,7 @@ public class CombineMenu : MonoBehaviour
         }
 
         modelC.RemoveSelectedModel();
+        modelC.SelectedModel = firstModel;
         modelC.SendModelToFilter();
         object_menu.UpdateObjects();
         gameObject.SetActive(false);

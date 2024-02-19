@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TutorialStepDelete : TutorialStep
 {
-    public override Vector3 GetPosition() => new Vector2(-0.0856f, 0.1163f);
+    public override Vector3 GetPosition() => new Vector3(-0.12f, 0.12f, -0.01f);
 
     public override string GetText()
     {

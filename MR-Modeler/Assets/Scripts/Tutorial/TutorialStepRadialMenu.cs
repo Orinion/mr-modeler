@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TutorialStepRadialMenu : TutorialStep
 {
-    public override Vector3 GetPosition() => new Vector2(-0.09f, 0.1163f);
+    public override Vector3 GetPosition() => new Vector3(-0.12f, 0.12f, -0.01f);
     public override string GetText()
     {
         return "Next lets select the Delete Tool. Instead of using the list, " +

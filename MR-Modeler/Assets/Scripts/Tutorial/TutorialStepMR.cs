@@ -8,7 +8,7 @@ public class TutorialStepMR : TutorialStep
     {
         return "At the moment, you are in a compleatly virtual reality. " +
             "However you can also bring your models into the real world! " +
-            "Go to the \"MR\" menu and press \"Turn On\"";
+            "Go to the \"Settings\" menu and press \"MR Mode\"";
     }
 
     public override bool IsCompleted()

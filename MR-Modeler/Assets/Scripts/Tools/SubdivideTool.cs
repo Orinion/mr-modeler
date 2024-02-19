@@ -190,25 +190,25 @@ public class SubdivideTool : ToolInterface
     public override string GetInfoText()
     {
         if(!edgeSplit && selectionC.selectionMode != SelectionMode.Triangles && selectionC.selectionMode != SelectionMode.Edges)
-            return "Only Edges/Triangles supported in add vertex selection mode";
+            return "Only Edges/Triangles supported in add point selection mode";
         if (edgeSplit && selectionC.selectionMode != SelectionMode.Triangles && selectionC.selectionMode != SelectionMode.Faces)
             return "Only Triangles/Faces supported in add edge selection mode";
 
         if (edgeSplit)
             return "Subdivide by adding an Edge";
-        return "Subdivide by adding a Vertex";
+        return "Subdivide by adding a Point";
     }
 
     public override string GetButtonText()
     {
         if(edgeSplit)
             return "Closest: (Trigger), add Edge split: (A)";
-        return "Closest: (Trigger), add Vertex split: (A)";
+        return "Closest: (Trigger), add Point split: (A)";
     }
 
     public override string GetDescription()
     {
         return "This tool can be used to split edges or triangles. " +
-            "Triangles can be split by adding a vertex or by adding an edge";
+            "Triangles can be split by adding a point or edge";
     }
 }

@@ -33,7 +33,6 @@ public class SelectionModeController : MonoBehaviour
         var toggles = selectionModeToggleGroup.GetComponentsInChildren<Toggle>();
         foreach(SelectionMode mode in System.Enum.GetValues(typeof(SelectionMode)))
         {
-            if(mode == SelectionMode.NONE) continue;
             SelectionToggles[mode] = toggles[(int)mode];
             toggles[(int)mode].onValueChanged.AddListener((bool value) =>
             {
@@ -69,16 +68,15 @@ public class SelectionModeController : MonoBehaviour
 
     string GetCounts()
     {
-        string t = "";
         if (controller.selectionMode == SelectionMode.Vertecies)
-            t += controller.SelectedVertecies.Count + " Vertecies";
+            return controller.SelectedVertecies.Count + " Points";
         if (controller.selectionMode == SelectionMode.Edges)
-            t += controller.SelectedEdges.Count + " Edges";
+            return controller.SelectedEdges.Count + " Edges";
         if (controller.selectionMode == SelectionMode.Triangles)
-            t += controller.SelectedTriangles.Count + " Triangles";
+            return controller.SelectedTriangles.Count + " Triangles";
         if (controller.selectionMode == SelectionMode.Faces)
-            t += controller.SelectedFaces.Count + " Faces";
-        return t;
+            return controller.SelectedFaces.Count + " Faces";
+        return "";
     }
     private void FixedUpdate()
     {

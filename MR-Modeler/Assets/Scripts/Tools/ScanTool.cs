@@ -36,7 +36,7 @@ public class ScanTool : ToolInterface
     }
     private Vector2 WorldTo2d(Vector3 pos) => cameraT.WorldToViewportPoint(pos, Camera.MonoOrStereoscopicEye.Left);
     private Vector3 DepthToPosition(float returnedDepth, Vector3 requestedPosition) => (requestedPosition - cameraP).normalized * returnedDepth + cameraP;
-    public override SelectionMode[] SupportedModes => new SelectionMode[] { SelectionMode.All };
+    public override SelectionMode[] SupportedModes => new SelectionMode[] { };
 
     public override void OnUpdate()
     {
@@ -62,6 +62,14 @@ public class ScanTool : ToolInterface
         }
     }
 
+    private string GetNewScanName()
+    {
+        int i = 1;
+        while(modelC.models.Any(m => m.ModelName.Equals("Scan "+i)))
+            i++;
+        return "Scan " + i;
+    }
+
     private void CreateScan()
     {
         var mc = ModelController.Instance;
@@ -83,11 +91,11 @@ public class ScanTool : ToolInterface
             }
         // Perform ray casts
         depthAccess.RaycastViewSpaceBlocking(coords.Select(wp=>WorldTo2d(wp)).ToList(), out List<float> results);
-
+        var prevSelected = mc.Selected;
         // Add new model
         mc.AddModel();
         var m = mc.SelectedModel;
-        m.ModelName = "new Scan";
+        m.ModelName = GetNewScanName();
         m.transform.position = scanCenter;
 
         // Add scanned positions to model
@@ -112,80 +120,29 @@ public class ScanTool : ToolInterface
                 if (p4 != null)
                     m.AddTriangle(new Vertex[] { p2, p4, p3 });
             }
-        mc.SendModelToFilter();
+
         if(m.vertices.Count > 0)
         {
+            mc.SendModelToFilter();
             UndoController.instance.SaveCopy();
         }
         else
-            mc.RemoveSelectedModel();
-        Destroy(preview);
-        preview = null;
-    }
-
-    private void CreateSingleScan()
-    {
-        var mc = ModelController.Instance;
-        // Raycasting at the controller anchor's position
-        var worldCenter = goal;
-        // create list of viewspace vectors
-        var viewSpaceCoordinate = WorldTo2d(worldCenter);
-        // Perform ray casts
-        var depth = depthAccess.RaycastViewSpaceBlocking(viewSpaceCoordinate);
-        var p = DepthToPosition(depth, worldCenter);
-        var vp = p - worldCenter;
-        mc.AddModel();
-        var m = mc.SelectedModel;
-        m.name = "new Scan";
-        m.transform.position = worldCenter;
-        if(float.IsNormal(vp.x))
-            m.AddVertex(vp);
-       
-        mc.SendModelToFilter();
-        Destroy(preview);
-        preview = null;
-    }
-
-    private void SimpleBoxScan()
-    {
-        BoxPreviewHeper box_preview = null;
-        var posMin = Vector3.Min(box_preview.pos1, box_preview.pos2);
-        var posMax = Vector3.Max(box_preview.pos1, box_preview.pos2);
-        var roomT = RoomMeshHelper.Instance.transform;
-        bool inBounds(Vector3 pos) {
-            var t = roomT.TransformPoint(pos);
-            return Vector3.Min(posMin, t) == posMin
-              && Vector3.Max(posMax, t) == posMax; }
-        var mesh = RoomMeshHelper.Instance.meshFilter.sharedMesh;
-        var mc = ModelController.Instance;
-        mc.AddModel();
-        var m = mc.SelectedModel;
-        m.name = "BoxScan";
-        foreach (var v in mesh.vertices)
         {
-            if (inBounds(v) && m.FindVertex(v) == null)
-                m.AddVertex(v);
+            // Undo model creation
+            mc.RemoveSelectedModel();
+            mc.Selected = prevSelected;
         }
-        var triangles = mesh.triangles.Select(i => m.FindVertex(mesh.vertices[i])).Select((elem, index) => new { elem, index })
-           .GroupBy(x => x.index / 3) // create groups of 3
-           .Where(x=> x.All(e => e.elem != null)) // All Vertecies exist
-           .Select(x => new Vertex[] {
-                          x.ElementAt(0).elem,
-                          x.ElementAt(1).elem,
-                          x.ElementAt(2).elem}
-           ).ToList();
-        foreach (var t in triangles)
-            m.AddTriangle(t);
-        foreach (Vertex v in m.vertices.ToArray())
-            if (v.triangles.Count < 2)
-                m.RemoveVertex(v);
-        mc.SendModelToFilter();
-        // Spawn
-
-        Destroy(box_preview);
-        box_preview = null;
+        Destroy(preview);
+        preview = null;
     }
 
+    public override void OnUnSelect()
+    {
+        if(preview != null) { 
+            Destroy(preview);
+            preview = null;
+        }
+    }
     public override string GetInfoText()
     {
         if(!MrMenu.instance.isMREnabled) return "MR Required"; 

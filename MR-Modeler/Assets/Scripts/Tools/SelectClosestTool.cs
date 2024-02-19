@@ -5,7 +5,7 @@ public class SelectClosestTool : ToolInterface
 
     public override string ToolName => "Select";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
-        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces, SelectionMode.All};
+        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
 
     SelectionController controller;
 

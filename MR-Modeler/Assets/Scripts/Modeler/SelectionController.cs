@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public enum SelectionMode
 {
@@ -10,8 +9,6 @@ public enum SelectionMode
     Edges,
     Triangles,
     Faces,
-    All,
-    NONE
 }
 
 public class SelectionController : MonoBehaviour
@@ -226,12 +223,16 @@ public class SelectionController : MonoBehaviour
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
+                if (model.vertices.Count == 0) return pos;
                 return GetClosestVertex(pos).position;
                 case SelectionMode.Edges:
+                if (model.edges.Length == 0) return pos;
                 return GetClosestEdge(pos).Center;
             case SelectionMode.Triangles:
+                if (model.triangles.Length == 0) return pos;
                 return GetClosestTriangle(pos).Center;
             case SelectionMode.Faces:
+                if (model.faces.Count == 0) return pos;
                 return GetClosestFace(pos).Center();
             default:
                 return Vector3.zero;
@@ -239,7 +240,6 @@ public class SelectionController : MonoBehaviour
     }
     public Vector3 GetClosestGlobalVector(Vector3 pos)
     {
-        if (model.vertices.Count == 0) return model.transform.TransformPoint(pos);
         return model.transform.TransformPoint(GetClosestVector(pos));
     }
 

@@ -179,7 +179,7 @@ public class MoveSelectionTool : ToolInterface
     public override string GetDescription()
     {
         return "This Tool can move parts of the model. " +
-            "The target can be set to the closest vertex/edge/triangle, the parts selected with the select tool or the entire model. " +
+            "The target can be set to the closest point/edge/triangle, the parts selected with the select tool or the entire model. " +
             "The type of movement can also be choosen. Relative copys the movements of the hand, grab works as if you physicaly hold it.";
     }
 }

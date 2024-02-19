@@ -265,10 +265,10 @@ public class AddTool : ToolInterface
         if (model.isLocked) return "Model is Locked";
         if (!SupportedModes.Contains(selectionC.selectionMode))
             return "Mode not supported";
-        if (AlignToSelection && (selectionC.selectionMode != SelectionMode.Vertecies)) return "Alignment only supports Vertecies";
-        if (AlignToSelection && (selectionC.SelectionCount > 0)) return "Add Vertex aligned to selection";
+        if (AlignToSelection && (selectionC.selectionMode != SelectionMode.Vertecies)) return "Alignment only supports Points";
+        if (AlignToSelection && (selectionC.SelectionCount > 0)) return "Add Point aligned to selection";
 
-        return "Add Vertex, Edge or Triangle.";
+        return "Add Point, Edge or Triangle.";
     }
     public override string GetButtonText()
     {
@@ -280,9 +280,9 @@ public class AddTool : ToolInterface
 
     public override string GetDescription()
     {
-        return "The add tool can be used to add vertecies, edges or triangles. " +
-            "Using the alignment option, the vertecies can automatically get aligned to the selected parts." +
+        return "The add tool can be used to add points, edges or triangles. " +
+            "Using the alignment option, the points can automatically get aligned to the selected parts." +
             "Hold (Trigger) to preview the changes, release to add or press (A) to cancel." +
-            "Triangles can also be added by first selecting the vertecies with the select tool.";
+            "Triangles can also be added by first selecting the points with the select tool.";
     }
 }

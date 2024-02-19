@@ -55,6 +55,7 @@ public class ToolController : MonoBehaviour
         ToolInfo.text = "No Tool selected";
         ButtonInfo.text = "";
         ToolDescription.text = "Select a Tool using the left menu, or the radial menu by moving the left joystick.";
+        UpdateTools();
     }
 
     public void Select(int index)

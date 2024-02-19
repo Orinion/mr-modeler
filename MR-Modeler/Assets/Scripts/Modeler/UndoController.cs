@@ -65,6 +65,9 @@ public class UndoController : MonoBehaviour
         UndoButtonBG.SetActive(isInteractable);
         if (current != null)
             UndoButtonText.text = "Undo " + current.Count;
+        else
+            UndoButtonText.text = "Undo 0";
+
     }
 
     public void SaveCopy()
