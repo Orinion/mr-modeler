@@ -96,6 +96,7 @@ public class TutorialController : MonoBehaviour
     {
         if (step == null)
             return;
+        TutorialStepDescription.text = step.GetText();
         if (btn_step)
         {
             var prev = TutorialStepButtonBackground.fillAmount;

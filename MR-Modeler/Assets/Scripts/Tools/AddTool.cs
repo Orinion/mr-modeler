@@ -411,7 +411,7 @@ public class AddTool : SelectToolInterface
         {
             case AddModes.Selection:
                 if (selectionC.targetMode == TargetMode.Single)
-                    return "Selection mode, Since atleast Two points are required, the Single mode is not supported.";
+                    return "Selection mode, Since at least Two points are required, the Single mode is not supported.";
                 var v = model.vertices.Count;
                 if (v < 2)
                     return "Selection mode, Not enough Vertecies in Model, select a different Mode to get started.";

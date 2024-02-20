@@ -5,6 +5,9 @@ public class TutorialStepMoveTool2 : TutorialStep
     public override Vector3 GetPosition() => new Vector2(-0.1368f, 0.156f);
     public override string GetText()
     {
+        if (ToolController.instance.currentTool is not MoveSelectionTool)
+            return "Select the Move Tool.";
+
         return "By Selecting the \"Edge\" selection mode, we change the behavior of the Tool. " +
             "Next Press Trigger to select an Edge and Again to end the movement.";
     }

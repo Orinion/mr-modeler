@@ -6,7 +6,9 @@ public class TutorialStepDelete : TutorialStep
 
     public override string GetText()
     {
-        return "Now Delete atleast 4 Edges.";
+        if (ToolController.instance.currentTool is not DeleteSelectedTool)
+            return "Select the \"Delete\" Tool.";
+        return "Now Delete at least 4 Edges.";
     }
 
     public override bool IsCompleted()

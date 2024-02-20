@@ -58,7 +58,8 @@ public class MoveSelectionTool : SelectToolInterface
 
         if(hasAlignmentSelection && !isMoving && hand.TriggerDown)
         {
-            vertices = new Vertex[] { selectionC.GetClosestVertex(hand.triggerPos) };
+            var cv = selectionC.GetClosestVertex(hand.triggerPos);
+            vertices = new Vertex[] {cv};
 
             isMoving = true;
             UndoController.instance.SaveCopy();
@@ -83,7 +84,7 @@ public class MoveSelectionTool : SelectToolInterface
             selectionC.UpdateSelectionMesh();
             modelC.SendModelToFilter();
 
-            if (hand.TriggerUp)
+            if (hand.TriggerDown)
             {
                 isMoving = false;
                 vertices = null;
@@ -111,8 +112,8 @@ public class MoveSelectionTool : SelectToolInterface
     public override string GetDescription()
     {
         return "This Tool can move parts of the model. " +
-            "Which part can be selected based on the selection mode. " +
-            "In the \"Alignment\" mode, first the alignment Points are choose, then the point that gets noved. " +
+            "Which parts can be selected depending on the selection mode. " +
+            "In the \"Alignment\" mode, first the alignment Points are choosen, then the Point that gets moved. " +
             "\"Relative\" copys the movements of the hand, \"Grab\" maintains the relative position to the hand.";
     }
 
