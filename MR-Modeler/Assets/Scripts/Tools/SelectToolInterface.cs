@@ -45,8 +45,7 @@ public abstract class SelectToolInterface : ToolInterface
                     // Box Select
                     if (isSelecting)
                     {
-                        var l = box_preview.transform.InverseTransformPoint(hand.triggerPos);
-                        box_preview.UpdatePreview(l);
+                        box_preview.UpdatePreview(hand.triggerPos);
 
                         selectionC.Clear();
                         selectionC.SelectBox(box_preview.pos1, box_preview.pos2);

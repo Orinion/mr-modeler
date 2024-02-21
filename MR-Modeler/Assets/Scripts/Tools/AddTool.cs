@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -9,7 +10,7 @@ public class AddTool : SelectToolInterface
         Selection, // First Select, then Add automatically (Edge, Triangle, Face)
         Attach, // No select, Add based on closest (Vertex, Edge, Triangle)
         Connect, // No select, Add based on existing Points (Edge, Triangle)
-        //Alignment, // First Select, the Add manually, use selection for Alignment
+        Alignment, // First Select, the Add manually, use selection for Alignment
     }
 
     public override string ToolName => "Add";
@@ -28,14 +29,12 @@ public class AddTool : SelectToolInterface
 
     private void Start()
     {
-        var lr = new GameObject("LineRenderer - AddTool");
-        lr.transform.parent = transform;
-        lineRenderer = lr.AddComponent<LineRenderer>();
+        lineRenderer = new GameObject("LineRenderer - AddTool").AddComponent<LineRenderer>();
+        lineRenderer.transform.parent = transform;
         lineRenderer.widthMultiplier = 0.002f;
         lineRenderer.material = lineMaterial;
         lineRenderer.enabled = false;
         lineRenderer.loop = true;
-        lineRenderer.positionCount = 3;
     }
 
     // Called when the Tool is selected
@@ -159,9 +158,77 @@ public class AddTool : SelectToolInterface
                     }
                 }
                 break;
-            //case AddModes.Alignment:
-            //    break;
+            case AddModes.Alignment:
+                if (hasSelected)
+                {
+                    if (isAdding)
+                    {
+                        UpdatePreviewAlligned();
+                        if (hand.TriggerUp)
+                        {
+                            AddAligned();
+                            EndPreview();
+                        }
+                    }
+                    if (hand.TriggerDown)
+                    {
+                        //Start preview
+                        StartPreview();
+                    }
+                }
+                break;
         }                 
+    }
+
+    private void AddAligned()
+    {
+        throw new NotImplementedException();
+    }
+
+    private void UpdatePreviewAlligned()
+    {
+        var aligned = AlignedHandPos();
+        var alignedLocal = model.transform.InverseTransformPoint(aligned);
+        switch(selectionC.selectionMode) {
+            case SelectionMode.Vertecies:
+                {
+                    var v = selectionC.SelectedVertecies.OrderBy(v => Vector3.Distance(v.position, alignedLocal)).First();
+                    addPreview.transform.position = aligned;
+                    UpdateLine(aligned, v.GlobalPosition(model));
+                    break;
+                }
+             case SelectionMode.Edges:
+                {
+                    var v = selectionC.SelectedEdges.OrderBy(e => Vector3.Distance(e.Center, alignedLocal)).First();
+                    addPreview.transform.position = aligned;
+                    UpdateLine(aligned, model.transform.TransformPoint(v.Center));
+                    break;
+                }
+            case SelectionMode.Triangles:
+                {
+                    addPreview.transform.position = aligned;
+                    lineRenderer.positionCount = 3;
+                    // get closest selected triangle
+                    var v = selectionC.SelectedTriangles.OrderBy(e => Vector3.Distance(e.Center, alignedLocal)).First();
+                    // get 2 closest Vs of triangle to hand position, convert to global
+                    var vs = v.Vertecies.OrderBy(v => Vector3.Distance(v.position, aligned)).Take(2).Select(v => model.transform.TransformPoint(v.position));
+                    // preview triangle
+                    lineRenderer.SetPositions(vs.Append(aligned).ToArray());
+                    break;
+                }
+                case SelectionMode.Faces:
+                {
+                    addPreview.transform.position = aligned;
+                    lineRenderer.positionCount = 3;
+                    // get closest selected face
+                    var f = selectionC.SelectedFaces.OrderBy(e => Vector3.Distance(e.Center(), alignedLocal)).First();
+                    // get 2 closest Vs of border of face to hand position, convert to global
+                    var vs = f.BorderVertices().OrderBy(v => Vector3.Distance(v.position, alignedLocal)).Take(2).Select(v => model.transform.TransformPoint(v.position));
+                    // preview triangle
+                    lineRenderer.SetPositions(vs.Append(aligned).ToArray());
+                    break;
+                }
+        }
     }
 
     private void StartPreview()
@@ -194,12 +261,14 @@ public class AddTool : SelectToolInterface
     {
         lineRenderer.positionCount = 0;
     }
+
     private void UpdateLine(Vector3 p1, Vector3 p2)
     {
         lineRenderer.positionCount = 2;
         lineRenderer.SetPosition(0, p1);
         lineRenderer.SetPosition(1, p2);
     }
+
     private void UpdatePreviewAttach()
     {
         // Update preview position

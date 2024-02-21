@@ -24,6 +24,8 @@ public class MrMenu : MonoBehaviour
     EnvironmentDepthOcclusionController depthOcclusion;
     [SerializeField]
     OVRPassthroughLayer passthroughlayer;
+    [SerializeField]
+    Camera center_camera;
     public bool isMREnabled = false;
 
     public static MrMenu instance;
@@ -63,6 +65,7 @@ public class MrMenu : MonoBehaviour
             isMREnabled ? "VR Mode" : "MR Mode";
         if (!isMREnabled)
             depthOcclusion.EnableOcclusionType(OcclusionType.NoOcclusion);
+        center_camera.clearFlags = isMREnabled ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
         VR_Background.SetActive(!isMREnabled);
         passthroughlayer.enabled = isMREnabled;
         //RoomMeshHelper.Instance?.gameObject.SetActive(isMREnabled);

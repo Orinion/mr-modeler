@@ -257,7 +257,7 @@ PlayerSettings:
   AndroidTargetDevices: 1
   AndroidSplashScreenScale: 0
   androidSplashScreen: {fileID: 0}
-  AndroidKeystoreName: C:/Users/Orini/OneDrive/Dokumente/user.keystore
+  AndroidKeystoreName: C:/Users/JakobGreuel/OneDrive/Dokumente/user.keystore
   AndroidKeyaliasName: ori
   AndroidEnableArmv9SecurityFeatures: 0
   AndroidBuildApkPerCpuArchitecture: 0

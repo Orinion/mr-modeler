@@ -6,7 +6,7 @@ using UnityEngine;
 public class ScanTool : ToolInterface
 {
     public override string ToolName => "Scan";
-    private Resolution resolution = Resolution.low;
+    private Resolution resolution = Resolution.mid;
     int pixel => (int)resolution;
     private ScanSize distance = ScanSize.small;
     float diameter => ((int)distance) / 100f;
@@ -23,7 +23,6 @@ public class ScanTool : ToolInterface
 
     public enum Resolution : int
     {
-        low = 10, // 100
         mid = 22, // 484 ~ 500
         high = 33, // 999 ~ 1000
     }

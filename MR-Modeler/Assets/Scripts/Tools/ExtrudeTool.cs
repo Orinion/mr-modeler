@@ -87,6 +87,7 @@ public class ExtrudeTool : ToolInterface
                 model.AddTriangle(v1, v2, v3);
             }
         }
+
         bool invert;
         {
             Vertex v1 = orderdBorder[0], v2 = orderdBorder[1];
