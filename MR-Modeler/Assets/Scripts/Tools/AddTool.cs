@@ -392,9 +392,9 @@ public class AddTool : SelectToolInterface
                     else
                     {
                         if (t1 == null)
-                            model.AddTriangle(new Vertex[] { v[0], v[1], v[2] });
+                            model.AddTriangle(v[0], v[1], v[2]);
                         if (t2 == null)
-                            model.AddTriangle(new Vertex[] { v[2], v[3], v[0] });
+                            model.AddTriangle(v[2], v[3], v[0]);
                         modelC.SendModelToFilter();
                     }
                 }

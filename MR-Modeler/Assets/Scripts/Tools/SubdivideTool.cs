@@ -51,9 +51,9 @@ public class SubdivideTool : ToolInterface
         var center = FindCenterPos(t);
         var n = model.AddVertex(center);
 
-        model.AddTriangle(new Vertex[] { t.v1, t.v2, n });
-        model.AddTriangle(new Vertex[] { t.v2, t.v3, n });
-        model.AddTriangle(new Vertex[] { t.v3, t.v1, n });
+        model.AddTriangle(t.v1, t.v2, n);
+        model.AddTriangle(t.v2, t.v3, n);
+        model.AddTriangle(t.v3, t.v1, n);
 
         model.RemoveTriangle(t);
     }

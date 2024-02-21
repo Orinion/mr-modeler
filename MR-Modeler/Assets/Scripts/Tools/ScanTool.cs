@@ -116,9 +116,9 @@ public class ScanTool : ToolInterface
                 if (p2 == null || p3 == null) continue;
                 Vertex p1 = vs[x + y * pixel], p4 = vs[x + 1 + (y + 1) * pixel];
                 if (p1 != null)
-                    m.AddTriangle(new Vertex[] { p1, p2, p3 });
+                    m.AddTriangle(p1, p2, p3);
                 if (p4 != null)
-                    m.AddTriangle(new Vertex[] { p2, p4, p3 });
+                    m.AddTriangle(p2, p4, p3);
             }
 
         if(m.vertices.Count > 0)

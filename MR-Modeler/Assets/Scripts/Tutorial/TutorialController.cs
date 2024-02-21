@@ -20,16 +20,13 @@ public class TutorialController : MonoBehaviour
     [SerializeField]
     Image TutorialStepButtonBackground;
 
-    [SerializeField]
-    AudioTrigger NextReadyAudio;
-
     public int step_index = 0;
     public TutorialStep step => !isFinished ? steps[step_index] : null;
     public TutorialButtonStep btn_step => step as TutorialButtonStep;
-    public bool isStepDone => step && step.IsCompleted();
+    public bool isStepDone => step && step.IsCompleted() || skip;
     public bool isFinished => steps.Length <= step_index;
     bool isRunning => TutorialStepCanvas.activeSelf;
-    // used for inspector
+    // used for inspector/debugging
     public bool skip = false;
 
     // Start is called before the first frame update
@@ -50,14 +47,10 @@ public class TutorialController : MonoBehaviour
 
     private void OnTutorialButton()
     {
-        if(isRunning)
-        {
-            EndTutorial();
-        }
+        if (!isRunning)
+            StartTutorial();        
         else
-        {
-            StartTutorial();
-        }
+            EndTutorial();
     }
     public void EndTutorial()
     {
@@ -103,10 +96,10 @@ public class TutorialController : MonoBehaviour
             var next = System.Math.Clamp(btn_step.CompletedPercentage(), 0f, 1f);
             TutorialStepButtonBackground.fillAmount = next;
             if (prev < 1 && next == 1f)
-                NextReadyAudio.PlayAudio();
+                AudioHelper.Instance.PlayPoke();
         }
 
-        if (skip || isStepDone)
+        if (isStepDone)
         {
             step.enabled = false;
             step_index++;

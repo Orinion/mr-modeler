@@ -1,9 +1,11 @@
 using UnityEngine;
 
-public class BoxPreviewHeper : MonoBehaviour
+public class BoxPreviewHelper : MonoBehaviour
 {
     [HideInInspector]
     public Vector3 pos1 = Vector3.zero, pos2 = Vector3.zero;
+    public Vector3 Min => Vector3.Min(pos1, pos2);
+    public Vector3 Max => Vector3.Max(pos1, pos2);
 
     public void StartPreview(Vector3 pos)
     {
@@ -14,12 +16,8 @@ public class BoxPreviewHeper : MonoBehaviour
     public void UpdatePreview(Vector3 pos)
     {
         pos2 = pos;
-
-        var posMin = Vector3.Min(pos1, pos2);
-        var posMax = Vector3.Max(pos1, pos2);
-
-        transform.position = posMin;
-        transform.localScale = posMax - posMin;
+        transform.position = Min;
+        transform.localScale = (Max - Min);
     }
 
     void OnDestroy() { 

@@ -1,9 +1,11 @@
+using System.Linq;
+
 public class FlipTriangleTool : SelectToolInterface
 {
     public override string ToolName => "Flip Triangle";
 
     public override SelectionMode[] SupportedModes => new SelectionMode[] { SelectionMode.Triangles };
-
+       
     public override string GetButtonText()
     {
         return "Select: (Trigger)";
@@ -24,6 +26,7 @@ public class FlipTriangleTool : SelectToolInterface
         UndoController.instance.SaveCopy();
         foreach (Triangle t in selectionC.SelectedTriangles)
             t.Flip();
+        selectionC.Clear();
         modelC.SendModelToFilter();
     }
 }

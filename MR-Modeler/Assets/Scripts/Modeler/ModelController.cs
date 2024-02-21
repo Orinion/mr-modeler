@@ -42,9 +42,6 @@ public class ModelController : MonoBehaviour
     }
 
     [SerializeField]
-    GameObject vertexPrefab;
-
-    [SerializeField]
     Material SelectedModelMaterial;
 
     [SerializeField]
@@ -56,17 +53,14 @@ public class ModelController : MonoBehaviour
     Material lineMaterial;
 
     [SerializeField]
-    Material WireFrameMRTK;
-    public bool useMRTKwireframe = false;
-
-    [SerializeField]
     Color lineColor;
 
     public static ModelController Instance;
     ModelController() { Instance = this; }
     private float zoom = 1f;
 
-    public float Zoom { get => zoom;
+    public float Zoom { 
+        get => zoom;
         set {
             if(zoom == value) return;
             zoom = value;
@@ -91,9 +85,7 @@ public class ModelController : MonoBehaviour
 
     public void UpdateAllMeshes() {
         foreach (var model in models)
-        {
-            UpdateMesh(model);
-        }
+            UpdateMesh(model);        
     }
     public void LoadModelFromFilter()
     {
@@ -122,8 +114,6 @@ public class ModelController : MonoBehaviour
 
     private Material GetMaterial(Model model)
     {
-        if (useMRTKwireframe) /// CHANGE FOR TESTING
-            model.meshRenderer.material = WireFrameMRTK;
         if (model.isLocked) return lockedMaterial;
         if (model.isSelected) return SelectedModelMaterial;
         return unselectedModelMaterial;
@@ -187,9 +177,8 @@ public class ModelController : MonoBehaviour
         foreach (Vertex v in model.vertices)
             if (v.triangles.Count == 0)
             {
-                var marker = Instantiate(vertexPrefab, model.transform);
+                var marker = Instantiate(PrefabHelper.prefabs.vertex_prefab, model.transform);
                 marker.transform.localPosition = v.position;
-                marker.transform.localScale = Vector3.one * 0.02f;
             }
 
         model.meshRenderer.material = GetMaterial(model);

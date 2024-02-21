@@ -104,9 +104,14 @@ public class Model : MonoBehaviour
          AddTriangle(t.Vertecies);        
     }
 
+    public void AddTriangle(Vertex v1, Vertex v2, Vertex v3)
+    {
+        AddTriangle(new Vertex[] {v1, v2, v3});
+    }
+
     /**
-     * Add trinagle using vertecy indicies
-     */
+    * Add trinagle using vertecy indicies
+    */
     public void AddTriangle(Vertex[] t)
     {
         Assert.IsTrue(t.Length == 3, "Triangle Length is " + t.Length);
@@ -211,15 +216,15 @@ public class Model : MonoBehaviour
         {
             var r = t1.Vertecies.First(v => v != e.Start && v != e.End);
             RemoveTriangle(t1);
-            AddTriangle(new Vertex[] { e.Start, n, r });
-            AddTriangle(new Vertex[] { n, e.End, r });
+            AddTriangle(e.Start, n, r);
+            AddTriangle(n, e.End, r);
         }
         if (t2 != null)
         {
             var l = t2.Vertecies.First(v => v != e.Start && v != e.End);
             RemoveTriangle(t2);
-            AddTriangle(new Vertex[] { e.Start, l, n });
-            AddTriangle(new Vertex[] { n, l, e.End });
+            AddTriangle(e.Start, l, n);
+            AddTriangle(n, l, e.End);
         }
     }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 public abstract class SelectToolInterface : ToolInterface
 {
     private GameObject closestPreview;
-    private BoxPreviewHeper box_preview;
+    private BoxPreviewHelper box_preview;
     private float maxDistance = 0.01f;
     protected bool isSelecting = false;
 
@@ -45,7 +45,8 @@ public abstract class SelectToolInterface : ToolInterface
                     // Box Select
                     if (isSelecting)
                     {
-                        box_preview.UpdatePreview(hand.triggerPos);
+                        var l = box_preview.transform.InverseTransformPoint(hand.triggerPos);
+                        box_preview.UpdatePreview(l);
 
                         selectionC.Clear();
                         selectionC.SelectBox(box_preview.pos1, box_preview.pos2);
@@ -63,7 +64,7 @@ public abstract class SelectToolInterface : ToolInterface
                         if (hand.TriggerDown)
                         {
                             selectionC.Clear();
-                            box_preview = Instantiate(PrefabHelper.prefabs.box_prefab, transform).GetComponent<BoxPreviewHeper>();
+                            box_preview = Instantiate(PrefabHelper.prefabs.box_prefab, transform).GetComponent<BoxPreviewHelper>();
                             box_preview.StartPreview(hand.triggerPos);
                             isSelecting = true;
                         }

@@ -20,7 +20,6 @@ public class MoveSelectionTool : SelectToolInterface
 
     bool hasAlignmentSelection = false;
     bool isMoving = false;
-    //Vector3 lastPos = Vector3.zero;
     Dictionary<Vertex, Vector3> vOffsets = new();
     Vertex[] vertices = null;
  

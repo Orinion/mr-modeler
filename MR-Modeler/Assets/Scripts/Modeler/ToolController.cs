@@ -73,7 +73,7 @@ public class ToolController : MonoBehaviour
         currentTool = tools[index];
         ToolDescription.text = currentTool.GetDescription();
         UpdateTools();
-        SelectionModeController.Instance.UpdateToggles(currentTool.SupportedModes);
+        SelectionModeController.Instance.UpdateToggles(currentTool.SupportedModes, currentTool is SelectToolInterface);
         currentTool.OnSelect();
     }
 

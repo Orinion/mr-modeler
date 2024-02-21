@@ -23,10 +23,9 @@ public class Face
     public Vertex[] Vertices() => triangles.SelectMany(t => t.Vertecies).Distinct().ToArray();
     public Edge[] Edges() => Vertices().SelectMany(t => t.edges).Distinct().ToArray();
     /**
-     * Get Vertecies that are part of exactly one Triangle
+     * Get Vertecies that are part of the border Edges
      */
-    public Vertex[] BorderVertices() => triangles.SelectMany(t => t.Vertecies).GroupBy(v => v).
-        Where(g => g.Count() == 1).Select(g => g.First()).ToArray();
+    public Vertex[] BorderVertices() => BorderEdges().SelectMany(e => e.vertices).Distinct().ToArray();
     /**
      * Get Edges that are part of exactly one Triangle
      */

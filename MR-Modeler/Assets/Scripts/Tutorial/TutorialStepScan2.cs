@@ -7,6 +7,8 @@ public class TutorialStepScan2 : TutorialStep
 
     public override string GetText()
     {
+        if (ToolController.instance.currentTool is not ScanTool)
+            return "Select the Scan Tool.";
         return "To create a better scan of the object, scan it from two sides. " +
             "The scan is performed when you release the trigger (index finger) button.";
     }

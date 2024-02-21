@@ -43,6 +43,7 @@ public class Edge
         if (leftT == t) leftT = null;
         if (rightT == t) rightT = null;
     }
+    public Vertex Other(Vertex v) => v == End ? Start : End;
     public bool Connects(Vertex vertex) => Start == vertex || End == vertex;
     public bool OnlyTriangle(Triangle t) => (leftT == t || rightT == t) && (leftT == null || rightT == null);
     public bool Connects(Edge e) => Connects(e.Start) || Connects(e.End);

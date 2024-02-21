@@ -41,7 +41,6 @@ public class SelectionModeController : MonoBehaviour
             {
                 if (value)
                 {
-                    //controller.Clear();
                     controller.selectionMode = mode;
                 }
             });
@@ -61,7 +60,12 @@ public class SelectionModeController : MonoBehaviour
         }
     }
 
-    public void UpdateToggles(SelectionMode[] modes)
+    public void SelectMode(SelectionMode mode)
+    {
+        SelectionToggles[mode].isOn = true;
+    }
+
+    public void UpdateToggles(SelectionMode[] modes, bool usesSelection)
     {
         foreach(KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
         {
@@ -73,7 +77,13 @@ public class SelectionModeController : MonoBehaviour
         if (!modes.Contains(controller.selectionMode) && modes.Length>0)
         {
             // Select first compatible
-            SelectionToggles[modes[0]].Select();
+            SelectionToggles[modes[0]].isOn = true;
+        }
+
+        foreach (Toggle t in targetModeToggleGroup.GetComponentsInChildren<Toggle>())
+        {
+            t.interactable = usesSelection;
+            t.GetComponentInChildren<Image>().color = usesSelection ? enabledColor : disabledColor;
         }
     }
     void ClearSelection()

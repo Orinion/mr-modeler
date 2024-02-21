@@ -67,7 +67,7 @@ public class Triangle
     }
 
     public Vector3 Center => (v1.position + v2.position + v3.position) / 3;
-    public Vector3 Normal => Vector3.Cross(v2.position - v1.position, v3.position - v1.position);
+    public Vector3 Normal => Vector3.Cross(v2.position - v1.position, v3.position - v1.position).normalized;
 
     public int[] Indecies => new int[] { v1.index, v2.index, v3.index };
 }
