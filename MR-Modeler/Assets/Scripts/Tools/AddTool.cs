@@ -376,6 +376,7 @@ public class AddTool : SelectToolInterface
                         t1 = model.FindTriangle(v[0], v[1], v[3]);
                         t2 = model.FindTriangle(v[2], v[3], v[1]);
                     }
+
                     if (t1 != null && t2 != null)
                     {
                         // Combine to Plane
@@ -391,10 +392,14 @@ public class AddTool : SelectToolInterface
                     }
                     else
                     {
-                        if (t1 == null)
+                        if (t1 == null && t2 == model.FindTriangle(v[2], v[3], v[0]))
                             model.AddTriangle(v[0], v[1], v[2]);
-                        if (t2 == null)
+                        else
+                            model.AddTriangle(v[0], v[1], v[3]);
+                        if (t2 == null && t1 == model.FindTriangle(v[0], v[1], v[2]))
                             model.AddTriangle(v[2], v[3], v[0]);
+                        else
+                            model.AddTriangle(v[2], v[3], v[1]);
                         modelC.SendModelToFilter();
                     }
                 }
