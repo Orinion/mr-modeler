@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.44202968, g: 0.45022535, b: 0.47379774, a: 1}
+  m_IndirectSpecularColor: {r: 0.44202876, g: 0.45022064, b: 0.47379428, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -25389,7 +25389,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   depthAccess: {fileID: 2248501207786677301}
-  cameraT: {fileID: 1253786712}
 --- !u!1 &1451236571
 GameObject:
   m_ObjectHideFlags: 0
@@ -27565,7 +27564,7 @@ MonoBehaviour:
   player: {fileID: 750797453}
   MinDistancePlayer: 0.05
   OptimalDistanceToPlayer: 0.25
-  MaxDistanceToOptimalPosition: 0.1
+  MaxDistanceToOptimalPosition: 0.2
   Speed: 0.75
 --- !u!1 &1579441480
 GameObject:

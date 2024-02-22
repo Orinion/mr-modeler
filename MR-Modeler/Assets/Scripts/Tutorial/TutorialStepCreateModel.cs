@@ -7,10 +7,10 @@ public class TutorialStepCreateModel : TutorialStep
     public override Vector3 GetPosition() => new Vector2(-0.1904f,0.09f);
     public override string GetText()
     {
+        if (!HeaderController.instance.ObjectMenuCanvas.activeSelf)
+            return " \"Select the \\\"Models\\\" menu (at the bottom). \" ";
         return "Your first step is to create a model. " +
-            "Select the \"Models\" menu (at the bottom). " +
-            "Then click \"New\" and make sure the \"Cube\" preset is selected. "
-          + "When you click \"Add\", the model will apear at the other hand.";
+            "Click \"New\" and make sure the \"Cube\" preset is selected. ";
     }
 
     public override bool IsCompleted()

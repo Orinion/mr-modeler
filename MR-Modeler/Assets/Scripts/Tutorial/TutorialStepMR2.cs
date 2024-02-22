@@ -8,7 +8,7 @@ public class TutorialStepMR2 : TutorialStep
     {
         return "By default, only Edges on the border of Faces are shown. " +
             "Click on the \"Show All Edges\" Button " +
-            "to visualize the Triangles that make up the Faces";
+            "to visualize the inner Triangles that make up the Faces";
     }
 
     public override bool IsCompleted()

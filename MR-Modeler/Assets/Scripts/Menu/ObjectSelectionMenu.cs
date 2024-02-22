@@ -40,9 +40,11 @@ public class ObjectSelectionMenu : MonoBehaviour
     GameObject CombineMenu;
     [SerializeField]
     GameObject RenameMenu;
+    Camera cam => MrMenu.instance.center_camera;
 
     private Mesh selectedMesh = null;
-    private float prefabM = 0.2f;
+    private float prefabMultiplier = 0.2f;
+
     public void UpdateObjects()
     {
         // Destroy old
@@ -87,14 +89,11 @@ public class ObjectSelectionMenu : MonoBehaviour
         if (selectedMesh)
             m.meshFilter.sharedMesh = new Mesh()
             {
-                vertices = selectedMesh.vertices.Select(v=> v* prefabM).ToArray(),
+                vertices = selectedMesh.vertices.Select(v=> v * prefabMultiplier).ToArray(),
                 triangles = selectedMesh.triangles
             };
-        // Spawn at hand that didnt press the Button
-        if (Vector3.Distance(AddConfirmButton.transform.position, HandPosition.Instance.lPos) > Vector3.Distance(AddConfirmButton.transform.position, HandPosition.Instance.rPos))
-            m.transform.position = HandPosition.Instance.lPos;
-        else
-            m.transform.position = HandPosition.Instance.rPos;
+        // Spawn infront of user
+        m.transform.position = Camera.main.transform.position + cam.transform.forward * 0.4f;
 
         controller.LoadModelFromFilter();
         controller.SendModelToFilter();

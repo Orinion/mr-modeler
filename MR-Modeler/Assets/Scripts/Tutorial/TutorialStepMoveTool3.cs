@@ -7,9 +7,19 @@ public class TutorialStepMoveTool3 : TutorialStep
     {
         if (ToolController.instance.currentTool is not MoveSelectionTool)
             return "Select the Move Tool.";
+        var t = ToolController.instance.currentTool as MoveSelectionTool;
 
-        return "The Tool also has more settings like the movement type and alignment. " +
-            "Change the movement to \"Relative\" and \"Aligned\" by pressing the correct buttons on your controller.";
+        string settings = "";
+        if(!t.GetInfoText().Contains("Relative"))
+            settings = "\"Relative\" ";
+        if(t.GetInfoText().Contains("Aligned"))
+        {
+            if (settings.Length > 0)
+                settings += "and ";
+            settings += "\"Aligned\" ";
+        }
+        return "Tools also have settings that can be changed with the controller buttons. " +
+            "Change the movement to " + settings + "by pressing the correct buttons on your controller.";
     }
 
     public override bool IsCompleted()

@@ -8,9 +8,9 @@ public class TutorialStepGrab : TextTutorialStep
     public override Vector3 GetPosition() => new Vector2(-0.1368f, 0.156f);
     public override string GetText()
     {
-        return "You can always move the entire model using the GRIP buttons. " +
-            "The button is located on the side of the controler facing inwards near your middle ring finger. " +
-            "Move the model to a comfortable position.";
+        return "You can move the entire model using the GRIP buttons. " +
+            "They are located near your middle finger (See Tutorial Menu). " +
+            "Move the model a bit.";
     }
 
     new void OnEnable()

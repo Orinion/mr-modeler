@@ -6,9 +6,10 @@ public class TutorialStepScan1 : TutorialStep
 
     public override string GetText()
     {
-        return "One benefit of MR is seeing your model in the real world. " +
-            "But you can also bring real objects into the virtual world by using the \"Scan\" tool. " +
-            "Select the tool in the \"Tools\" menu (also don't forget the radial menu)";
+        if (!HeaderController.instance.ToolMenuCanvas.activeSelf)
+            return "Select the \"Tools\" menu";
+        return "You can scan real objects using the \"Scan\" tool. " +
+            "Select it in the \"Tools\" menu.";
     }
 
     public override bool IsCompleted()

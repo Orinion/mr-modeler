@@ -6,8 +6,7 @@ public class TutorialStepMR : TutorialStep
 
     public override string GetText()
     {
-        return "At the moment, you are in a compleatly virtual reality. " +
-            "However you can also bring your models into the real world! " +
+        return "You can also visualize your models in the real world. " +
             "Go to the \"Settings\" menu and press \"MR Mode\"";
     }
 

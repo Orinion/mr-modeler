@@ -6,8 +6,8 @@ public class TutorialStepMoveMenu : TextTutorialStep
     public override Vector3 GetPosition() => new Vector2(-0.1368f, 0.156f);
     public override string GetText()
     {
-        return "You can also move the menu if it gets in the way! " +
-            "To do this, simply move the thumb stick on the right controller.";
+        return "You can also move the menu. " +
+            "Push the right thumb stick in any direction.";
     }
 
     new void OnEnable()

@@ -25,7 +25,7 @@ public class MrMenu : MonoBehaviour
     [SerializeField]
     OVRPassthroughLayer passthroughlayer;
     [SerializeField]
-    Camera center_camera;
+    public Camera center_camera;
     public bool isMREnabled = false;
 
     public static MrMenu instance;

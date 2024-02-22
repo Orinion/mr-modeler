@@ -17,8 +17,8 @@ public class ScanTool : ToolInterface
     private Vector3 cameraP => cameraT.transform.position;
     [SerializeField]
     private EnvironmentDepthAccess depthAccess;
-    [SerializeField]
-    Camera cameraT;
+
+    Camera cameraT => MrMenu.instance.center_camera;
     GameObject preview = null;
 
     public enum Resolution : int

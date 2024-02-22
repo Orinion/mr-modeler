@@ -7,8 +7,9 @@ public class TutorialStepCreateModel2 : TextTutorialStep
     public override Vector3 GetPosition() => new Vector2(-0.1904f,0.09f);
     public override string GetText()
     {
-        return "Models are separate objects. They can be saved, loaded and combined. " +
-            "You can also lock them to prevent modifications, or hide them.";
+        return "Models are separate virutal objects. " +
+            "They can be saved, loaded and combined. " +
+            "You can lock them to prevent modifications, or hide them.";
     }
 
 }

@@ -9,7 +9,7 @@ public class TutorialStepMoveTool2 : TutorialStep
             return "Select the Move Tool.";
 
         return "By Selecting the \"Edge\" selection mode, we change the behavior of the Tool. " +
-            "Next Press Trigger to select an Edge and Again to end the movement.";
+            "Next Press Trigger to select an Edge and a second time to end the movement.";
     }
 
 

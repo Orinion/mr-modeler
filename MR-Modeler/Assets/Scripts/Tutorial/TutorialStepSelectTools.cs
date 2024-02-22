@@ -7,9 +7,8 @@ public class TutorialStepSelectTools : TutorialStep
     public override Vector3 GetPosition() => new Vector2(-0.1904f,0.09f);
     public override string GetText()
     {
-        return "Now lets start on modifying the model! " +
-            "Different tools for this are available in the \"Tools\" menu. " +
-            "Select it to see them.";
+        return "Different tools to modify the model are available in the \"Tools\" menu. " +
+            "Select it.";
     }
 
     public override bool IsCompleted()
