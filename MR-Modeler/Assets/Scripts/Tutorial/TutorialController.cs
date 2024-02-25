@@ -96,7 +96,7 @@ public class TutorialController : MonoBehaviour
             var next = System.Math.Clamp(btn_step.CompletedPercentage(), 0f, 1f);
             TutorialStepButtonBackground.fillAmount = next;
             if (prev < 1 && next == 1f)
-                AudioHelper.Instance.PlayPoke();
+                AudioHelper.PlayPoke();
         }
 
         if (isStepDone)

@@ -44,14 +44,6 @@ public class RadialToolMenu : MonoBehaviour
         return GetAngleIndex(angle);
     }
 
-    public void SnapTo(RectTransform target)
-    {
-        var t = ToolsList.transform;
-        var y = (t.InverseTransformPoint(contentPanel.position)
-                - t.InverseTransformPoint(target.position)).y;
-        contentPanel.anchoredPosition = new Vector2(contentPanel.anchoredPosition.x, y - 20f);             
-    }
-
     // Update is called once per frame
     void Update()
     {
@@ -65,7 +57,7 @@ public class RadialToolMenu : MonoBehaviour
             {
                 toolController.Select(selected);
                 if(toolController.currentTool != null)
-                    SnapTo(contentPanel.GetComponentsInChildren<Toggle>()[selected].GetComponent<RectTransform>());
+                    toolController.SnapTo(contentPanel.GetComponentsInChildren<Toggle>()[selected].GetComponent<RectTransform>());
             }
             return;
         }

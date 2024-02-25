@@ -10,9 +10,10 @@ public class MoveController : MonoBehaviour
     public bool drawDebugLines = false;
 
     public bool isTracking => movingObject != null;
-    private SelectionController selection => transform.parent.GetComponentInChildren<SelectionController>(); 
-    private ModelController modelC => transform.GetComponentInParent<ModelController>();
+    private SelectionController selection => SelectionController.Instance; 
+    private ModelController modelC => ModelController.Instance;
 
+#if UNITY_EDITOR
     public void StartTracking(Transform t)
     {
         movingObject = t;
@@ -24,6 +25,7 @@ public class MoveController : MonoBehaviour
     {
         movingObject = null;
     }
+#endif
 
     void OnDrawGizmos()
     {
@@ -39,6 +41,7 @@ public class MoveController : MonoBehaviour
     {
         if (modelC.SelectedModel == null) return;
         var model = modelC.SelectedModel;
+
         // Copy scale
         transform.localScale = model.transform.localScale;
         if (!isTracking)
@@ -56,7 +59,7 @@ public class MoveController : MonoBehaviour
         foreach (var t in vs.SelectMany(v => v.triangles).Distinct().ToArray())
             modelC.SelectedModel.CheckTriangleFace(t);
 
-        modelC.SendModelToFilter();
+        modelC.UpdateMesh();
         selection.UpdateSelectionMesh();
     }
 }

@@ -53,7 +53,7 @@ public class Model_Inspector : Editor
             foreach (var f in model.faces)
             {
                 var c = model.transform.TransformPoint(f.Center());
-                Gizmos.DrawLine(c, c + f.Normal() * 0.1f);
+                Gizmos.DrawLine(c, c + f.Normal * 0.1f);
             }
 
     }

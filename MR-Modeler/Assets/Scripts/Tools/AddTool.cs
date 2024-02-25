@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class AddTool : SelectToolInterface
 {
@@ -10,15 +12,16 @@ public class AddTool : SelectToolInterface
         Selection, // First Select, then Add automatically (Edge, Triangle, Face)
         Attach, // No select, Add based on closest (Vertex, Edge, Triangle)
         Connect, // No select, Add based on existing Points (Edge, Triangle)
-        Alignment, // First Select, the Add manually, use selection for Alignment
+        Alignment, // First Select, then Add manually, use selection for Alignment
     }
 
     public override string ToolName => "Add";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{ 
-        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles};
+        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, /*SelectionMode.Faces*/}; 
+    // TODO Fix Add Faces
 
-    AddModes addMode = AddModes.Selection;
-    bool needSelection => addMode == AddModes.Selection; // || addMode == AddModes.Alignment;
+    AddModes addMode = AddModes.Attach;
+    bool needSelection => addMode == AddModes.Selection || addMode == AddModes.Alignment;
     bool hasSelected = false; // Has selected nodes for mode
     bool isAdding = false;
 
@@ -27,14 +30,12 @@ public class AddTool : SelectToolInterface
     [SerializeField]
     private Material lineMaterial;
 
+    Vector3 camera_local => model.transform.InverseTransformPoint(MrMenu.instance.center_camera.transform.position);
+
     private void Start()
     {
-        lineRenderer = new GameObject("LineRenderer - AddTool").AddComponent<LineRenderer>();
-        lineRenderer.transform.parent = transform;
-        lineRenderer.widthMultiplier = 0.002f;
-        lineRenderer.material = lineMaterial;
-        lineRenderer.enabled = false;
-        lineRenderer.loop = true;
+        lineRenderer = PrefabHelper.CreateLineRenderer(transform, lineMaterial,
+            widthMultiplier: 0.002f, loop: true, enabled: false);
     }
 
     // Called when the Tool is selected
@@ -47,6 +48,8 @@ public class AddTool : SelectToolInterface
         {
             addMode = AddModes.Attach;
         }
+        if (selectionC.targetMode == TargetMode.Single && addMode == AddModes.Selection)
+            SelectionModeController.Instance.SelectMode(TargetMode.Multiple);
     }
 
     // Called when the Tool is unselected
@@ -65,58 +68,84 @@ public class AddTool : SelectToolInterface
     {
         var localP = model.transform.InverseTransformPoint(hand.triggerPos);
         // Get 2 closest vertecies to position
-        var vs = model.vertices.OrderBy(v => (v.position - localP).magnitude);
+        var vs = model.vertices.OrderBy(v => v.Distance(localP));
         if (vs.Count() < 2) return null;
         Vertex first = vs.First();
         // Find best Vertex wihout edge to first
-        Vertex second = vs.Skip(1).FirstOrDefault(v => model.FindEdge(first, v) == null);
+        Vertex second = vs.Skip(1).OrderBy(v => {
+            // Calculate the distance of the edge build with the first 2 Vs to the hand.
+            var result = Math3d.ProjectPointOnLineSegment(first.position, v.position, localP);
+            return Vector3.Distance(result, localP);
+        }).FirstOrDefault(v => model.FindEdge(first, v) == null);
         if (second == null) return null;
         return new Vertex[] { first, second };
     }
 
     private Vertex[] Find2VsForTriangle()
     {
+        if (model.vertices.Count < 2) return null;
+
         var localP = model.transform.InverseTransformPoint(hand.triggerPos);
-        // Get 3 closest vertecies to position
-        var vs = model.vertices.OrderBy(v => (v.position - localP).magnitude);
-        if (vs.Count() < 2) return null;
+        // Get 2 closest vertecies to position
+        var vs = model.vertices.OrderBy(v => v.Distance(localP));
+        // closest edge
+        var e = model.edges.OrderBy(e => e.Distance(localP)).FirstOrDefault();
         Vertex first = vs.First(), second = vs.Skip(1).First();
-        return new Vertex[] { first, second };
+        // check if edge closer than vs
+        if (e == null || first.Distance(localP) + first.Distance(localP) < e.Distance(localP))
+            return new Vertex[] { first, second };
+        else
+            return e.vertices;
     }
 
     private Vertex[] Find3VsForTriangle()
     {
+        if (model.vertices.Count < 3) return null;
         var localP = model.transform.InverseTransformPoint(hand.triggerPos);
         // Get 3 closest vertecies to position
-        var vs = model.vertices.OrderBy(v => (v.position - localP).magnitude);
-        if(vs.Count() < 3) return null;
+        var vs = model.vertices.OrderBy(v => v.Distance(localP));
         Vertex first = vs.First(), second = vs.Skip(1).First();
-        Vertex third = vs.Skip(2).FirstOrDefault(v => model.FindTriangle(first, second, v) == null);
+        var third = vs.Skip(2).OrderBy(v => {
+            // Calculate the distance of the trianngle build with the first 2 Vs to the hand.
+            Math3d.ClosestPointOnTriangleToPoint(first.position, second.position, v.position, localP, out Vector3 result);
+            return Vector3.Distance(result, localP);
+        }).FirstOrDefault(v => model.FindTriangle(first, second, v) == null);
         if (third == null) return null;
         return new Vertex[] { first, second, third};
-        // TODO: Check order
     }
 
+    private Triangle FindTriangleForFace()
+    {
+        if (model.faces.Count == 0) return null;
+        var localP = model.transform.InverseTransformPoint(hand.triggerPos);
+
+        var face = model.faces.OrderBy(f => f.Distance(localP)).First();
+        return face.triangles.OrderBy(t => t.Distance(localP)).First();
+    }
 
     // Update is called once per frame
     public override void OnUpdate()
     {
         if (OVRInput.GetDown(OVRInput.Button.One))
+        {
+            AudioHelper.PlayPoke();
             if (!isAdding)
                 addMode = addMode.Next();
             else
                 EndPreview();
+            // Disable Alignment for now
+            if(addMode == AddModes.Alignment)
+                addMode = addMode.Next();
+        }
 
         if (!hasSelected && needSelection)
             base.OnUpdate();
 
-        if (model == null || model.isLocked) return;
-
-       
         switch (addMode)
         {
             case AddModes.Selection:
-                if(hasSelected)
+                modelC.DrawOnlyBorder = false;
+                if (hasSelected)
                 {
                     AddSelected();
                     hasSelected = false;
@@ -192,14 +221,14 @@ public class AddTool : SelectToolInterface
         switch(selectionC.selectionMode) {
             case SelectionMode.Vertecies:
                 {
-                    var v = selectionC.SelectedVertecies.OrderBy(v => Vector3.Distance(v.position, alignedLocal)).First();
+                    var v = selectionC.SelectedVertecies.OrderBy(v => v.Distance(alignedLocal)).First();
                     addPreview.transform.position = aligned;
                     UpdateLine(aligned, v.GlobalPosition(model));
                     break;
                 }
              case SelectionMode.Edges:
                 {
-                    var v = selectionC.SelectedEdges.OrderBy(e => Vector3.Distance(e.Center, alignedLocal)).First();
+                    var v = selectionC.SelectedEdges.OrderBy(e => e.Distance(alignedLocal)).First();
                     addPreview.transform.position = aligned;
                     UpdateLine(aligned, model.transform.TransformPoint(v.Center));
                     break;
@@ -209,9 +238,9 @@ public class AddTool : SelectToolInterface
                     addPreview.transform.position = aligned;
                     lineRenderer.positionCount = 3;
                     // get closest selected triangle
-                    var v = selectionC.SelectedTriangles.OrderBy(e => Vector3.Distance(e.Center, alignedLocal)).First();
+                    var v = selectionC.SelectedTriangles.OrderBy(e => e.Distance(alignedLocal)).First();
                     // get 2 closest Vs of triangle to hand position, convert to global
-                    var vs = v.Vertecies.OrderBy(v => Vector3.Distance(v.position, aligned)).Take(2).Select(v => model.transform.TransformPoint(v.position));
+                    var vs = v.Vertecies.OrderBy(v => v.Distance(aligned)).Take(2).Select(v => v.GlobalPosition(model));
                     // preview triangle
                     lineRenderer.SetPositions(vs.Append(aligned).ToArray());
                     break;
@@ -221,9 +250,9 @@ public class AddTool : SelectToolInterface
                     addPreview.transform.position = aligned;
                     lineRenderer.positionCount = 3;
                     // get closest selected face
-                    var f = selectionC.SelectedFaces.OrderBy(e => Vector3.Distance(e.Center(), alignedLocal)).First();
+                    var f = selectionC.SelectedFaces.OrderBy(f => f.Distance(alignedLocal)).First();
                     // get 2 closest Vs of border of face to hand position, convert to global
-                    var vs = f.BorderVertices().OrderBy(v => Vector3.Distance(v.position, alignedLocal)).Take(2).Select(v => model.transform.TransformPoint(v.position));
+                    var vs = f.BorderVertices().OrderBy(v => v.Distance(alignedLocal)).Take(2).Select(v => v.GlobalPosition(model));
                     // preview triangle
                     lineRenderer.SetPositions(vs.Append(aligned).ToArray());
                     break;
@@ -246,7 +275,7 @@ public class AddTool : SelectToolInterface
         lineRenderer.enabled = false;
         Destroy(addPreview);
         addPreview = null;
-        modelC.SendModelToFilter();
+        modelC.UpdateMesh();
         isAdding = false;
     }
 
@@ -265,8 +294,7 @@ public class AddTool : SelectToolInterface
     private void UpdateLine(Vector3 p1, Vector3 p2)
     {
         lineRenderer.positionCount = 2;
-        lineRenderer.SetPosition(0, p1);
-        lineRenderer.SetPosition(1, p2);
+        lineRenderer.SetPositions(new []{p1, p2});
     }
 
     private void UpdatePreviewAttach()
@@ -291,49 +319,89 @@ public class AddTool : SelectToolInterface
                 }
                 break;
             case SelectionMode.Triangles:
-            case SelectionMode.Faces:
                 {
                     // Preview: 2 closest Vs to hand
-                    // TODO: Face => Align with closest triangle?
                     lineRenderer.positionCount = 3;
                     var vs = Find2VsForTriangle();
-                    if (vs == null) break;
+                    if (vs == null) break; 
                     var ps = vs.Select(v => v.GlobalPosition(model)).Append(hand.triggerPos).ToArray();
                     lineRenderer.SetPositions(ps);
                     var p = (ps[0] + ps[1] + ps[2]) / 3;
                     addPreview.transform.position = p;
                 }
                 break;
+            case SelectionMode.Faces:
+            {
+                    // Preview: 2 closest Vs to hand
+                    lineRenderer.positionCount = 3;
+                    var t = FindTriangleForFace();
+                    if (t == null) break;
+                    // closest edge
+                    var local = model.transform.InverseTransformVector(hand.triggerPos);
+                    var aligned = OrientationHelper.AlignToTriangle(t, local);
+                    var e = t.Edges.OrderBy(e => (e.Center - aligned).magnitude ).First();
+
+                    var ps = e.vertices.Select(v => v.position).Append(aligned).Select(v => model.transform.TransformVector(v)).ToArray();
+                    lineRenderer.SetPositions(ps);
+                    var p = (ps[0] + ps[1] + ps[2]) / 3;
+                    addPreview.transform.position = p;
+            }
+            break;
         }
     }
 
     private void AddAttach()
     {
-        UndoController.instance.SaveCopy();
         // Update preview position
         switch (selectionC.selectionMode)
         {
             case SelectionMode.Vertecies:
                 {
                     var p = model.transform.InverseTransformPoint(hand.triggerPos);
-                    model.AddVertex(p);
+                    UndoController.instance.SaveCopy();
+                    model.AddVertexGlobal(hand.triggerPos);
                     return;
                 }
             case SelectionMode.Edges:
                 {
                     var p = hand.triggerPos;
                     var v1 = selectionC.GetClosestVertex(p);
-                    if (v1 == null) return;
-                    var v2 = model.AddVertex(model.transform.InverseTransformPoint(p));
+                    if (v1 == null)
+                    {
+                        AudioHelper.PlayStop();
+                        return;
+                    };
+                    UndoController.instance.SaveCopy();
+                    var v2 = model.AddVertexGlobal(p);
                     model.AddEdge(v1, v2);
                     return;
                 }
             case SelectionMode.Triangles:
                 {
                     var vs = Find2VsForTriangle();
-                    if (vs == null) break;
-                    var v3 = model.AddVertex(model.transform.InverseTransformPoint(hand.triggerPos));
-                    model.AddTriangle(vs.Append(v3).ToArray());
+                    if (vs == null) {
+                        AudioHelper.PlayStop();
+                        return;
+                    };
+                    UndoController.instance.SaveCopy();
+                    var v3 = model.AddVertexGlobal(hand.triggerPos);
+                    model.AddTriangle(vs.Append(v3).ToArray(), camera_local);
+                }
+                break;
+            case SelectionMode.Faces:
+                {
+                    var t = FindTriangleForFace();
+                    if (t == null) {
+                        AudioHelper.PlayStop();
+                        return;
+                    }; ;
+                    // closest edge
+                    var local = model.transform.InverseTransformVector(hand.triggerPos);
+                    var aligned = OrientationHelper.AlignToTriangle(t, local);
+                    // get closest edge of t to hand position
+                    var e = t.Edges.OrderBy(e => (e.Center - aligned).magnitude).First();
+                    var v3 = model.AddVertex(aligned);
+                    model.AddTriangle(e.vertices.Append(v3).ToArray(), t.Center+t.Normal);
                 }
                 break;
         }
@@ -361,7 +429,6 @@ public class AddTool : SelectToolInterface
                 }
                 break;
             case SelectionMode.Triangles:
-            case SelectionMode.Faces:
                 {
                     // Preview: 3 closest Vs to hand
                     lineRenderer.positionCount = 3;
@@ -377,25 +444,33 @@ public class AddTool : SelectToolInterface
 
     private void AddConnect()
     {
-        UndoController.instance.SaveCopy();
         // Update preview position
         switch (selectionC.selectionMode)
         {
             case SelectionMode.Vertecies:
-                model.AddVertex(model.transform.InverseTransformPoint(AlignedHandPos()));
+                UndoController.instance.SaveCopy();
+                model.AddVertexGlobal(AlignedHandPos());
                 break;
             case SelectionMode.Edges:
                 {
                     var vs = FindVsForEdge();
-                    if (vs == null) break;
+                    if (vs == null) {
+                        AudioHelper.PlayStop();
+                        return;
+                    }
+                    UndoController.instance.SaveCopy();
                     model.AddEdge(vs[0], vs[1]);
                 }
                 break;
             case SelectionMode.Triangles:
                 {
                     var vs = Find3VsForTriangle();
-                    if (vs == null) break;
-                    model.AddTriangle(vs);
+                    if (vs == null) { 
+                        AudioHelper.PlayStop();
+                        return;
+                    }
+                    UndoController.instance.SaveCopy();
+                    model.AddTriangle(vs, camera_local);
                 }
                 break;
         }
@@ -403,20 +478,22 @@ public class AddTool : SelectToolInterface
 
     private void AddSelected()
     {
-        UndoController.instance.SaveCopy();
         // Add based on Selection
-        var v = selectionC.GetAllSelectedVertices();
-        switch (v.Length)
+        var vs = selectionC.GetAllSelectedVertices();
+
+        switch (vs.Length)
         {
             case 0:
             case 1:
+                AudioHelper.PlayStop();
                 return;
             case 2:
                 {
-                    Vertex v1 = v[0], v2 = v[1];
+                    Vertex v1 = vs[0], v2 = vs[1];
                     // check if edge exists
                     if (model.FindEdge(v1, v2) != null) break;
                     // check if face with both Vs exists
+                    UndoController.instance.SaveCopy();
                     Face f = v1.Faces().Intersect(v2.Faces()).FirstOrDefault();
                     if(f == null)
                     {
@@ -425,55 +502,46 @@ public class AddTool : SelectToolInterface
                     }
 
                     // Add Edge to face
-                    // find Triangles that intersect edge
-                    var tsToSplit = f.triangles.Where(t => t.Edges.Any(e => Math3d.AreLineSegmentsCrossing(e.Start.position, e.End.position, v1.position, v2.position)));
-                    foreach(var t in tsToSplit)
-                        model.Split(t,v1.position, v2.position);
-                    modelC.SendModelToFilter();
+                    model.Split(f, v1.position, v2.position);
+                    break;
                 }
-                break;
             case 3:
-                model.AddTriangle(v);
-                modelC.SendModelToFilter();
+                UndoController.instance.SaveCopy();
+                model.AddTriangle(vs, camera_local);
                 break;
-            case 4:
-                { 
-                    Triangle t1 = model.FindTriangle(v[0], v[1], v[2]);
-                    Triangle t2 = model.FindTriangle(v[2], v[3], v[0]);
-                    if (t1 == null && t2 == null)
+            default:
+                {
+                    UndoController.instance.SaveCopy();
+                    List<Vertex> unordererd = vs.ToList();
+                    Vertex last = unordererd.First();
+                    List<Vertex> orderedList = new(){ last };
+                    unordererd.Remove(last);
+                    while (unordererd.Any())
                     {
-                        t1 = model.FindTriangle(v[0], v[1], v[3]);
-                        t2 = model.FindTriangle(v[2], v[3], v[1]);
+                        bool found_one = false;
+                        foreach(Vertex v in  unordererd)
+                        {
+                            if (v.GetNeighbors().Contains(last)) {
+                                last = v;
+                                found_one = true;
+                                break;
+                            }
+                        }
+                        if (!found_one)
+                        {
+                            last = unordererd.OrderBy(v => last.Distance(v)).First();
+                        }
+                        orderedList.Add(last);
+                        unordererd.Remove(last);
                     }
-
-                    if (t1 != null && t2 != null)
+                    for(int i = 1; i < orderedList.Count-1; i++)
                     {
-                        // Combine to Plane
-                        var averageNormal = (t1.Normal + t2.Normal) / 2;
-                        var averageCenter = (t1.Center + t2.Center) / 2;
-                        foreach (var vertex in v)
-                            vertex.position = Math3d.ProjectPointOnPlane(averageNormal, averageCenter, vertex.position);
-                        model.RemoveTriangle(t2);
-                        t1.face.AddTriangle(t2);
-                        model.CheckTriangleFace(t2);
-                        selectionC.UpdateSelectionMesh();
-                        modelC.SendModelToFilter();
-                    }
-                    else
-                    {
-                        if (t1 == null && t2 == model.FindTriangle(v[2], v[3], v[0]))
-                            model.AddTriangle(v[0], v[1], v[2]);
-                        else
-                            model.AddTriangle(v[0], v[1], v[3]);
-                        if (t2 == null && t1 == model.FindTriangle(v[0], v[1], v[2]))
-                            model.AddTriangle(v[2], v[3], v[0]);
-                        else
-                            model.AddTriangle(v[2], v[3], v[1]);
-                        modelC.SendModelToFilter();
+                        model.AddTriangle(orderedList[0], orderedList[i], orderedList[i+1]);
                     }
                 }
                 break;
         }
+        modelC.UpdateMesh();
         selectionC.Clear();
     }
 
@@ -485,16 +553,17 @@ public class AddTool : SelectToolInterface
         {
             case AddModes.Selection:
                 if (selectionC.targetMode == TargetMode.Single)
-                    return "Selection mode, Since at least Two points are required, the Single mode is not supported.";
-                var v = model.vertices.Count;
-                if (v < 2)
-                    return "Selection mode, Not enough Vertecies in Model, select a different Mode to get started.";
+                    return "Selection mode, At least Two points are required, the Single mode is not supported.";
+                if (model.vertices.Count < 2)
+                    return "Selection mode, Not enough Points, select a different Mode to get started.";
 
-                v = selectionC.GetAllSelectedVertices().Length;
-                if (v> 4)
-                    return "Selection mode, Too many Vertecies Selected.";
-                return "Selection mode, elements are added based on the number of selected points. " +
-                    "Two points form an Edge, Three a Triangle, Four a Face.";
+                var v = selectionC.GetAllSelectedVertices().Length;
+                if (v > 2)
+                    return "Selection mode, Three or more Points form Triangles.";
+                if (v == 2)
+                    return "Selection mode, Two Points form an Edge.";
+                return "Selection mode, elements are added based on the number of selected Points. " +
+                    "Two points form an Edge, Three or more form Triangles.";
             case AddModes.Attach:
                 switch (selectionC.selectionMode)
                 {
@@ -504,6 +573,8 @@ public class AddTool : SelectToolInterface
                         return "Attach mode, An Edge is added to the closest point.";
                     case SelectionMode.Triangles:
                         return "Attach mode, A Triangle is added to the 2 closest points.";
+                    case SelectionMode.Faces:
+                        return "Attach mode, A Triangle is added to the closest Face.";
                     default:
                         return "Attach mode, The " + selectionC.selectionMode + " is not supported.";
 
@@ -514,13 +585,15 @@ public class AddTool : SelectToolInterface
                     case SelectionMode.Vertecies:
                         return "Connect mode, Add an unconnected point.";
                     case SelectionMode.Edges:
-                        return "Connect mode, An Edge is added by finding the 2 closest unconnected points.";
+                        return "Connect mode, Add Edge between 2 closest unconnected points.";
                     case SelectionMode.Triangles:
-                        return "Connect mode, A Triangle is added by finding the 3 closest unconnected points.";
+                        return "Connect mode, Add Triangle between 3 closest unconnected points.";
                     default:
                         return "Connect mode, The " + selectionC.selectionMode + " is not supported.";
 
                 }
+            case AddModes.Alignment:
+                return "Alignment mode";
         }
         return "Mode not supported";
     }
@@ -539,8 +612,8 @@ public class AddTool : SelectToolInterface
     {
         return "The add tool can be used to add points, edges or triangles. " +
             "The Tool has the Selection, Attatch and Connect modes. " +
-            "In the Selection mode, elements are added depending on the number of selected vertecies."+
-            "In the others, hold (Trigger) to preview the changes, press (A) to cancel.";
+            "Hold (Trigger) to preview the changes, press (A) to cancel. " +
+            "Added Triangles always face the user";
     }
 
     protected override void OnSelected()

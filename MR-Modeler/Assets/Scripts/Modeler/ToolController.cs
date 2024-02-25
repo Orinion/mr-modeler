@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,10 +17,15 @@ public class ToolController : MonoBehaviour
     [SerializeField]
     ToggleGroup toolsToggleGroup;
 
-
     [SerializeField]
     GameObject ToolCanvas;
+    bool wasSelected = false;
     public bool isSelected => ToolCanvas.activeSelf;
+
+    // Remember tool if Menu becomes unselected
+    ToolInterface lastTool = null;
+    Model model => ModelController.Instance.SelectedModel;
+    Model last = null;
 
     [SerializeField]
     TMP_Text ToolDescription;
@@ -31,13 +37,41 @@ public class ToolController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (last != model)
+        {
+            UpdateTools();
+            last = model;
+        }
         if (currentTool == null)
         {
+            if(isSelected && !wasSelected)
+            {
+                wasSelected = true;
+                if (lastTool != null)
+                {
+                    if (lastTool.CanSelect())
+                        Select(Array.IndexOf(tools, lastTool));
+                    lastTool = null;
+                }
+                else 
+                    UpdateTools();
+            }
+            if (!isSelected)
+                wasSelected = false;
             return;
         }
-        if (!isSelected || currentTool.RequiresModel() && ModelController.Instance.SelectedModel == null)
+        if (!currentTool.CanSelect())
         {
             UnSelect();
+            UpdateTools();
+            return;
+        }
+        if (!isSelected)
+        {
+            wasSelected = false;
+            lastTool = currentTool;
+            UnSelect();
+            UpdateTools();
             return;
         }
 
@@ -52,28 +86,34 @@ public class ToolController : MonoBehaviour
             return;
         currentTool.OnUnSelect();
         currentTool = null;
-        ToolInfo.text = "No Tool selected";
+        if(model != null) { 
+            if(model.CanBeModified)
+                ToolInfo.text = "No Tool selected";
+            else
+                ToolInfo.text = "Model locked";
+        } else
+            ToolInfo.text = "No Model available";
         ButtonInfo.text = "";
         ToolDescription.text = "Select a Tool using the left menu, or the radial menu by moving the left joystick.";
-        UpdateTools();
+    }
+    public void SnapTo(RectTransform target)
+    {
+        var t = toolsToggleGroup.transform.parent.parent;
+        var rect = toolsToggleGroup.GetComponent<RectTransform>();
+        var y = (t.InverseTransformPoint(rect.position)
+                - t.InverseTransformPoint(target.position)).y;
+        rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y - 20f);
     }
 
     public void Select(int index)
     {
         if (currentTool == tools[index]) return;
-        if(currentTool != null)
+        if (currentTool != null)
             currentTool.OnUnSelect();
-        if (tools[index].RequiresModel() && ModelController.Instance.SelectedModel == null)
-        {
-            currentTool = null;
-            ToolInfo.text = "Add Object first";
-            ButtonInfo.text = "";
-            return;
-        }
         currentTool = tools[index];
         ToolDescription.text = currentTool.GetDescription();
         UpdateTools();
-        SelectionModeController.Instance.UpdateToggles(currentTool.SupportedModes, currentTool is SelectToolInterface);
+        SelectionModeController.Instance.UpdateToggles(currentTool.SupportedModes, currentTool.SupportedTargets);
         currentTool.OnSelect();
     }
 
@@ -85,6 +125,7 @@ public class ToolController : MonoBehaviour
         {
             var toggle = ts[i];
             toggle.isOn = currentTool == tools[i];
+            toggle.interactable = tools[i].CanSelect();
         }
     }
 
@@ -109,7 +150,7 @@ public class ToolController : MonoBehaviour
                     Select(index);
                 else
                 {
-                    if(currentTool == tool)
+                    if (currentTool == tool)
                         UnSelect();
                 }
             });

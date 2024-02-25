@@ -77,14 +77,16 @@ public class SaveMenu : MonoBehaviour
         LoadButton.onClick.AddListener(LoadModel);
         DeleteButton.onClick.AddListener(DeleteFile);
     }
+
     private void UpdateButtons()
     {
-
+        var helper = PrefabHelper.prefabs;
         bool fileSelected = File.Exists(selectedFile);
-        LoadButton.interactable = fileSelected;
-        DeleteButton.interactable = fileSelected;
-        SaveButton.interactable = model != null;
+        helper.UpdateInteractable(LoadButton, fileSelected);
+        helper.UpdateInteractable(DeleteButton, fileSelected);
+        helper.UpdateInteractable(SaveButton, model != null);
     }
+    
     private void UpdatePrefabs()
     {
         foreach (Transform child in SavesGroup.transform)
@@ -109,13 +111,7 @@ public class SaveMenu : MonoBehaviour
 
     private void OnEnable()
     {
-        //VirtualKeyboardHandler.instance.InputField = SaveName;
-        //SaveName.ActivateInputField();
         UpdateButtons();
     }
 
-    private void OnDisable()
-    {
-        //VirtualKeyboardHandler.instance.InputField = null;
-    }
 }

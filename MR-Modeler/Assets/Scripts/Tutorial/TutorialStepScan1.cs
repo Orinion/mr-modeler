@@ -9,7 +9,7 @@ public class TutorialStepScan1 : TutorialStep
         if (!HeaderController.instance.ToolMenuCanvas.activeSelf)
             return "Select the \"Tools\" menu";
         return "You can scan real objects using the \"Scan\" tool. " +
-            "Select it in the \"Tools\" menu.";
+            "Select it in the \"Tools\" menu. It is the last Tool in the list.";
     }
 
     public override bool IsCompleted()

@@ -3,7 +3,7 @@
     "com.darktable.xrgizmos": "https://github.com/darktable/XRGizmos.git",
     "com.meta.xr.depthapi": "https://github.com/oculus-samples/Unity-DepthAPI.git?path=/Packages/com.meta.xr.depthapi",
     "com.meta.xr.sdk.all": "60.0.0",
-    "com.meta.xr.sdk.sharedassets": "60.0.0",
+    "com.meta.xr.sdk.sharedassets": "62.0.0",
     "com.tayx.graphy": "https://github.com/Tayx94/graphy.git",
     "com.unity.ai.navigation": "1.1.4",
     "com.unity.collab-proxy": "2.0.7",

@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class TutorialStepCreateModel : TutorialStep
@@ -8,9 +6,10 @@ public class TutorialStepCreateModel : TutorialStep
     public override string GetText()
     {
         if (!HeaderController.instance.ObjectMenuCanvas.activeSelf)
-            return " \"Select the \\\"Models\\\" menu (at the bottom). \" ";
-        return "Your first step is to create a model. " +
-            "Click \"New\" and make sure the \"Cube\" preset is selected. ";
+            return "Select the \"Models\" menu (at the bottom).";
+        return "Create a model. " +
+            "Click \"New\" and make sure the \"Cube\" preset is selected. " +
+            "Then press \"Confirm\".";
     }
 
     public override bool IsCompleted()

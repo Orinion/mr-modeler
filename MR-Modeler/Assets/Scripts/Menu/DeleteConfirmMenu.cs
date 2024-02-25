@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class DeleteConfirmMenu : MonoBehaviour
 {
-    ModelController controller;
+    ModelController controller => ModelController.Instance;
     ObjectSelectionMenu objectMenu;
     Model model => controller.SelectedModel;
     [SerializeField]
@@ -17,7 +17,6 @@ public class DeleteConfirmMenu : MonoBehaviour
 
     private void Awake()
     {
-        controller = ModelController.Instance;
         objectMenu = FindAnyObjectByType<ObjectSelectionMenu>();
         Confirm.onClick.AddListener(Delete);
         Abort.onClick.AddListener(() => gameObject.SetActive(false));

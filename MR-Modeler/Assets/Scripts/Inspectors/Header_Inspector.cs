@@ -1,5 +1,8 @@
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 [CustomEditor(typeof(HeaderController), true)]
@@ -17,7 +20,10 @@ public class Header_Inspector : Editor
     }
     private void DisableAll() { SetAll(false); }
 
-    private void EnableAll() { SetAll(true); }
+    private void EnableAll() { 
+        SetAll(true);
+        EditorUtility.SetDirty(controller.transform.parent);
+    }
 
     private void SelectOnly(int index) {
         DisableAll();
@@ -26,6 +32,8 @@ public class Header_Inspector : Editor
     bool AllEnabled => controller.ObjectMenuCanvas.activeSelf
         && controller.ToolMenuCanvas.activeSelf
         && controller.MrMenuCanvas.activeSelf;
+
+    public int callbackOrder => throw new System.NotImplementedException();
 
     public override void OnInspectorGUI()
     {
@@ -55,7 +63,6 @@ public class Header_Inspector : Editor
 
         DrawDefaultInspector();
     }
-
 
 }
 #endif

@@ -10,10 +10,7 @@ using UnityEngine.Assertions;
 public class Face
 {
     public List<Triangle> triangles = new();
-    public Face(Vertex v1, Vertex v2, Vertex v3)
-    {
-        triangles.Add(new Triangle(this, v1,v2,v3));
-    }
+
     public Face(Triangle t)
     {
         t.face = this;
@@ -21,7 +18,7 @@ public class Face
     }
 
     public Vertex[] Vertices() => triangles.SelectMany(t => t.Vertecies).Distinct().ToArray();
-    public Edge[] Edges() => Vertices().SelectMany(t => t.edges).Distinct().ToArray();
+    public Edge[] Edges() => triangles.SelectMany(t => t.Edges).Distinct().ToArray();
     /**
      * Get Vertecies that are part of the border Edges
      */
@@ -43,11 +40,8 @@ public class Face
         return sum / vs.Length;
     }
 
-    public Vector3 Normal()
-    {
-        return triangles.First().Normal;
-    }
-
+    public Vector3 Normal => triangles.First().Normal;
+    
     public void AddTriangle(Triangle t)
     {
         Assert.IsTrue(Compatible(t));
@@ -55,13 +49,9 @@ public class Face
         t.face = this;
     }
 
-    public void Remove(Vertex v)
-    {
-        triangles.RemoveAll(t => t.Connected(v));
-    }
-
     public bool Compatible(Triangle t)
     {
+        if(triangles.Count == 0) return false;
         // Always compatible with first triangle
         if(triangles.First().Equals(t))
             return true;
@@ -69,8 +59,9 @@ public class Face
         if (!triangles.Any(t2 => t.Connected(t2)))
             return false;
         // Check if Normal close enough
-        if (Vector3.Angle(t.Normal, Normal()) > 1f)
+        if (Vector3.Angle(t.Normal, Normal) > 1f)
             return false;
         return true;
     }
+    public float Distance(Vector3 position) => (OrientationHelper.PlaceOnFace(this, position) - position).magnitude;
 }

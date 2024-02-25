@@ -53,7 +53,7 @@ public class CombineMenu : MonoBehaviour
 
     private void FixedUpdate()
     {
-        confirm.interactable = (firstModel != selectedModel && selectedModel != null);
+        PrefabHelper.prefabs.UpdateInteractable(confirm, firstModel != selectedModel && selectedModel != null);
     }
 
     void Combine()
@@ -65,9 +65,7 @@ public class CombineMenu : MonoBehaviour
         switch(selectedOperation)
         {
             case CombineOperations.Merge:
-                foreach (Vertex v in m2.vertices)
-                    v.position = m1.transform.InverseTransformPoint(v.GlobalPosition(m2));
-                var nv = m2.vertices.Select(v => m1.AddVertex(v.position)).ToArray();
+                var nv = m2.vertices.Select(v => m1.AddVertexGlobal(v.GlobalPosition(m2))).ToArray();
                 foreach (Triangle t in m2.triangles)
                     m1.AddTriangle(t.Vertecies.Select(v => nv[v.index]).ToArray());
                 break;
@@ -75,7 +73,7 @@ public class CombineMenu : MonoBehaviour
 
         modelC.RemoveSelectedModel();
         modelC.SelectedModel = firstModel;
-        modelC.SendModelToFilter();
+        modelC.UpdateMesh();
         object_menu.UpdateObjects();
         gameObject.SetActive(false);
     }

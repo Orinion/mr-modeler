@@ -1,214 +1,360 @@
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Assertions;
+using static UnityEditor.PlayerSettings;
 
 public class SubdivideTool : ToolInterface
 {
     public override string ToolName => "Divide";
-    public override SelectionMode[] SupportedModes => new SelectionMode[]{
-        SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
-    private bool edgeSplit = false; // Split by adding Edge
+    public override SelectionMode[] SupportedModes => new[]{ SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces };
+    private bool edgeSplit = true; // Split by adding Edge
+    private bool boxSplit = false; // Split by adding a box
     private GameObject closestPreview;
     private GameObject edgeStartPreview;
     private Edge edgeSplitStart;
 
-    // Called when the Tool is selected
-    public override void OnSelect()
-    {
+    private LineRenderer boxRenderer;
+    private GameObject box1, box2;
+    private Face boxSplitFace;
 
-    }
+    public override bool BlockGrab() => closestPreview != null;
+    public override TargetMode[] SupportedTargets => new[] { TargetMode.Single};
 
     // Called when the Tool is unselected
     public override void OnUnSelect()
     {
-        if(closestPreview)
-        {
-            Destroy(closestPreview);
-            closestPreview = null;
-        }
-        if (edgeStartPreview)
-        {
-            Destroy(edgeStartPreview);
-            edgeStartPreview = null;
-            edgeSplitStart = null;
-        }
+        CleanUp();
     }
+
     private Vector3 FindCenterPos(Triangle t)
     {
+        var p = model.transform.InverseTransformPoint(hand.triggerPos);
         // Find closest point on Edge to hand position
-        var center = OrientationHelper.PlaceOnTriangle(model, t, hand.triggerPos);
-        if (center == Vector3.zero) return t.Center;
-        center = model.transform.InverseTransformPoint(center);
-        // if position is already end, choose center
-        if (center == t.v1.position || center == t.v2.position || center == t.v3.position)
+        var center = OrientationHelper.PlaceOnTriangle(t, p);
+        // if position is on border, choose center
+        if (t.Edges.Any(e => e.Distance(center) == 0f))
             return t.Center;
         return center;
     }
 
-    public void Subdivide(Triangle t)
+    private void SubdivideTriangle()
     {
-        if (t == null) return;
+        var t = selectionC.GetClosestTriangle(hand.triggerPos);
+        if (t == null) { AudioHelper.PlayStop(); return; }
         var center = FindCenterPos(t);
-        var n = model.AddVertex(center);
-
-        model.AddTriangle(t.v1, t.v2, n);
-        model.AddTriangle(t.v2, t.v3, n);
-        model.AddTriangle(t.v3, t.v1, n);
-
+        var vs = t.Vertecies;
         model.RemoveTriangle(t);
+
+        var n = model.AddVertex(center);
+        model.AddTriangle(vs[0], vs[1], n);
+        model.AddTriangle(vs[1], vs[2], n);
+        model.AddTriangle(vs[2], vs[0], n);
+
     }
 
     private Vector3 FindCenterPos(Edge e)
     {
+        var lp = model.transform.InverseTransformPoint(hand.triggerPos);
         // Find closest point on Edge to hand position
-        var center = OrientationHelper.PlaceOnEdge(model, e, hand.triggerPos);
-        if (center == Vector3.zero) return e.Center;
-        center = model.transform.InverseTransformPoint(center);
+        var center = OrientationHelper.PlaceOnEdge(e, lp);
         // if position is already end, choose center
         if (center == e.Start.position || center == e.End.position)
             return e.Center;
         return center;
     }
 
-    public void Subdivide(Edge e)
+    private void SubdivideEdge()
     {
-        if (e == null) return;
+        var e = selectionC.GetClosestEdge(hand.triggerPos);
+        if (e == null) { AudioHelper.PlayStop(); return; }
         Vector3 center = FindCenterPos(e);
-        model.Split(e, center);        
+        model.Split(e, center);
+        AudioHelper.PlayPress();
     }
 
-    private void EdgeSplit()
+    private void EdgeSplitTriangle()
     {
-        Vector3 p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
         var edgeSplitEnd = selectionC.GetClosestEdge(hand.triggerPos);
-        if (edgeSplitStart == edgeSplitEnd) return;
-        if (!edgeSplitStart.Connects(edgeSplitEnd)) return;
+        if (edgeSplitStart == edgeSplitEnd ||
+            !edgeSplitStart.Connects(edgeSplitEnd)) { AudioHelper.PlayStop(); return; }
         var vs = edgeSplitStart.vertices.Concat(edgeSplitEnd.vertices).Distinct();
-        Assert.IsTrue(vs.Count() == 3, "Edges should share vertecy");
+        Assert.IsTrue(vs.Count() == 3, "Edges should share vertex");
         var t = model.FindTriangle(vs.ToArray());
-        if (t == null) return;
-        var p2 = model.transform.InverseTransformPoint(FindCenterPos(edgeSplitEnd));
+        if (t == null) { AudioHelper.PlayStop(); return; }
+
+        Vector3 p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
+        Vector3 p2 = model.transform.InverseTransformPoint(closestPreview.transform.position);
+       
         model.Split(t, p1, p2);
     }
-    private void updatePreview(Vector3 position)
+
+    private void EdgeSplitFace()
+    {
+        if (edgeSplitStart == null) { AudioHelper.PlayStop(); return; }
+        var edgeSplitEnd = selectionC.GetClosestEdge(hand.triggerPos);
+        if (edgeSplitStart == edgeSplitEnd) { AudioHelper.PlayStop(); return; }
+        var fs = model.faces.Where(f =>
+        {
+            var b = f.BorderEdges();
+            return b.Contains(edgeSplitStart) && b.Contains(edgeSplitEnd);
+        });
+        if (!fs.Any()) { AudioHelper.PlayStop(); return; }
+        var f = fs.First();
+
+        Vector3 p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
+        Vector3 p2 = model.transform.InverseTransformPoint(closestPreview.transform.position);
+        model.Split(f, p1, p2);
+        modelC.DrawOnlyBorder = false;
+        AudioHelper.PlayPress();
+    }
+
+    private void updateClosest(Vector3 position)
     {
         closestPreview.transform.position = model.transform.TransformPoint(position);
+    }
+
+
+    private void BoxSplitFace()
+    {
+        if (boxSplitFace == null || !boxSplitFace.triangles.Any()) { AudioHelper.PlayStop(); return; }
+        /* p1--p2
+         * |    |
+         * p4--p3
+         */
+        var p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
+        var p3 = model.transform.InverseTransformPoint(closestPreview.transform.position);
+        var diagonal_half = (p3 - p1) * 0.5f;
+        float center_d = diagonal_half.magnitude;
+        var center = diagonal_half + p1;
+        var other_diagonal = Vector3.Cross(diagonal_half, boxSplitFace.Normal).normalized;
+        var p2 = center + other_diagonal * center_d;
+        var p4 = center - other_diagonal * center_d;
+
+        if (selectionC.GetClosestFace(model.transform.TransformPoint(p2)) != boxSplitFace
+            || selectionC.GetClosestFace(model.transform.TransformPoint(p3)) != boxSplitFace
+            || selectionC.GetClosestFace(model.transform.TransformPoint(p4)) != boxSplitFace)
+        { AudioHelper.PlayStop(); return; }
+
+        Vector3[,] lines = new Vector3[4, 2]
+        {
+            {p1, p2}, {p2, p3}, {p3, p4}, {p1, p4}
+        };
+        // add splits
+        for (int i = 0; i < 4; i++)
+            model.Split(boxSplitFace, lines[i, 0], lines[i, 1]);
+
+        float Distance(Vector3 lp1, Vector3 lv, Vector3 pos) => Vector3.Distance(Math3d.ProjectPointOnLine(lp1, lv, pos), pos);
+        bool isInBox(Vector3 c)
+        {
+            // check if on border
+            if (Distance(p1, p2 - p1, c) <= 0.01f || Distance(p1, p4 - p1, c) <= 0.01f || 
+                Distance(p2, p3 - p2, c) <= 0.01f || Distance(p3, p4 - p3, c) <= 0.01f)
+                return false;
+            return Math3d.IsPointInsideRectangle(c, p1, p2, p3, p4);
+        }
+        // Remove lines inside of the box
+        foreach (var e in boxSplitFace.Edges())
+            if (isInBox(e.Center)) 
+                model.RemoveEdge(e);
+    }
+
+    private void updateBox()
+    {
+        if (boxSplitFace == null || !boxSplitFace.triangles.Any()) return;
+        /* p1--p2
+         * | c  |
+         * p4--p3
+         */
+        var p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
+        var h = OrientationHelper.AlignToFaceGobal(model, boxSplitFace, hand.triggerPos);
+        var p3 = model.transform.InverseTransformPoint(h);
+        var diagonal_half = (p3 - p1) * 0.5f;
+        float center_d = diagonal_half.magnitude;
+        var center = diagonal_half + p1;
+        var other_diagonal = Vector3.Cross(diagonal_half, boxSplitFace.Normal).normalized;
+        var p2 = center + other_diagonal * center_d;
+        var p4 = center - other_diagonal * center_d;
+
+        boxRenderer.SetPositions(new Vector3[] {
+            model.transform.TransformPoint(p1),
+            model.transform.TransformPoint(p2),
+            model.transform.TransformPoint(p3),
+            model.transform.TransformPoint(p4)
+        });
+        closestPreview.transform.position = model.transform.TransformPoint(p3);
+        box1.transform.position = model.transform.TransformPoint(p2);
+        box2.transform.position = model.transform.TransformPoint(p4);
     }
 
     // Update is called once per frame
     public override void OnUpdate()
     {
-        if(model == null) return;
+        base.OnUpdate();   
+
+        if (hand.TriggerDown && model.edges.Any())
+        {
+            SetupPreview();
+            AudioHelper.PlayPoke();
+        }
+
+        if (closestPreview != null)
+        {
+            UpdatePreview();
+
+            if (hand.TriggerUp)
+                ApplyChange();
+        }
+        if(OVRInput.GetDown(OVRInput.Button.One))
+        {
+            if(closestPreview == null  && selectionC.selectionMode != SelectionMode.Edges)
+            {
+                if(selectionC.selectionMode == SelectionMode.Triangles)
+                    edgeSplit = !edgeSplit;
+                if (selectionC.selectionMode == SelectionMode.Faces)
+                    boxSplit = !boxSplit;
+            }
+            if (closestPreview != null)
+            {
+                CleanUp();
+                AudioHelper.PlayPoke();
+            }
+        }
+    }
+
+    private void SetupPreview()
+    {
         
-        if (hand.TriggerDown)
+        // Show borders to visualize result
+        modelC.DrawOnlyBorder = selectionC.selectionMode == SelectionMode.Faces;
+        //Start preview
+        if ((selectionC.selectionMode == SelectionMode.Triangles && edgeSplit ||
+            selectionC.selectionMode == SelectionMode.Faces) && model.faces.Any())
         {
-            //Start preview
-            closestPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
-            if (edgeSplit)
+            edgeStartPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
+            if (selectionC.selectionMode == SelectionMode.Faces && boxSplit)
             {
+                // find closest face + Align
+                boxSplitFace = selectionC.GetClosestFace(hand.triggerPos);
+                edgeStartPreview.transform.position = OrientationHelper.AlignToFaceGobal(model, boxSplitFace, hand.triggerPos);
+                boxRenderer = PrefabHelper.prefabs.CreateLineRenderer(transform, true, 4);
+                box1 = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
+                box2 = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
+            }
+            else
+            {
+                // set to closest Edge
                 edgeSplitStart = selectionC.GetClosestEdge(hand.triggerPos);
-                if(edgeSplitStart != null) { 
-                    edgeStartPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
-                    edgeStartPreview.transform.position = model.transform.TransformPoint(
-                        FindCenterPos(edgeSplitStart));
-                }
+                var p = FindCenterPos(edgeSplitStart);
+                edgeStartPreview.transform.position = model.transform.TransformPoint(p);
             }
         }
-        if(closestPreview != null)
+        closestPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
+    }
+
+    private void ApplyChange()
+    {
+        UndoController.instance.SaveCopy();
+        // Add to model
+        switch (selectionC.selectionMode)
         {
-            // Update preview position
-            switch(selectionC.selectionMode)
-            {
-                case SelectionMode.Edges:
-                    updatePreview(FindCenterPos(selectionC.GetClosestEdge(hand.triggerPos)));
-                    break;
-                case SelectionMode.Triangles:
-                    if(edgeSplit)
-                    {
-                        updatePreview(FindCenterPos(selectionC.GetClosestEdge(hand.triggerPos)));
-                    }
-                    else
-                        updatePreview(FindCenterPos(selectionC.GetClosestTriangle(hand.triggerPos)));
-                    break;
-                case SelectionMode.Faces:
-                    if (edgeSplit)
-                    {
-                        updatePreview(FindCenterPos(selectionC.GetClosestEdge(hand.triggerPos)));
-                    }
-                    break;
-            }
+            case SelectionMode.Edges:
+                SubdivideEdge();
+                break;
+            case SelectionMode.Triangles:
+                if (edgeSplit)
+                    EdgeSplitTriangle();
+                else
+                    SubdivideTriangle();
+                break;
+            case SelectionMode.Faces:
+                if (boxSplit)
+                    BoxSplitFace();
+                else
+                    EdgeSplitFace();                
+                break;
         }
-        else
-            if(OVRInput.GetDown(OVRInput.Button.One))
-                edgeSplit = !edgeSplit;
-        if (hand.TriggerUp)
-        {
+        CleanUp();
 
-            UndoController.instance.SaveCopy();
-            // Add to model
-            switch (selectionC.selectionMode)
-            {
-                case SelectionMode.Edges:
-                    Subdivide(selectionC.GetClosestEdge(hand.triggerPos));
-                    break;
-                case SelectionMode.Triangles:
-                    if (edgeSplit)
-                        EdgeSplit();
-                    else
-                        Subdivide(selectionC.GetClosestTriangle(hand.triggerPos));
-                    break;
-                case SelectionMode.Faces:
-                    {
-                        Vector3 p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
-                        var edgeSplitEnd = selectionC.GetClosestEdge(hand.triggerPos);
-                        if (edgeSplitStart == edgeSplitEnd) return;
-                        var fs = model.faces.Where(f =>
-                        {
-                            var b = f.BorderEdges();
-                            return b.Contains(edgeSplitStart) && b.Contains(edgeSplitEnd);
-                        });
-                        if (!fs.Any()) return;
-                        var f = fs.First();
+        modelC.UpdateMesh();
+    }
 
-                        var p2 = model.transform.InverseTransformPoint(FindCenterPos(edgeSplitEnd));
-                        foreach(var t in f.triangles)
-                            model.Split(t,p1,p2);
-                    }
-                    break;
-            }
-            // Cleanup
+    private void CleanUp()
+    {
+        if(closestPreview)
             Destroy(closestPreview);
-            closestPreview = null;
-            if (edgeSplit)
-                Destroy(edgeStartPreview);
-            edgeStartPreview = null;
-            edgeSplitStart = null;
-            modelC.SendModelToFilter();
+        closestPreview = null;
+        if (edgeStartPreview)
+            Destroy(edgeStartPreview);
+        if (boxRenderer)
+            Destroy(boxRenderer);
+        if(box1)
+            Destroy(box1);
+        if (box2)
+            Destroy(box2);
+        
+        edgeSplitStart = null;
+        boxSplitFace = null;
+    }
+
+    private void UpdatePreview()
+    {
+        // Update preview position
+        switch (selectionC.selectionMode)
+        {
+            case SelectionMode.Edges:
+                updateClosest(FindCenterPos(selectionC.GetClosestEdge(hand.triggerPos)));
+                break;
+            case SelectionMode.Triangles:
+                if (edgeSplit)
+                    updateClosest(FindCenterPos(selectionC.GetClosestEdge(hand.triggerPos)));
+                else
+                    updateClosest(FindCenterPos(selectionC.GetClosestTriangle(hand.triggerPos)));
+                break;
+            case SelectionMode.Faces:
+                if (boxSplit)
+                    updateBox();
+                else                
+                    updateClosest(FindCenterPos(selectionC.GetClosestEdge(hand.triggerPos)));
+                break;
         }
     }
 
     public override string GetInfoText()
     {
-        if(!edgeSplit && selectionC.selectionMode != SelectionMode.Triangles && selectionC.selectionMode != SelectionMode.Edges)
-            return "Only Edges/Triangles supported in add point selection mode";
-        if (edgeSplit && selectionC.selectionMode != SelectionMode.Triangles && selectionC.selectionMode != SelectionMode.Faces)
-            return "Only Triangles/Faces supported in add edge selection mode";
-
-        if (edgeSplit)
-            return "Subdivide by adding an Edge";
-        return "Subdivide by adding a Point";
+        switch (selectionC.selectionMode)
+        {
+            case SelectionMode.Edges:
+                return "Divide Edge by adding a Point";
+            case SelectionMode.Triangles:
+                return "Subdivide Triangle by adding a " + (edgeSplit ? "Edge" : "Point");
+            case SelectionMode.Faces:
+                return "Subdivide Face by adding a " + (boxSplit ? "Box" : "Edge");
+        }
+        return "Only Edges/Triangles/Faces supported";
     }
 
     public override string GetButtonText()
     {
-        if(edgeSplit)
-            return "Closest: (Trigger), add Edge split: (A)";
-        return "Closest: (Trigger), add Point split: (A)";
+        if(closestPreview != null)
+            return "Select: (Trigger), Cancel: (A)";
+
+        switch (selectionC.selectionMode)
+        {
+            case SelectionMode.Edges:
+                return "Select: (Trigger)";
+            case SelectionMode.Triangles:
+                return "Select: (Trigger), " + (!edgeSplit ? "Edge" : "Point") + " split: (A)";
+            case SelectionMode.Faces:
+                return "Select: (Trigger), " + (!boxSplit ? "Box" : "Edge") + " split: (A)";
+        }
+        return "Only Edges/Triangles/Faces supported";
     }
 
     public override string GetDescription()
     {
-        return "This tool can be used to split edges or triangles. " +
-            "Triangles can be split by adding a point or edge";
+        return "This tool can be used to split Edges Triangles or Faces. " +
+            "Triangles are split with a Point or an Edge. " +
+            "Faces are split with an Edge or a Box. ";
     }
+
 }

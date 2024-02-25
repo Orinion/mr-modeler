@@ -17,7 +17,7 @@ public class ModelController_Inspector : Editor
         if (GUILayout.Button("Load From Mesh"))
             controller.LoadModelFromFilter();
         if (GUILayout.Button("Update Mesh"))
-            controller.SendModelToFilter();
+            controller.UpdateMesh();
         if (GUILayout.Button("Select"))
         {
             Selection.activeGameObject = m.gameObject;

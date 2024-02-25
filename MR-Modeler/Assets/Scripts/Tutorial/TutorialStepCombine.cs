@@ -9,11 +9,11 @@ public class TutorialStepCombine : TutorialStep
     public override string GetText()
     {
         if (!HeaderController.instance.ObjectMenuCanvas.activeSelf)
-            return " \"Select the \\\"Models\\\" menu (at the bottom). \" ";
+            return "Select the \"Models\" menu (at the bottom).";
         return "First click \"Combine\", then select the other scan model. Finaly click \"Confirm\".";
     }
 
-    void OnEnbale()
+    void OnEnable()
     {
         startCount = count;
     }

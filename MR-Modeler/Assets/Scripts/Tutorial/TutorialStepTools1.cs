@@ -8,8 +8,8 @@ public class TutorialStepTools1 : TextTutorialStep
     public override string GetText()
     {
         return "3D models consists of Points, Edges, " +
-            "and Triangles, which make up the surface. " +
-            "A \"Face\" is a surface with more than 3 corners but consists of multiple Triangles. " +
-            "Tools function differently depending on which type is selected at the top.";
+            "and Triangles. " +
+            "A \"Face\" is a surface consisting of multiple Triangles. " +
+            "Tools target different parts depending on which type is selected at the top.";
     }
 }

@@ -32,7 +32,8 @@ public class Edge
 
     public void SetDirEdge(Vertex Start, Vertex End, Triangle t)
     {
-        if(this.Start == Start && this.End == End) 
+        Remove(t);
+        if (this.Start == Start && this.End == End) 
             rightT = t;
         if (this.Start == End && this.End == Start)
             leftT = t;
@@ -45,6 +46,7 @@ public class Edge
     }
     public Vertex Other(Vertex v) => v == End ? Start : End;
     public bool Connects(Vertex vertex) => Start == vertex || End == vertex;
+    public bool NoTriangles => leftT == null && rightT == null;
     public bool OnlyTriangle(Triangle t) => (leftT == t || rightT == t) && (leftT == null || rightT == null);
     public bool Connects(Edge e) => Connects(e.Start) || Connects(e.End);
     public Vector3 Center => (Start.position + End.position) / 2;
@@ -52,4 +54,16 @@ public class Edge
     public int[] Indecies => new int[] { Start.index, End.index };
     public Vertex[] vertices => new Vertex[] {Start, End};
     public Triangle[] triangles => new Triangle[] { leftT, rightT };
+
+    public float Distance(Vector3 position) => (OrientationHelper.PlaceOnEdge(this, position) - position).magnitude;
+    public Vector3 Intersection(Vector3 p1, Vector3 p2)
+    {
+        return OrientationHelper.EdgeIntersection(this, p1, p2);
+    }
+    public bool IntersectedBy(Vector3 p1,  Vector3 p2)
+    {
+        bool not_parrallel = Math3d.ClosestPointsOnTwoLines(out Vector3 cpl1, out Vector3 cpl2, Start.position, Direction, p1, p2 - p1);
+        return not_parrallel && Distance(cpl1) < 0.0001f;
+    }
+   
 }

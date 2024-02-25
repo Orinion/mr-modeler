@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -6,6 +7,7 @@ using UnityEngine;
 public class ScanTool : ToolInterface
 {
     public override string ToolName => "Scan";
+    public override bool BlockGrab() => preview != null;
     private Resolution resolution = Resolution.mid;
     int pixel => (int)resolution;
     private ScanSize distance = ScanSize.small;
@@ -17,7 +19,6 @@ public class ScanTool : ToolInterface
     private Vector3 cameraP => cameraT.transform.position;
     [SerializeField]
     private EnvironmentDepthAccess depthAccess;
-
     Camera cameraT => MrMenu.instance.center_camera;
     GameObject preview = null;
 
@@ -35,19 +36,27 @@ public class ScanTool : ToolInterface
     }
     private Vector2 WorldTo2d(Vector3 pos) => cameraT.WorldToViewportPoint(pos, Camera.MonoOrStereoscopicEye.Left);
     private Vector3 DepthToPosition(float returnedDepth, Vector3 requestedPosition) => (requestedPosition - cameraP).normalized * returnedDepth + cameraP;
-    public override SelectionMode[] SupportedModes => new SelectionMode[] { };
+    public override SelectionMode[] SupportedModes => new SelectionMode[0];
+    public override TargetMode[] SupportedTargets => new TargetMode[0];
 
     public override void OnUpdate()
     {
-        if (!MrMenu.instance.isMREnabled) return;
+        if (!MrMenu.instance.isMREnabled) 
+            return;
         if (OVRInput.GetDown(OVRInput.Button.One))
+        {
             resolution = resolution.Next();
-
+            AudioHelper.PlayPoke();
+        }
         if (OVRInput.GetDown(OVRInput.Button.Two))
+        {
             distance = distance.Next();
+            AudioHelper.PlayPoke();
+        }
         if (hand.TriggerDown)
         {
             preview = Instantiate(PrefabHelper.prefabs.scan_prefab, transform);
+            AudioHelper.PlayPoke();
         }
         if (preview)
         {
@@ -71,6 +80,9 @@ public class ScanTool : ToolInterface
 
     private void CreateScan()
     {
+        Destroy(preview);
+        preview = null;
+
         var mc = ModelController.Instance;
         // Raycasting at the controller anchor's position
         var scanCenter = goal;
@@ -88,12 +100,26 @@ public class ScanTool : ToolInterface
                 var wp = scanCenter + xdiff + ydiff;
                coords.Add(wp);
             }
+        List<float> results = new();
         // Perform ray casts
-        depthAccess.RaycastViewSpaceBlocking(coords.Select(wp=>WorldTo2d(wp)).ToList(), out List<float> results);
+        try
+        {
+            depthAccess.RaycastViewSpaceBlocking(coords.Select(wp => WorldTo2d(wp)).ToList(), out results);
+        }
+        catch(ArgumentException)
+        {
+#if UNITY_EDITOR
+            // Depthaccess not available (Desktop mode)
+            // Create model to make tutorial possible
+            var m2 = mc.AddModel();
+            m2.ModelName = GetNewScanName();
+#endif
+            AudioHelper.PlayStop();
+            return;
+        }
         var prevSelected = mc.Selected;
         // Add new model
-        mc.AddModel();
-        var m = mc.SelectedModel;
+        var m = mc.AddModel();
         m.ModelName = GetNewScanName();
         m.transform.position = scanCenter;
 
@@ -101,7 +127,7 @@ public class ScanTool : ToolInterface
         var vs = results.Select((depth,i) => DepthToPosition(depth, coords[i])).Select((p, i) => {
             if (float.IsNaN(p.x) || float.IsInfinity(p.x)) return null;
             if (Vector3.Distance(coords[i],p) > diameter) return null;
-            return m.AddVertex(m.transform.InverseTransformPoint(p));
+            return m.AddVertexGlobal(p);
         } ).ToArray();
         // connect vertecies to create mesh
         for (int y = 0; y + 1 < pixel; y++)
@@ -110,29 +136,35 @@ public class ScanTool : ToolInterface
                 /* p1-p2
                  * | / |
                  * p3-p4
+                 * 
                  */
                 Vertex p3 = vs[x + (y + 1) * pixel], p2 = vs[x + 1 + y * pixel];
                 if (p2 == null || p3 == null) continue;
                 Vertex p1 = vs[x + y * pixel], p4 = vs[x + 1 + (y + 1) * pixel];
-                if (p1 != null)
+                // check if distance too big
+                if (p1 != null && p1.Distance(p3.position) < rPerPixel * 5)
                     m.AddTriangle(p1, p2, p3);
-                if (p4 != null)
+                if (p4 != null && p2.Distance(p3.position) < rPerPixel * 5)
                     m.AddTriangle(p2, p4, p3);
             }
-
+        // Remove single Vs
+        foreach (var v in m.vertices.ToArray())
+            if(v.triangles.Count == 0) 
+                m.RemoveVertex(v);
+        
         if(m.vertices.Count > 0)
         {
-            mc.SendModelToFilter();
+            mc.UpdateMesh();
             UndoController.instance.SaveCopy();
+            AudioHelper.PlayPress();
         }
         else
         {
             // Undo model creation
             mc.RemoveSelectedModel();
             mc.Selected = prevSelected;
+            AudioHelper.PlayStop();
         }
-        Destroy(preview);
-        preview = null;
     }
 
     public override void OnUnSelect()
@@ -142,25 +174,28 @@ public class ScanTool : ToolInterface
             preview = null;
         }
     }
+
     public override string GetInfoText()
     {
         if(!MrMenu.instance.isMREnabled) return "MR Required"; 
        
-        return "Resolution: "+ resolution.ToString() + "\nSize: " + ((int)distance) + "cm";
+        return "Resolution: "+ resolution.ToString() + " Size: " + ((int)distance) + "cm";
     }
 
     public override string GetButtonText()
     {
-        return "Scan: (Trigger), Resolution: (A), Size: (B)";
+        if(preview)
+            return "Scan: Release (Trigger), Resolution: (A), Size: (B)";
+        return "Scan: Press (Trigger), Resolution: (A), Size: (B)";
     }
 
     public override bool RequiresModel() => false;
 
     public override string GetDescription()
     {
-        return "This tool can be used to create a virtual scan of an object. " +
-            "The level of detail of the scan and the size of the area that is scanned can be changed. " +
-            "When trigger is pressed, the scan area is shown. Only the area inside the cube is considered. " +
-            "The scan is executed when the button is released";
+        return "This tool can create a virtual scan of a physical object. " +
+            "The level of detail and size of the area that is scanned can be changed. " +
+            "While trigger is pressed, the scan area is shown. The rotation is the same as that of the head. " +
+            "The area inside the cube is scanned when the button is released";
     }
 }

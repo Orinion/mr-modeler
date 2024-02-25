@@ -8,18 +8,19 @@ public class MoveSelectionTool : SelectToolInterface
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
         SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
 
-    bool alignToSelection = false;
+    public bool alignToSelection = false;
 
-    private enum MoveType
+    public enum MoveType
     {
         Relative, // copy xyz change
         Grab // realistic Grab
     }
 
-    private MoveType moveType = MoveType.Grab;
+    public MoveType moveType = MoveType.Grab;
 
     bool hasAlignmentSelection = false;
     bool isMoving = false;
+    public override bool BlockGrab() => isMoving || base.BlockGrab();
     Dictionary<Vertex, Vector3> vOffsets = new();
     Vertex[] vertices = null;
  
@@ -49,11 +50,17 @@ public class MoveSelectionTool : SelectToolInterface
             base.OnUpdate();
 
             if (OVRInput.GetDown(OVRInput.Button.One))
+            {
                 moveType = moveType.Next();
+                AudioHelper.PlayPoke();
+            }
         }
 
         if (OVRInput.GetDown(OVRInput.Button.Two))
+        {
             alignToSelection = !alignToSelection;
+            AudioHelper.PlayPoke();
+        }
 
         if(hasAlignmentSelection && !isMoving && hand.TriggerDown)
         {
@@ -64,6 +71,8 @@ public class MoveSelectionTool : SelectToolInterface
             UndoController.instance.SaveCopy();
             foreach (var v in vertices)
                 vOffsets[v] = GetHandOffset(v.GlobalPosition(model));
+            AudioHelper.PlayPress();
+            return;
         }
 
         if (isMoving)
@@ -77,11 +86,12 @@ public class MoveSelectionTool : SelectToolInterface
                 }
                 v.position = model.transform.InverseTransformPoint(h);
             }
+
             foreach (var t in vertices.SelectMany(v => v.triangles).Distinct().ToArray())
                 model.CheckTriangleFace(t);
 
             selectionC.UpdateSelectionMesh();
-            modelC.SendModelToFilter();
+            modelC.UpdateMesh();
 
             if (hand.TriggerDown)
             {
@@ -89,6 +99,8 @@ public class MoveSelectionTool : SelectToolInterface
                 vertices = null;
                 hasAlignmentSelection = false;
                 vOffsets.Clear();
+                selectionC.Clear();
+                AudioHelper.PlayPress();
             }
         }
     }
@@ -96,8 +108,12 @@ public class MoveSelectionTool : SelectToolInterface
     public override string GetInfoText()
     {
         if (model == null || model.isLocked) return "No valid Model";
+
+        if (hasAlignmentSelection && !isMoving) return "Select the point you want to move";
+        if (isMoving) return "Moving...";
+        if (alignToSelection) return "Select the parts you want to Align to";
         var aligned = alignToSelection ? " Aligned" : "";
-        return "Movement: " + moveType.ToString() + aligned;
+        return moveType.ToString() + aligned;
     }
 
     public override string GetButtonText()
@@ -118,7 +134,10 @@ public class MoveSelectionTool : SelectToolInterface
 
     protected override void OnSelected()
     {
-        if (selectionC.GetAllSelectedVertices().Length == 0) return;
+        if (selectionC.GetAllSelectedVertices().Length == 0) {
+            AudioHelper.PlayStop();
+            return;
+        }
 
         if (alignToSelection)
         {

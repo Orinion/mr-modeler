@@ -1,17 +1,16 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class MeasureDistanceTool : ToolInterface
 {
     public override string ToolName => "Distance";
+    public override bool BlockGrab() => attatchToClosest && startPreview != null;
     public override SelectionMode[] SupportedModes => new SelectionMode[]{ SelectionMode.Vertecies, SelectionMode.Edges};
 
     private Vector3 pos => attatchToClosest ? selectionC.GetClosestGlobalVector(hand.triggerPos) : hand.triggerPos;
     private float zoom => ModelController.Instance.Zoom;
     private bool attatchToClosest = false;
     private GameObject startPreview;
+    private GameObject endPreview;
 
     private float last_distance = 0;
 
@@ -21,14 +20,8 @@ public class MeasureDistanceTool : ToolInterface
     // Called when the Tool is selected
     public override void OnSelect()
     {
-        var lr = new GameObject("LineRenderer - AddTool");
-        lr.transform.parent = transform;
-        lineRenderer = lr.AddComponent<LineRenderer>();
-        lineRenderer.widthMultiplier = 0.01f;
-        lineRenderer.material = lineMaterial;
-        lineRenderer.enabled = false;
-        lineRenderer.loop = false;
-        lineRenderer.positionCount = 2;
+        lineRenderer = PrefabHelper.CreateLineRenderer(transform, lineMaterial,
+            positionCount: 2, enabled: false, widthMultiplier: 0.005f);
         last_distance = 0;
     }
 
@@ -37,35 +30,42 @@ public class MeasureDistanceTool : ToolInterface
     public override void OnUnSelect()
     {
         if (startPreview)
-        {
             Destroy(startPreview);
-            startPreview = null;
-        }
+        if (endPreview)
+            Destroy(endPreview);
+        
         Destroy(lineRenderer.gameObject);
+        lineRenderer = null;
     }
 
     // Update is called once per frame
     public override void OnUpdate()
     {
-        if (OVRInput.GetDown(OVRInput.Button.One))
+        if (model == null || model.vertices.Count < 2)
+            attatchToClosest = false;
+        else if (OVRInput.GetDown(OVRInput.Button.One))
         {
+            AudioHelper.PlayPoke();
             attatchToClosest = !attatchToClosest;
         }
-        if (ModelController.Instance.SelectedModel == null)
-            attatchToClosest = false;
-
 
         if (startPreview != null)
         {
             // Update preview position
-            last_distance = Vector3.Distance(startPreview.transform.position, pos) * zoom;
+            last_distance = Vector3.Distance(startPreview.transform.position, pos) / zoom;
             lineRenderer.SetPosition(1, pos);
+
+            endPreview.transform.position = pos;            
+
             if (hand.TriggerUp)
             {               
                 // Cleanup
                 Destroy(startPreview);
-                startPreview = null; 
+                startPreview = null;
+                Destroy(endPreview);
+                endPreview = null;
                 lineRenderer.enabled = false;
+                AudioHelper.PlayPress();
             }
         }
         else if (hand.TriggerDown)
@@ -74,19 +74,18 @@ public class MeasureDistanceTool : ToolInterface
             startPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
             startPreview.transform.position = pos;
             lineRenderer.SetPosition(0, pos);
-            lineRenderer.SetPosition(1, pos);
             lineRenderer.enabled = true;
+            endPreview = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
+            AudioHelper.PlayPoke();
         }
     }
 
     public override string GetInfoText()
     {
-
-        bool cm = last_distance < 1f;
-        var distance = cm ? last_distance * 100 : last_distance;
+        var distance = last_distance * 100;
         var format = distance >= 10f ? "{0:N1}" : distance >= 1.5f ? "{0:N2}" : "{0:N3}";
-        return "Distance: " + string.Format(format, distance) + (cm ? "cm" : "m") + "\n"
-            + "Attatch: " + attatchToClosest;
+        return $"Distance: {string.Format(format, distance)}cm\n" +
+            (attatchToClosest ? "Attatch " : "");
     }
 
     public override string GetButtonText()
@@ -98,7 +97,7 @@ public class MeasureDistanceTool : ToolInterface
 
     public override string GetDescription()
     {
-        return "Use this to measure the size of parts of the object or the environment. " +
-            "If attachmode is selected, the tool snaps to the closest part of the model.";
+        return "This Tool can measure the size of parts of the object or the environment. " +
+            "When attach is selected, the tool snaps to the closest part of the model.";
     }
 }

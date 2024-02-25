@@ -21,14 +21,10 @@ public class SelectionModeController : MonoBehaviour
 
     public SelectionController controller => SelectionController.Instance;
     Dictionary<SelectionMode, Toggle> SelectionToggles = new();
+    Dictionary<TargetMode, Toggle> TargetToggles = new();
 
     public static SelectionModeController Instance;
     SelectionModeController() { Instance = this; }
-
-    [SerializeField]
-    Color enabledColor = Color.blue;
-    [SerializeField]
-    Color disabledColor = Color.white;
 
     void InitListeners()
     {
@@ -40,9 +36,7 @@ public class SelectionModeController : MonoBehaviour
             toggles[(int)mode].onValueChanged.AddListener((bool value) =>
             {
                 if (value)
-                {
-                    controller.selectionMode = mode;
-                }
+                    controller.selectionMode = mode;                
             });
         }
         ClearButton.onClick.AddListener(ClearSelection);
@@ -50,12 +44,11 @@ public class SelectionModeController : MonoBehaviour
         toggles = targetModeToggleGroup.GetComponentsInChildren<Toggle>();
         foreach (TargetMode mode in System.Enum.GetValues(typeof(TargetMode)))
         {
+            TargetToggles[mode] = toggles[(int)mode];
             toggles[(int)mode].onValueChanged.AddListener((bool value) =>
             {
                 if (value)
-                {
-                    controller.targetMode = mode;
-                }
+                    controller.targetMode = mode;                
             });
         }
     }
@@ -65,26 +58,24 @@ public class SelectionModeController : MonoBehaviour
         SelectionToggles[mode].isOn = true;
     }
 
-    public void UpdateToggles(SelectionMode[] modes, bool usesSelection)
+    public void SelectMode(TargetMode mode)
+    {
+        TargetToggles[mode].isOn = true;
+    }
+
+    public void UpdateToggles(SelectionMode[] modes, TargetMode[] targets)
     {
         foreach(KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
-        {
-            var compatible = modes.Contains(pair.Key);
-            pair.Value.interactable = compatible;
-
-            pair.Value.GetComponentInChildren<Image>().color = compatible ? enabledColor : disabledColor;
-        }
+            PrefabHelper.prefabs.UpdateInteractable(pair.Value, modes.Contains(pair.Key));
+        
         if (!modes.Contains(controller.selectionMode) && modes.Length>0)
-        {
-            // Select first compatible
             SelectionToggles[modes[0]].isOn = true;
-        }
+        
+        foreach (KeyValuePair<TargetMode, Toggle> pair in TargetToggles)
+            PrefabHelper.prefabs.UpdateInteractable(pair.Value, targets.Contains(pair.Key));
 
-        foreach (Toggle t in targetModeToggleGroup.GetComponentsInChildren<Toggle>())
-        {
-            t.interactable = usesSelection;
-            t.GetComponentInChildren<Image>().color = usesSelection ? enabledColor : disabledColor;
-        }
+        if (!targets.Contains(controller.targetMode) && targets.Length > 0)
+            TargetToggles[targets[0]].isOn = true;        
     }
     void ClearSelection()
     {

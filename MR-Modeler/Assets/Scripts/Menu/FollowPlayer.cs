@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class FollowPlayer : MonoBehaviour
@@ -18,6 +19,7 @@ public class FollowPlayer : MonoBehaviour
     Vector3 goal => Player + forward * OptimalDistanceToPlayer;
     Vector3 Player => new Vector3(player.position.x, transform.position.y, player.position.z);
     Vector3 PlayerDistance => transform.position - Player;
+    Vector3 lookPosition => transform.position + (forward.normalized + PlayerDistance.normalized).normalized;
 
     // Update is called once per frame
     void FixedUpdate()
@@ -27,16 +29,27 @@ public class FollowPlayer : MonoBehaviour
         if (difference.sqrMagnitude > MaxDistanceToOptimalPosition)
         {
             transform.position -= difference * Time.fixedDeltaTime * Speed;
+            transform.LookAt(lookPosition);
         }
         // Push away if to close to player
         difference = PlayerDistance;
         if (difference.sqrMagnitude < MinDistancePlayer)
         {
-            transform.position += difference * Time.fixedDeltaTime * Speed;
+            transform.position += difference.normalized * 0.1f * Time.fixedDeltaTime * Speed;
+            transform.LookAt(lookPosition);
         }
-        // orient for player
-        transform.LookAt(transform.position + (forward.normalized + PlayerDistance.normalized).normalized);
 
+    }
+
+    private void Start()
+    {
+        OVRManager.HMDMounted += OnHMDMounted;
+    }
+
+    private void OnHMDMounted()
+    {
+        transform.position = goal;
+        transform.LookAt(lookPosition);
     }
 
     void Update()
@@ -56,6 +69,8 @@ public class FollowPlayer : MonoBehaviour
             if((transform.position + diff - player.position).sqrMagnitude > MinDistancePlayer
                 && (transform.position + diff - goal).sqrMagnitude < MaxDistanceToOptimalPosition)
                 transform.position += diff;
+            // orient for player
+            transform.LookAt(lookPosition);
         }
     }
 }

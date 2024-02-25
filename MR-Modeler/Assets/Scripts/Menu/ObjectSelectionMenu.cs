@@ -31,7 +31,6 @@ public class ObjectSelectionMenu : MonoBehaviour
     [SerializeField]
     TMP_Text objectsStats;
 
-
     [SerializeField]
     GameObject DeleteMenu;
     [SerializeField]
@@ -79,13 +78,12 @@ public class ObjectSelectionMenu : MonoBehaviour
         VisibilityButton.isOn = m.isVisible;
         LockButton.GetComponentInChildren<TMP_Text>().text = m.isLocked ? "Unlock" : "Lock";
         LockButton.isOn = m.isLocked;
-        objectsStats.text = string.Format("Selected: {0}, {1}V {2}F {3}T {4}SE", m.ModelName, m.vertices.Count, m.faces.Count, m.TriangleCount, m.singleEdges.Count);
+        objectsStats.text = string.Format("{0}V {1}F {2}T {3}SE", m.vertices.Count, m.faces.Count, m.TriangleCount, m.singleEdges.Count);
     }
 
     void AddObject()
     {
-        controller.AddModel();
-        var m = model;
+        var m = controller.AddModel();
         if (selectedMesh)
             m.meshFilter.sharedMesh = new Mesh()
             {
@@ -96,20 +94,22 @@ public class ObjectSelectionMenu : MonoBehaviour
         m.transform.position = Camera.main.transform.position + cam.transform.forward * 0.4f;
 
         controller.LoadModelFromFilter();
-        controller.SendModelToFilter();
+        controller.UpdateMesh();
         UpdateObjects();
     }
+
     void ChangeVisibility(bool value)
     {
         model.isVisible = value;
         UpdateSelected();
-        controller.SendModelToFilter();
+        controller.UpdateMesh();
     }
+
     void ChangeLocked(bool value)
     {
         model.isLocked = value;
         UpdateSelected();
-        controller.SendModelToFilter();
+        controller.UpdateMesh();
     }
 
     public void OnEnable()

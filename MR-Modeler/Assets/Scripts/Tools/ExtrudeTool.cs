@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
@@ -8,6 +7,7 @@ public class ExtrudeTool : ToolInterface
 {
     readonly float factor = 0.01f;
     public override string ToolName => "Extrude";
+    public override bool BlockGrab() => isSelecting;
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
         SelectionMode.Triangles, SelectionMode.Faces
     };
@@ -36,14 +36,14 @@ public class ExtrudeTool : ToolInterface
 
         model.RemoveTriangle(t);
 
-        modelC.SendModelToFilter();
+        modelC.UpdateMesh();
     }
 
     public void Extrude(Face f)
     {
         UndoController.instance.SaveCopy();
 
-        var n = f.Normal() * factor;
+        var n = f.Normal * factor;
 
         Dictionary<Vertex, Vertex> oldNewMap = new();
         var oldVs = f.Vertices();
@@ -88,46 +88,41 @@ public class ExtrudeTool : ToolInterface
             }
         }
 
-        bool invert;
-        {
-            Vertex v1 = orderdBorder[0], v2 = orderdBorder[1];
-            Vertex v3 = oldNewMap[v1], v4 = oldNewMap[v2];
-            var testNormal = Vector3.Cross(v2.position - v1.position, v3.position - v1.position).normalized;
-            // Check if the triangle would face outwards or inwards
-            invert = Math3d.SignedDistancePlanePoint(testNormal, v3.position, f.Center()) > 0;
-        }
-       
+        // check if we have to flip the triangles so they face outwards
+        bool invert = !OrientationHelper.PointOnInside(orderdBorder[0], orderdBorder[1], 
+            oldNewMap[orderdBorder[0]], f.Center());
+
         // Connect old border with new
         for (int i=0; i< oldB.Length; i++)
         {
+            /*
+             * v3--v4
+             *  | \ | n
+             * v1--v2
+             */
             Vertex v1 = orderdBorder[i], v2 = orderdBorder[(i+1) % oldB.Length];
             Vertex v3 = oldNewMap[v1], v4 = oldNewMap[v2];
-
-            if (invert)
-            {
-                model.AddTriangle(v1, v3, v2);
-                model.AddTriangle(v2, v3, v4);
-            }
-            else
-            {
-                model.AddTriangle(v1, v2, v3);
-                model.AddTriangle(v2, v4, v3);
-            }
+                        
+            model.AddTriangle(v1, v2, v3, invert);
+            model.AddTriangle(v2, v4, v3, invert);
         }
 
-        modelC.SendModelToFilter();
+        modelC.UpdateMesh();
     }
 
     // Update is called once per frame
     public override void OnUpdate()
     {
+        if (!model.faces.Any())
+            return;
+
         if (hand.TriggerDown)
         {
             //Start preview
             isSelecting = true;
         }
-
-        if(isSelecting)
+        modelC.DrawOnlyBorder = selectionC.selectionMode == SelectionMode.Faces;
+        if (isSelecting)
         {
             // Update preview position
             switch(selectionC.selectionMode)
@@ -151,6 +146,7 @@ public class ExtrudeTool : ToolInterface
                     Extrude(selectionC.GetClosestFace(hand.triggerPos));
                     break;
             }
+            AudioHelper.PlayPress();
             isSelecting = false;
             selectionC.Clear();
         }

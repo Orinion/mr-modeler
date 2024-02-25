@@ -6,16 +6,21 @@ public class DeleteSelectedTool : SelectToolInterface
    
     public override string GetInfoText()
     {
-        return "Delete Selection or closest";
+        return "Delete selected " + selectionC.selectionMode.ToString();
     }
     
     public override string GetDescription()
     {
-        return "This tool deletes all parts selected using the single or box selection.";
+        return "This tool deletes all parts selected using the single, multi or box selection.";
     }
 
     protected override void OnSelected()
     {
+        if (selectionC.SelectionCount == 0)
+        {
+            AudioHelper.PlayStop();
+            return;
+        }
         UndoController.instance.SaveCopy();
         // Apply to previewed closest object
         switch (selectionC.selectionMode)
@@ -37,8 +42,9 @@ public class DeleteSelectedTool : SelectToolInterface
                     model.RemoveFace(face);
                 break;
         }
+        AudioHelper.PlayPress();
         // clean up
-        modelC.SendModelToFilter();
-        selectionC.ClearDeleted();
+        modelC.UpdateMesh();
+        selectionC.Clear();
     }
 }

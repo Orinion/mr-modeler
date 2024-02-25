@@ -10,6 +10,8 @@ public abstract class ToolInterface : MonoBehaviour
     protected Model model => modelC.SelectedModel;
     public abstract string ToolName { get; }
     public abstract SelectionMode[] SupportedModes { get; }
+    public virtual TargetMode[] SupportedTargets => new[] { TargetMode.Single };
+
     protected HandPosition hand => HandPosition.Instance;
     protected Vector3 handR => hand.rPos;
     protected Vector3 handL => hand.lPos;
@@ -40,4 +42,7 @@ public abstract class ToolInterface : MonoBehaviour
     }
 
     public virtual bool RequiresModel() => true;
+    public virtual bool BlockGrab() => false;
+
+    public bool CanSelect() => !RequiresModel() || (model != null && model.CanBeModified);
 }

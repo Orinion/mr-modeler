@@ -14,13 +14,21 @@ public class AudioHelper : MonoBehaviour
     [SerializeField]
     private AudioTrigger pressSound;
 
-    public void PlayPress()
+    [SerializeField]
+    private AudioTrigger stopSound;
+
+    public static void PlayPress()
     {
-        pressSound.PlayAudio();
+        Instance.pressSound.PlayAudio();
     }
 
-    public void PlayPoke()
+    public static void PlayPoke()
     {
-        pokeSound.PlayAudio();
+        Instance.pokeSound.PlayAudio();
+    }
+
+    public static void PlayStop()
+    {
+        Instance.stopSound.PlayAudio();
     }
 }

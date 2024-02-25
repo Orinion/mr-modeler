@@ -21,7 +21,10 @@ public class ModelController : MonoBehaviour
             for (int i = 0; i < models.Count; i++)            
                 if (models[i] == value)
                 {
+                    var prev = models[selected];
                     selected = i;
+                    UpdateMesh(prev);
+                    UpdateMesh(models[selected]);
                     return;
                 }
             selected = 0;
@@ -49,8 +52,6 @@ public class ModelController : MonoBehaviour
 
     [SerializeField]
     Material lockedMaterial;
-    [SerializeField]
-    Material lineMaterial;
 
     [SerializeField]
     Color lineColor;
@@ -133,19 +134,13 @@ public class ModelController : MonoBehaviour
             }
             else
             {
-                var lr = new GameObject("LineRenderer - Edge");
-                lr.transform.parent = t;
-                var lineRenderer = lr.AddComponent<LineRenderer>();
-                lineRenderer.widthMultiplier = 0.001f;
-                lineRenderer.material = lineMaterial;
+                var lineRenderer = PrefabHelper.prefabs.CreateLineRenderer(t, positionCount: 2, widthMultiplier: 0.001f);
                 Gradient gradient = new();
                 gradient.SetKeys(
                     new GradientColorKey[] { new GradientColorKey(lineColor, 0.0f), new GradientColorKey(lineColor, 1.0f) },
                     new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(1f, 1.0f) }
                 );
                 lineRenderer.colorGradient = gradient;
-                lineRenderer.loop = false;
-                lineRenderer.positionCount = 2;
                 lineRenderer.SetPosition(0, t.TransformPoint(e.Start.position));
                 lineRenderer.SetPosition(1, t.TransformPoint(e.End.position));
             }
@@ -162,6 +157,8 @@ public class ModelController : MonoBehaviour
     public void UpdateMesh(Model model)
     {
         if(model == null) return;
+        if(!models.Contains(model)) return;
+
         var m = model.meshFilter.sharedMesh;
         m.Clear();
         foreach (Transform child in model.transform)
@@ -172,8 +169,7 @@ public class ModelController : MonoBehaviour
         m.triangles = model.triangles.SelectMany(t => t.Indecies).ToArray();
         m.RecalculateBounds();
         m.RecalculateNormals();
-
-        
+                
         foreach (Vertex v in model.vertices)
             if (v.triangles.Count == 0)
             {
@@ -196,19 +192,20 @@ public class ModelController : MonoBehaviour
 
     }
 
-    public void SendModelToFilter()
+    public void UpdateMesh()
     {
         UpdateMesh(SelectedModel);
     }
 
-    public void AddModel()
+    public Model AddModel()
     {
         var g = Instantiate(modelPrefab, transform); 
         g.transform.localScale = Vector3.one * zoom;
         int i = 1;
         while (models.Any(m => m.ModelName.Equals("Model " + i))) i++;
         g.name = "Model " + i;
-        g.GetComponent<Model>().ModelName = g.name;
+        var model = g.GetComponent<Model>();
+        model.ModelName = g.name;
         var mf = g.GetComponent<MeshFilter>();
         var mesh = mf.sharedMesh;
         // Create Deep copy of Mesh to no override it
@@ -217,8 +214,9 @@ public class ModelController : MonoBehaviour
             vertices = mesh.vertices,
             triangles = mesh.triangles
         };
-        models.Add(g.GetComponent<Model>());
+        models.Add(model);
         Selected = models.Count - 1;
+        return model;
     }
 
     public void RemoveSelectedModel()
@@ -226,7 +224,7 @@ public class ModelController : MonoBehaviour
         var old = SelectedModel;
         models.RemoveAt(selected);
         Destroy(old.gameObject);
-        selected = 0;
+        Selected = System.Math.Max(selected - 1, 0);
         UpdateMesh(SelectedModel);
     }
 

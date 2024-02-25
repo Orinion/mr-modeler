@@ -9,23 +9,23 @@ public class TutorialStepMoveTool3 : TutorialStep
             return "Select the Move Tool.";
         var t = ToolController.instance.currentTool as MoveSelectionTool;
 
-        string settings = "";
-        if(!t.GetInfoText().Contains("Relative"))
-            settings = "\"Relative\" ";
-        if(t.GetInfoText().Contains("Aligned"))
+        string settings = "";   
+        if(t.moveType != MoveSelectionTool.MoveType.Relative)
+            settings = "\"Relative\"";
+        if(!t.alignToSelection)
         {
             if (settings.Length > 0)
-                settings += "and ";
-            settings += "\"Aligned\" ";
+                settings += " and ";
+            settings += "\"Aligned\"";
         }
         return "Tools also have settings that can be changed with the controller buttons. " +
-            "Change the movement to " + settings + "by pressing the correct buttons on your controller.";
+            "Change the movement to " + settings + " by pressing the correct buttons on your controller.";
     }
 
     public override bool IsCompleted()
     {
         var t = ToolController.instance.currentTool as MoveSelectionTool;
         if (t == null) return false;
-        return t.GetInfoText().Contains("Relative") && t.GetInfoText().Contains("Aligned");
+        return t.moveType == MoveSelectionTool.MoveType.Relative && t.alignToSelection;
     }
 }

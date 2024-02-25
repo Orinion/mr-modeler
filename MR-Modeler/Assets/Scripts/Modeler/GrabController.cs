@@ -4,27 +4,23 @@ using UnityEngine;
 
 public class GrabController : MonoBehaviour
 {
-    HandPosition hand;
-    ModelController modelC;
+    HandPosition hand => HandPosition.Instance;
+    ModelController modelC => ModelController.Instance;
     Model model => modelC.SelectedModel;
+    ToolInterface tool => ToolController.instance.currentTool;
     bool isMoving = false; 
     Vector3 lastPos = Vector3.zero;
     Quaternion grabRotation;
+    bool CanGrab => model != null && model.CanBeModified && (tool == null || !tool.BlockGrab());
 
-    // Start is called before the first frame update
-    void Start()
-    {
-        hand = HandPosition.Instance;
-        modelC = GetComponent<ModelController>();
-    }
-
+ 
     // Update is called once per frame
     void Update()
     {
         // Move model position
         if (isMoving)
         {
-            if (hand.GripUp || model == null)
+            if (hand.GripUp || !CanGrab)
             {
                 isMoving = false;
                 return;
@@ -32,12 +28,13 @@ public class GrabController : MonoBehaviour
             var p = hand.gripPos;
             model.transform.position += p - lastPos;
             model.transform.rotation = hand.gripT.rotation * grabRotation;
-            modelC.SendModelToFilter();
+            modelC.UpdateMesh();
             lastPos = p;
         }
-        if (hand.GripDown && model != null)
+        if (hand.GripDown && CanGrab)
         {
             UndoController.instance.SaveCopy();
+            //model.Recenter();
             isMoving = true;
             lastPos = hand.gripPos;
             grabRotation = Quaternion.Inverse(hand.gripT.rotation) * model.transform.rotation;

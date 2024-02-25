@@ -10,7 +10,7 @@ public class Vertex
     public Vector3 GlobalPosition(Model m) => m.transform.TransformPoint(position);
     public int index = -1; // Vertex index
     // Edges connected to this Vertex
-    public List<Edge> edges = new List<Edge>();
+    public HashSet<Edge> edges = new();
     // Triangles this vertex is part of
     public List<Triangle> triangles = new List<Triangle>();
 
@@ -30,4 +30,7 @@ public class Vertex
     {
         return triangles.Select(t => t.face).ToArray();
     }
+
+    public float Distance(Vertex v) => Distance(v.position);
+    public float Distance(Vector3 position) => Vector3.Distance(this.position, position);
 }

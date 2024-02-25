@@ -36,7 +36,6 @@ public class MrMenu : MonoBehaviour
     public void Start()
     {
         MR_Toggle.onClick.AddListener(() => { isMREnabled = !isMREnabled; UpdateMR(); });
-        VR_SceneManager.LoadSceneModel();
         UpdateMR();
         Lines_Toggle.onClick.AddListener(() => { TogggleLines(); });
         Zoom.onValueChanged.AddListener(UpdateZoom);
@@ -67,13 +66,17 @@ public class MrMenu : MonoBehaviour
             depthOcclusion.EnableOcclusionType(OcclusionType.NoOcclusion);
         center_camera.clearFlags = isMREnabled ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
         VR_Background.SetActive(!isMREnabled);
-        passthroughlayer.enabled = isMREnabled;
-        //RoomMeshHelper.Instance?.gameObject.SetActive(isMREnabled);
-        Zoom.interactable = !isMREnabled;
+        passthroughlayer.textureOpacity = isMREnabled ? 1f : 0f;
         UpdateZoom(Zoom.value);
         if (isMREnabled)
             depthOcclusion.EnableOcclusionType(OcclusionType.SoftOcclusion);
         ModelController.Instance.UpdateAllMeshes();
+    }
+
+    private void OnEnable()
+    {
+        Lines_Toggle.GetComponentInChildren<TMP_Text>().text =
+            enabled ? "Show All Edges" : "Only Border Edges";
     }
 
     public void TogggleLines()

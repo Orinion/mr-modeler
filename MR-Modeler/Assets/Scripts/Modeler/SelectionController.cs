@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
 
 public enum SelectionMode
 {
@@ -64,7 +65,11 @@ public class SelectionController : MonoBehaviour
         // Copy transform settings of current model for easy math
         transform.localScale = model.transform.localScale;
         // update position for highlighted Vs and Ts
-        transform.SetPositionAndRotation(model.transform.position, model.transform.rotation);
+        if(transform.position != model.transform.position)
+        {
+            transform.SetPositionAndRotation(model.transform.position, model.transform.rotation);
+            UpdateSelectionMesh();
+        }
         // update edges
         var edges = SelectedEdges.ToArray();
         for(int i = 0; i < EdgeHighlighters.Count; i++) {
@@ -112,6 +117,9 @@ public class SelectionController : MonoBehaviour
         foreach (Triangle t in SelectedTriangles.ToArray())
             if (model.FindTriangle(t.Vertecies) == null)
                 SelectedTriangles.Remove(t);
+        foreach (Face f in SelectedFaces.ToArray())
+            if (!model.faces.Contains(f))
+                SelectedFaces.Remove(f);
         UpdateSelectionMesh();
     }
 
@@ -146,12 +154,11 @@ public class SelectionController : MonoBehaviour
         EdgeHighlighters.Clear();
         foreach(var e in SelectedEdges)
         {
+
             var lr = new GameObject("LineRenderer - AddTool");
             lr.transform.parent = transform;
-            var lineRenderer = lr.AddComponent<LineRenderer>();
-            lineRenderer.widthMultiplier = 0.002f;
-            lineRenderer.material = lineMaterial;
-            lineRenderer.positionCount = 2;
+            var lineRenderer = PrefabHelper.CreateLineRenderer(transform, lineMaterial, positionCount: 2,
+                widthMultiplier: 0.003f);
             lineRenderer.SetPositions(e.vertices.Select(v=>v.GlobalPosition(model)).ToArray());
             EdgeHighlighters.Add(lineRenderer);
         }
@@ -173,57 +180,62 @@ public class SelectionController : MonoBehaviour
         return (localPosition+m.transform.position - position).magnitude;
     }
 
+    public float getClosestDistanceGlobal(Vector3 position)
+    {
+        var pL = model.transform.InverseTransformPoint(position);        
+        return getClosestDistance(pL, selectionMode) / model.transform.localScale.x; ;
+    }
+
     private float getClosestDistance(Vector3 position, SelectionMode selectionMode)
     {
         var m = model;
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-                return m.vertices.Min(v => (v.position - position).magnitude);
+                return m.vertices.Min(v => v.Distance(position));
             case SelectionMode.Edges:
-                return m.edges.Min(e => (e.Center - position).magnitude);
+                if(ModelController.Instance.DrawOnlyBorder)
+                    return m.BorderEdges.Min(e => e.Distance(position));
+                else
+                    return m.edges.Min(e => e.Distance(position));
             case SelectionMode.Triangles:
-                return m.triangles.Min(t => (t.Center - position).magnitude);
+                return m.triangles.Min(t => t.Distance(position));
             case SelectionMode.Faces:
-                return m.faces.Min(f => (f.Center() - position).magnitude);
+                return m.faces.Min(f => f.Distance(position));
             default:
                 return 0;
         }
-    }
-    /**
-     * Get closest Distance object to local position
-     */
-    private float getClosestDistance(Vector3 position)
-    {
-        return getClosestDistance(position, selectionMode);
     }
 
     public Vertex GetClosestVertex(Vector3 pos)
     {
         pos = model.transform.InverseTransformPoint(pos);
         var dist = getClosestDistance(pos, SelectionMode.Vertecies);
-        return model.vertices.FirstOrDefault(v => (v.position - pos).magnitude == dist);
+        return model.vertices.FirstOrDefault(v => v.Distance(pos) == dist);
     }
 
     public Edge GetClosestEdge(Vector3 pos)
     {
         pos = model.transform.InverseTransformPoint(pos);
         var dist = getClosestDistance(pos, SelectionMode.Edges);
-        return model.edges.FirstOrDefault(v => (v.Center - pos).magnitude == dist);
+        if(ModelController.Instance.DrawOnlyBorder)
+            return model.BorderEdges.FirstOrDefault(e => e.Distance(pos) == dist);
+        else
+            return model.edges.FirstOrDefault(e => e.Distance(pos) == dist);
     }
 
     public Triangle GetClosestTriangle(Vector3 pos)
     {
         pos = model.transform.InverseTransformPoint(pos);
         var dist = getClosestDistance(pos, SelectionMode.Triangles);
-        return model.triangles.FirstOrDefault(t => (t.Center - pos).magnitude == dist);
+        return model.triangles.FirstOrDefault(t => t.Distance(pos) == dist);
     }
 
     public Face GetClosestFace(Vector3 pos)
     {
         pos = model.transform.InverseTransformPoint(pos);
         var dist = getClosestDistance(pos, SelectionMode.Faces);
-        return model.faces.FirstOrDefault(f => (f.Center() - pos).magnitude == dist);
+        return model.faces.FirstOrDefault(f => f.Distance(pos) == dist);
     }
 
     private Vector3 GetClosestVector(Vector3 pos)
@@ -246,9 +258,24 @@ public class SelectionController : MonoBehaviour
                 return Vector3.zero;
         }
     }
+
     public Vector3 GetClosestGlobalVector(Vector3 pos)
     {
         return model.transform.TransformPoint(GetClosestVector(pos));
+    }
+
+    private void SelectEdgeRec(Edge e)
+    {
+        SelectedEdges.Add(e);
+        if (!ModelController.Instance.DrawOnlyBorder)
+            return;
+        foreach(var edge in e.vertices.SelectMany(v => v.edges).Where(edge => e != edge))
+        {
+            var a = Vector3.Angle(edge.Direction, e.Direction);
+
+            if ((a == 0f || a== 180f) && !SelectedEdges.Contains(edge))
+                SelectEdgeRec(edge);
+        }
     }
 
     public void SelectClosest(Vector3 pos)
@@ -260,13 +287,16 @@ public class SelectionController : MonoBehaviour
                 SelectedVertecies.Add(GetClosestVertex(pos));
                 break;
             case SelectionMode.Edges:
-                SelectedEdges.Add(GetClosestEdge(pos));
+                if (model.edges.Length > 0)
+                    SelectEdgeRec(GetClosestEdge(pos));
                 break;
             case SelectionMode.Triangles:
-                SelectedTriangles.Add(GetClosestTriangle(pos));
+                if (model.triangles.Length > 0)
+                    SelectedTriangles.Add(GetClosestTriangle(pos));
                 break;
             case SelectionMode.Faces:
-                SelectedFaces.Add(GetClosestFace(pos));
+                if (model.faces.Count > 0)
+                    SelectedFaces.Add(GetClosestFace(pos));
                 break;
             default:
                 break;
@@ -280,19 +310,19 @@ public class SelectionController : MonoBehaviour
 
         var localPos = model.transform.InverseTransformPoint(position);
         if (SelectedFaces.Any())
-            return OrientationHelper.AlignToFace(model,
-                SelectedFaces.OrderBy(f => Vector3.Distance(f.Center(), localPos)).First(), position);
+            return OrientationHelper.AlignToFaceGobal(model,
+                SelectedFaces.OrderBy(f => f.Distance(localPos)).First(), position);
 
         if (SelectedTriangles.Any())
-            return OrientationHelper.AlignToTriangle(model,
-                SelectedTriangles.OrderBy(t => Vector3.Distance(t.Center, localPos)).First(), position);
+            return OrientationHelper.AlignToTriangleGlobal(model,
+                SelectedTriangles.OrderBy(t => t.Distance(localPos)).First(), position);
 
         if (SelectedEdges.Any())
-            return OrientationHelper.AlignToEdge(model,
-                SelectedEdges.OrderBy(e => Vector3.Distance(e.Center, localPos)).First(), position);
+            return OrientationHelper.AlignToEdgeGlobal(model,
+                SelectedEdges.OrderBy(e => e.Distance(localPos)).First(), position);
 
         return OrientationHelper.AlignToVertex(model,
-            SelectedVertecies.OrderBy(v => Vector3.Distance(v.position, localPos)).First(), position);
+            SelectedVertecies.OrderBy(v => v.Distance(localPos)).First(), position);
     }
 
     public void SelectBox(Vector3 position1, Vector3 position2)
@@ -300,7 +330,7 @@ public class SelectionController : MonoBehaviour
         var m = model;
         var posMin = Vector3.Min(position1, position2);
         var posMax = Vector3.Max(position1, position2);
-        bool MinMax(Vector3 position){
+        bool InBox(Vector3 position){
             return Vector3.Min(posMin, position) == posMin
                 && Vector3.Max(posMax, position) == posMax;
         }
@@ -308,19 +338,19 @@ public class SelectionController : MonoBehaviour
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-                var vertecies = model.vertices.FindAll(v => MinMax(v.GlobalPosition(m)));
+                var vertecies = model.vertices.FindAll(v => InBox(v.GlobalPosition(m)));
                 vertecies.ForEach(v => SelectedVertecies.Add(v));
                 break;
             case SelectionMode.Edges:
-                var edges = model.edges.ToList().FindAll(e => MinMax(m.transform.TransformPoint(e.Center)));
+                var edges = model.edges.ToList().FindAll(e => InBox(m.transform.TransformPoint(e.Center)));
                 edges.ForEach(e => SelectedEdges.Add(e));
                 break;
             case SelectionMode.Triangles:
-                var triangles = model.triangles.ToList().FindAll(t => MinMax(m.transform.TransformPoint(t.Center)));
+                var triangles = model.triangles.ToList().FindAll(t => InBox(m.transform.TransformPoint(t.Center)));
                 triangles.ForEach(t => SelectedTriangles.Add(t));
                 break;
             case SelectionMode.Faces:
-                var faces = model.faces.FindAll(f => MinMax(m.transform.TransformPoint(f.Center())));
+                var faces = model.faces.FindAll(f => InBox(m.transform.TransformPoint(f.Center())));
                 faces.ForEach(f => SelectedFaces.Add(f));
                 break;
             default:

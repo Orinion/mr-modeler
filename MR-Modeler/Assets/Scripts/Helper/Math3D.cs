@@ -558,6 +558,32 @@ public class Math3d : MonoBehaviour
             return true;
         }
     }
+    //plane as the rectangle. If the point is not on the plane, use ProjectPointOnPlane() first.
+    public static bool IsPointInsideRectangle(Vector3 point, Vector3 rectA, Vector3 rectB, Vector3 rectC, Vector3 rectD)
+    {
+        //get the center of the rectangle
+        Vector3 vector = rectC - rectA;
+        float size = -(vector.magnitude / 2f);
+        vector = AddVectorLength(vector, size);
+        Vector3 middle = rectA + vector;
+
+        Vector3 xVector = rectB - rectA;
+        float width = xVector.magnitude / 2f;
+
+        Vector3 yVector = rectD - rectA;
+        float height = yVector.magnitude / 2f;
+
+
+        Vector3 linePoint = ProjectPointOnLine(middle, xVector.normalized, point);
+        vector = linePoint - point;
+        float yDistance = vector.magnitude;
+
+        linePoint = ProjectPointOnLine(middle, yVector.normalized, point);
+        vector = linePoint - point;
+        float xDistance = vector.magnitude;
+
+        return xDistance < width && yDistance < height;
+    }
 
     //Returns true if "point" is in a rectangle mad up of RectA to RectD. The line point is assumed to be on the same 
     //plane as the rectangle. If the point is not on the plane, use ProjectPointOnPlane() first.
