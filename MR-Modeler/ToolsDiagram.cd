@@ -1,0 +1,190 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" GroupingSetting="Access" MembersFormat="NameAndType">
+  <Class Name="SelectToolInterface">
+    <Position X="6" Y="1.25" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAQIAAAAQIAAJggAAAADAACAAAAAAAAAAAAEAIAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\SelectToolInterface.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ToolInterface">
+    <Position X="12.25" Y="2" Width="2.75" />
+    <Members>
+      <Property Name="hand" Hidden="true" />
+      <Property Name="handL" Hidden="true" />
+      <Property Name="handR" Hidden="true" />
+      <Property Name="model" Hidden="true" />
+      <Property Name="modelC" Hidden="true" />
+      <Property Name="selectionC" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AAgCQAAAAgBAIgApIAAAAAAAAABAAAAAAAAgAAEJIAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\ToolInterface.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ToolController">
+    <Position X="2.25" Y="0.5" Width="2.5" />
+    <InheritanceLine Type="UnityEngine.MonoBehaviour" FixedToPoint="true">
+      <Path>
+        <Point X="10.5" Y="1.75" />
+        <Point X="10.5" Y="1" />
+        <Point X="4.75" Y="1" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAQAAAAQAQAAAAAAQQAAAAAAAABAAAABRgAASAIIwkA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\ToolController.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AddTool">
+    <Position X="7.5" Y="6.75" Width="2.75" />
+    <Members>
+      <Method Name="AddAttach" Hidden="true" />
+      <Method Name="AlignedHandPos" Hidden="true" />
+      <Property Name="camera_local" Hidden="true" />
+      <Method Name="Find2VsForTriangle" Hidden="true" />
+      <Method Name="Find3VsForTriangle" Hidden="true" />
+      <Method Name="FindTriangleForFace" Hidden="true" />
+      <Method Name="FindVsForEdge" Hidden="true" />
+      <Method Name="GetButtonText" Hidden="true" />
+      <Method Name="UpdatePreviewAttach" Hidden="true" />
+    </Members>
+    <Compartments>
+      <Compartment Name="Nested Types" Collapsed="false" />
+    </Compartments>
+    <NestedTypes>
+      <Enum Name="AddTool.AddModes" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>Assets\Scripts\Tools\AddTool.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>EBiCUQAEACUGIACAoQQAAAAIJABEQBAAAKAAAAEBKAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\AddTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CuboidTool">
+    <Position X="15" Y="6" Width="2.75" />
+    <Compartments>
+      <Compartment Name="Nested Types" Collapsed="false" />
+    </Compartments>
+    <NestedTypes>
+      <Enum Name="CuboidTool.CuboidStep" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>Assets\Scripts\Tools\CuboidTool.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <InheritanceLine Type="ToolInterface" FixedFromPoint="true">
+      <Path>
+        <Point X="15" Y="4.812" />
+        <Point X="15.875" Y="4.812" />
+        <Point X="15.875" Y="6" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AQgDQAwBQABCIAAoIAEADAAAAAIAAAAAAAAAAAEFAIA=</HashCode>
+      <FileName>Assets\Scripts\Tools\CuboidTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="DeleteSelectedTool">
+    <Position X="11" Y="6.75" Width="2.75" />
+    <TypeIdentifier>
+      <HashCode>AAgAQAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAABAAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\DeleteSelectedTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ExtrudeTool">
+    <Position X="16.75" Y="2" Width="2.75" />
+    <InheritanceLine Type="ToolInterface" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="15" Y="4.812" />
+        <Point X="15.875" Y="4.812" />
+        <Point X="15.875" Y="5.598" />
+        <Point X="18" Y="5.598" />
+        <Point X="18" Y="5.223" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAgCQAIAAAAAQAAIIAAAAACAAAAAAAAAAAAAAAEBAAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\ExtrudeTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="FlipTriangleTool">
+    <Position X="0.5" Y="6.75" Width="2.75" />
+    <TypeIdentifier>
+      <HashCode>AAgCQAAAAAAAAAABoAAAAAAAAAAAAAAAAAAAAAABAAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\FlipTriangleTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MeasureDistanceTool">
+    <Position X="20.25" Y="0.5" Width="2.75" />
+    <InheritanceLine Type="ToolInterface" FixedFromPoint="true">
+      <Path>
+        <Point X="15" Y="4.812" />
+        <Point X="15.875" Y="4.812" />
+        <Point X="15.875" Y="5.598" />
+        <Point X="21.625" Y="5.598" />
+        <Point X="21.625" Y="5.261" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AggCQAIEAABAIAAJIAAAAJAIBAAAAAAAAAAAAAEBIAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\MeasureDistanceTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MoveSelectionTool">
+    <Position X="4" Y="6.75" Width="2.75" />
+    <Compartments>
+      <Compartment Name="Nested Types" Collapsed="false" />
+    </Compartments>
+    <NestedTypes>
+      <Enum Name="MoveSelectionTool.MoveType" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>Assets\Scripts\Tools\MoveSelectionTool.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>AAgCQAAAAAAAIAAIoEAIAAQAAAAQIEAAEAABAAEBAAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\MoveSelectionTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ScanTool">
+    <Position X="18.25" Y="6" Width="3" />
+    <Compartments>
+      <Compartment Name="Nested Types" Collapsed="false" />
+    </Compartments>
+    <NestedTypes>
+      <Enum Name="ScanTool.Resolution" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>Assets\Scripts\Tools\ScanTool.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+      <Enum Name="ScanTool.ScanSize" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>Assets\Scripts\Tools\ScanTool.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <InheritanceLine Type="ToolInterface" FixedFromPoint="true">
+      <Path>
+        <Point X="15" Y="4.812" />
+        <Point X="15.875" Y="4.812" />
+        <Point X="15.875" Y="5.598" />
+        <Point X="19.75" Y="5.598" />
+        <Point X="19.75" Y="6" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAgCQAUACQBAIAEtIgAAICAAAEoABAEAAAAAAAkFAAA=</HashCode>
+      <FileName>Assets\Scripts\Tools\ScanTool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UnityEngine.MonoBehaviour" Collapsed="true">
+    <Position X="9.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier />
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

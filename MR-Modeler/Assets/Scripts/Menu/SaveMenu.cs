@@ -18,7 +18,9 @@ public class SaveMenu : MonoBehaviour
     ToggleGroup SavesGroup;
 
     string path => Application.persistentDataPath;
-    Model model => ModelController.Instance.SelectedModel;
+    ModelController modelC => ModelController.Instance;
+    Model model => modelC.SelectedModel;
+    Transform cam => MrMenu.instance.center_camera.transform;
     public string selectedFile = "";
     public void SaveModel()
     {
@@ -51,14 +53,15 @@ public class SaveMenu : MonoBehaviour
         var bytes = File.ReadAllBytes(selectedFile);
         MeshData data = new MeshData(bytes);
         var mesh = data.GetMesh();
-        ModelController.Instance.AddModel();
+        modelC.AddModel();
+        model.transform.position = cam.position + cam.forward * 0.4f;
         model.ModelName = Path.GetFileName(selectedFile);
         model.meshFilter.sharedMesh = new Mesh()
         {
             vertices = mesh.vertices,
             triangles = mesh.triangles
         };
-        ModelController.Instance.LoadModelFromFilter();
+        modelC.LoadModelFromFilter();
         UpdateButtons();
     }
 

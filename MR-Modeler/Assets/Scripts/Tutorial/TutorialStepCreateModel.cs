@@ -9,7 +9,7 @@ public class TutorialStepCreateModel : TutorialStep
             return "Select the \"Models\" menu (at the bottom).";
         return "Create a model. " +
             "Click \"New\" and make sure the \"Cube\" preset is selected. " +
-            "Then press \"Confirm\".";
+            "Then press \"Add\".";
     }
 
     public override bool IsCompleted()

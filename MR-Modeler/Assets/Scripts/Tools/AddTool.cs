@@ -12,7 +12,6 @@ public class AddTool : SelectToolInterface
         Selection, // First Select, then Add automatically (Edge, Triangle, Face)
         Attach, // No select, Add based on closest (Vertex, Edge, Triangle)
         Connect, // No select, Add based on existing Points (Edge, Triangle)
-        Alignment, // First Select, then Add manually, use selection for Alignment
     }
 
     public override string ToolName => "Add";
@@ -21,7 +20,7 @@ public class AddTool : SelectToolInterface
     // TODO Fix Add Faces
 
     AddModes addMode = AddModes.Attach;
-    bool needSelection => addMode == AddModes.Selection || addMode == AddModes.Alignment;
+    bool needSelection => addMode == AddModes.Selection;
     bool hasSelected = false; // Has selected nodes for mode
     bool isAdding = false;
 
@@ -29,7 +28,7 @@ public class AddTool : SelectToolInterface
     private LineRenderer lineRenderer;
     [SerializeField]
     private Material lineMaterial;
-
+    SelectionModeController smc => SelectionModeController.Instance;
     Vector3 camera_local => model.transform.InverseTransformPoint(MrMenu.instance.center_camera.transform.position);
 
     private void Start()
@@ -48,8 +47,7 @@ public class AddTool : SelectToolInterface
         {
             addMode = AddModes.Attach;
         }
-        if (selectionC.targetMode == TargetMode.Single && addMode == AddModes.Selection)
-            SelectionModeController.Instance.SelectMode(TargetMode.Multiple);
+        UpdateSelection();
     }
 
     // Called when the Tool is unselected
@@ -90,9 +88,9 @@ public class AddTool : SelectToolInterface
         var vs = model.vertices.OrderBy(v => v.Distance(localP));
         // closest edge
         var e = model.edges.OrderBy(e => e.Distance(localP)).FirstOrDefault();
-        Vertex first = vs.First(), second = vs.Skip(1).First();
+        Vertex first = vs.First(), second = vs.Skip(1).Where(v=>Triangle.CanCreateAnyDirection(first,v)).First();
         // check if edge closer than vs
-        if (e == null || first.Distance(localP) + first.Distance(localP) < e.Distance(localP))
+        if (e == null || (first.Distance(localP) + second.Distance(localP))/2 < e.Distance(localP))
             return new Vertex[] { first, second };
         else
             return e.vertices;
@@ -105,11 +103,13 @@ public class AddTool : SelectToolInterface
         // Get 3 closest vertecies to position
         var vs = model.vertices.OrderBy(v => v.Distance(localP));
         Vertex first = vs.First(), second = vs.Skip(1).First();
-        var third = vs.Skip(2).OrderBy(v => {
+        int rest = Math.Min(5, vs.Count() - 2);
+        var third = vs.Skip(2).Where(v=>Triangle.CanCreateAnyDirection(first,second,v)).OrderBy(v => {
             // Calculate the distance of the trianngle build with the first 2 Vs to the hand.
             Math3d.ClosestPointOnTriangleToPoint(first.position, second.position, v.position, localP, out Vector3 result);
             return Vector3.Distance(result, localP);
-        }).FirstOrDefault(v => model.FindTriangle(first, second, v) == null);
+            // Then take 5 best matches and order by distance again
+        }).Take(rest).OrderBy(v => v.Distance(localP)).FirstOrDefault(v => model.FindTriangle(first, second, v) == null);
         if (third == null) return null;
         return new Vertex[] { first, second, third};
     }
@@ -123,6 +123,20 @@ public class AddTool : SelectToolInterface
         return face.triangles.OrderBy(t => t.Distance(localP)).First();
     }
 
+    void UpdateSelection()
+    {
+        if (addMode == AddModes.Selection)
+        {
+            smc.UpdateInteractable(new[] { TargetMode.Multiple, TargetMode.Box });
+            smc.UpdateInteractable(new[] { SelectionMode.Vertecies });
+        }
+        else
+        {
+            smc.UpdateInteractable(new[] { TargetMode.Single });
+            smc.UpdateInteractable(new[] { SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles });
+        }
+
+    }
     // Update is called once per frame
     public override void OnUpdate()
     {
@@ -130,12 +144,19 @@ public class AddTool : SelectToolInterface
         {
             AudioHelper.PlayPoke();
             if (!isAdding)
+            {
                 addMode = addMode.Next();
+                UpdateSelection();
+            }
             else
                 EndPreview();
-            // Disable Alignment for now
-            if(addMode == AddModes.Alignment)
-                addMode = addMode.Next();
+        }
+        
+        // Auto switch Targetmode
+        if(addMode == AddModes.Selection && model.vertices.Count < 2)
+        {
+                addMode = AddModes.Attach;
+                UpdateSelection();
         }
 
         if (!hasSelected && needSelection)
@@ -187,77 +208,7 @@ public class AddTool : SelectToolInterface
                     }
                 }
                 break;
-            case AddModes.Alignment:
-                if (hasSelected)
-                {
-                    if (isAdding)
-                    {
-                        UpdatePreviewAlligned();
-                        if (hand.TriggerUp)
-                        {
-                            AddAligned();
-                            EndPreview();
-                        }
-                    }
-                    if (hand.TriggerDown)
-                    {
-                        //Start preview
-                        StartPreview();
-                    }
-                }
-                break;
         }                 
-    }
-
-    private void AddAligned()
-    {
-        throw new NotImplementedException();
-    }
-
-    private void UpdatePreviewAlligned()
-    {
-        var aligned = AlignedHandPos();
-        var alignedLocal = model.transform.InverseTransformPoint(aligned);
-        switch(selectionC.selectionMode) {
-            case SelectionMode.Vertecies:
-                {
-                    var v = selectionC.SelectedVertecies.OrderBy(v => v.Distance(alignedLocal)).First();
-                    addPreview.transform.position = aligned;
-                    UpdateLine(aligned, v.GlobalPosition(model));
-                    break;
-                }
-             case SelectionMode.Edges:
-                {
-                    var v = selectionC.SelectedEdges.OrderBy(e => e.Distance(alignedLocal)).First();
-                    addPreview.transform.position = aligned;
-                    UpdateLine(aligned, model.transform.TransformPoint(v.Center));
-                    break;
-                }
-            case SelectionMode.Triangles:
-                {
-                    addPreview.transform.position = aligned;
-                    lineRenderer.positionCount = 3;
-                    // get closest selected triangle
-                    var v = selectionC.SelectedTriangles.OrderBy(e => e.Distance(alignedLocal)).First();
-                    // get 2 closest Vs of triangle to hand position, convert to global
-                    var vs = v.Vertecies.OrderBy(v => v.Distance(aligned)).Take(2).Select(v => v.GlobalPosition(model));
-                    // preview triangle
-                    lineRenderer.SetPositions(vs.Append(aligned).ToArray());
-                    break;
-                }
-                case SelectionMode.Faces:
-                {
-                    addPreview.transform.position = aligned;
-                    lineRenderer.positionCount = 3;
-                    // get closest selected face
-                    var f = selectionC.SelectedFaces.OrderBy(f => f.Distance(alignedLocal)).First();
-                    // get 2 closest Vs of border of face to hand position, convert to global
-                    var vs = f.BorderVertices().OrderBy(v => v.Distance(alignedLocal)).Take(2).Select(v => v.GlobalPosition(model));
-                    // preview triangle
-                    lineRenderer.SetPositions(vs.Append(aligned).ToArray());
-                    break;
-                }
-        }
     }
 
     private void StartPreview()
@@ -277,13 +228,6 @@ public class AddTool : SelectToolInterface
         addPreview = null;
         modelC.UpdateMesh();
         isAdding = false;
-    }
-
-    private Vector3 AlignedHandPos()
-    {
-        var h = hand.triggerPos;
-        if (selectionC.SelectionCount == 0) return h;
-        return selectionC.AlignedPosition(h);
     }
 
     private void HideLine()
@@ -414,7 +358,7 @@ public class AddTool : SelectToolInterface
         {
             case SelectionMode.Vertecies:
                 // Preview: hand to aligned position of hand
-                addPreview.transform.position = AlignedHandPos();
+                addPreview.transform.position = hand.triggerPos;
                 UpdateLine(hand.triggerPos, addPreview.transform.position);
                 break;
             case SelectionMode.Edges:
@@ -449,7 +393,7 @@ public class AddTool : SelectToolInterface
         {
             case SelectionMode.Vertecies:
                 UndoController.instance.SaveCopy();
-                model.AddVertexGlobal(AlignedHandPos());
+                model.AddVertexGlobal(hand.triggerPos);
                 break;
             case SelectionMode.Edges:
                 {
@@ -470,7 +414,11 @@ public class AddTool : SelectToolInterface
                         return;
                     }
                     UndoController.instance.SaveCopy();
-                    model.AddTriangle(vs, camera_local);
+                    if(model.AddTriangle(vs, camera_local) == null)
+                    {
+                        AudioHelper.PlayStop();
+                        return;
+                    }
                 }
                 break;
         }
@@ -502,7 +450,7 @@ public class AddTool : SelectToolInterface
                     }
 
                     // Add Edge to face
-                    model.Split(f, v1.position, v2.position);
+                    model.Split(f.triangles.ToArray(), v1.position, v2.position);
                     break;
                 }
             case 3:
@@ -592,8 +540,6 @@ public class AddTool : SelectToolInterface
                         return "Connect mode, The " + selectionC.selectionMode + " is not supported.";
 
                 }
-            case AddModes.Alignment:
-                return "Alignment mode";
         }
         return "Mode not supported";
     }
@@ -613,7 +559,7 @@ public class AddTool : SelectToolInterface
         return "The add tool can be used to add points, edges or triangles. " +
             "The Tool has the Selection, Attatch and Connect modes. " +
             "Hold (Trigger) to preview the changes, press (A) to cancel. " +
-            "Added Triangles always face the user";
+            "Added Triangles always face the user.";
     }
 
     protected override void OnSelected()

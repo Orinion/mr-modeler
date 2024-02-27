@@ -1,6 +1,13 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+public class AlreadySetException : Exception
+{
+    public AlreadySetException(string message) : base(message)
+    {
+    }
+}
 
 public class Edge
 {
@@ -33,10 +40,18 @@ public class Edge
     public void SetDirEdge(Vertex Start, Vertex End, Triangle t)
     {
         Remove(t);
-        if (this.Start == Start && this.End == End) 
+        if (this.Start == Start && this.End == End)
+        {
+            if(rightT != null) new AlreadySetException("rightT already set ");
             rightT = t;
-        if (this.Start == End && this.End == Start)
+        }
+        else if (this.Start == End && this.End == Start)
+        {
+            if (leftT != null) new AlreadySetException("leftT already set ");
             leftT = t;
+        }
+        else
+            Debug.LogWarning("Vertex not found " + this.Start.index + this.End.index + Start.index + End.index);
     }
 
     public void Remove(Triangle t)
@@ -62,8 +77,9 @@ public class Edge
     }
     public bool IntersectedBy(Vector3 p1,  Vector3 p2)
     {
-        bool not_parrallel = Math3d.ClosestPointsOnTwoLines(out Vector3 cpl1, out Vector3 cpl2, Start.position, Direction, p1, p2 - p1);
-        return not_parrallel && Distance(cpl1) < 0.0001f;
+        if (Math3d.LineLineIntersection(out Vector3 i, Start.position, Direction.normalized, p1, (p2 - p1).normalized))
+            return Distance(i) <= 0.0001f;
+        return false;
     }
    
 }

@@ -66,17 +66,43 @@ public class SelectionModeController : MonoBehaviour
     public void UpdateToggles(SelectionMode[] modes, TargetMode[] targets)
     {
         foreach(KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
-            PrefabHelper.prefabs.UpdateInteractable(pair.Value, modes.Contains(pair.Key));
-        
+        {
+            pair.Value.gameObject.SetActive(modes.Contains(pair.Key));
+            PrefabHelper.prefabs.UpdateInteractable(pair.Value, true);
+        }
+
         if (!modes.Contains(controller.selectionMode) && modes.Length>0)
             SelectionToggles[modes[0]].isOn = true;
         
         foreach (KeyValuePair<TargetMode, Toggle> pair in TargetToggles)
-            PrefabHelper.prefabs.UpdateInteractable(pair.Value, targets.Contains(pair.Key));
+        {
+            pair.Value.gameObject.SetActive(targets.Contains(pair.Key));
+            PrefabHelper.prefabs.UpdateInteractable(pair.Value, true);
+        }
 
         if (!targets.Contains(controller.targetMode) && targets.Length > 0)
             TargetToggles[targets[0]].isOn = true;        
     }
+
+    public void UpdateInteractable(SelectionMode[] modes)
+    {
+        foreach (KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
+            PrefabHelper.prefabs.UpdateInteractable(pair.Value, modes.Contains(pair.Key));
+
+        if (!modes.Contains(controller.selectionMode) && modes.Length > 0)
+            SelectionToggles[modes[0]].isOn = true;
+    }
+
+    public void UpdateInteractable(TargetMode[] targets)
+    {
+        foreach (KeyValuePair<TargetMode, Toggle> pair in TargetToggles)
+            PrefabHelper.prefabs.UpdateInteractable(pair.Value, targets.Contains(pair.Key));
+
+        if (!targets.Contains(controller.targetMode) && targets.Length > 0)
+            TargetToggles[targets[0]].isOn = true;
+    }
+
+
     void ClearSelection()
     {
         controller.Clear();

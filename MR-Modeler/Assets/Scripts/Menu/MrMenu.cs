@@ -19,8 +19,6 @@ public class MrMenu : MonoBehaviour
     [SerializeField]
     GameObject VR_Background;
     [SerializeField]
-    OVRSceneManager VR_SceneManager;
-    [SerializeField]
     EnvironmentDepthOcclusionController depthOcclusion;
     [SerializeField]
     OVRPassthroughLayer passthroughlayer;
@@ -38,7 +36,8 @@ public class MrMenu : MonoBehaviour
         MR_Toggle.onClick.AddListener(() => { isMREnabled = !isMREnabled; UpdateMR(); });
         UpdateMR();
         Lines_Toggle.onClick.AddListener(() => { TogggleLines(); });
-        Zoom.onValueChanged.AddListener(UpdateZoom);
+        Zoom.onValueChanged.AddListener(UpdateZoom); 
+        OVRPlugin.useDynamicFoveatedRendering = true;
     }
 
     void UpdateZoom(float zoom)

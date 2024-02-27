@@ -10,6 +10,9 @@ public class FlipTriangleTool : SelectToolInterface
 
     public override string GetButtonText()
     {
+        if(isSelecting)
+            return "Select: (Trigger), Cancel: (A)";
+
         return "Select: (Trigger)";
     }
     public override string GetInfoText()
@@ -22,6 +25,18 @@ public class FlipTriangleTool : SelectToolInterface
         return "This tool can flip the orientation of a triangle or face. " +
             "This is needed when the surface is on the wrong side. " +
             "Hold to select release to flip.";
+    }
+
+    public override void OnUpdate()
+    {
+        if (OVRInput.GetDown(OVRInput.Button.One) && isSelecting)
+        {
+            isSelecting = false;
+            AudioHelper.PlayStop();
+            ClearPreview();
+            return;
+        }
+        base.OnUpdate();
     }
 
     protected override void OnSelected()

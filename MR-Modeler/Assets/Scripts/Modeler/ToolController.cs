@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -46,11 +47,20 @@ public class ToolController : MonoBehaviour
         {
             if(isSelected && !wasSelected)
             {
+                foreach (ToolInterface tool in tools)
+                    if (tool.CanSelect())
+                    {
+                        SnapTo(tool);
+                        break;
+                    }
                 wasSelected = true;
                 if (lastTool != null)
                 {
                     if (lastTool.CanSelect())
+                    {
                         Select(Array.IndexOf(tools, lastTool));
+                        SnapTo(lastTool);
+                    }
                     lastTool = null;
                 }
                 else 
@@ -96,6 +106,13 @@ public class ToolController : MonoBehaviour
         ButtonInfo.text = "";
         ToolDescription.text = "Select a Tool using the left menu, or the radial menu by moving the left joystick.";
     }
+
+    public void SnapTo(ToolInterface tool)
+    {
+        SnapTo(toolsToggleGroup.GetComponentsInChildren<Toggle>()[Array.IndexOf(tools, tool)]
+            .GetComponent<RectTransform>());
+    }
+
     public void SnapTo(RectTransform target)
     {
         var t = toolsToggleGroup.transform.parent.parent;

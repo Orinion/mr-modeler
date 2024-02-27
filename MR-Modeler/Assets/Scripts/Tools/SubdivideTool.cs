@@ -1,7 +1,6 @@
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Assertions;
-using static UnityEditor.PlayerSettings;
 
 public class SubdivideTool : ToolInterface
 {
@@ -103,7 +102,7 @@ public class SubdivideTool : ToolInterface
 
         Vector3 p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
         Vector3 p2 = model.transform.InverseTransformPoint(closestPreview.transform.position);
-        model.Split(f, p1, p2);
+        model.Split(f.triangles.ToArray(), p1, p2);
         modelC.DrawOnlyBorder = false;
         AudioHelper.PlayPress();
     }
@@ -140,22 +139,12 @@ public class SubdivideTool : ToolInterface
             {p1, p2}, {p2, p3}, {p3, p4}, {p1, p4}
         };
         // add splits
+        var ts = boxSplitFace.triangles.ToArray();
         for (int i = 0; i < 4; i++)
-            model.Split(boxSplitFace, lines[i, 0], lines[i, 1]);
-
-        float Distance(Vector3 lp1, Vector3 lv, Vector3 pos) => Vector3.Distance(Math3d.ProjectPointOnLine(lp1, lv, pos), pos);
-        bool isInBox(Vector3 c)
-        {
-            // check if on border
-            if (Distance(p1, p2 - p1, c) <= 0.01f || Distance(p1, p4 - p1, c) <= 0.01f || 
-                Distance(p2, p3 - p2, c) <= 0.01f || Distance(p3, p4 - p3, c) <= 0.01f)
-                return false;
-            return Math3d.IsPointInsideRectangle(c, p1, p2, p3, p4);
-        }
-        // Remove lines inside of the box
-        foreach (var e in boxSplitFace.Edges())
-            if (isInBox(e.Center)) 
-                model.RemoveEdge(e);
+            ts = model.Split(ts, lines[i, 0], lines[i, 1]);
+        foreach (var t in ts)
+            if(Math3d.IsPointInRectangle(t.Center,p1,p3,p2,p4))
+                model.RemoveTriangle(t);
     }
 
     private void updateBox()

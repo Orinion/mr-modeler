@@ -27,6 +27,7 @@ public class Model : MonoBehaviour
     public Triangle[] triangles => faces.SelectMany(f => f.triangles).ToArray();
     public Edge[] edges => faces.SelectMany(f => f.Edges()).Distinct().Concat(singleEdges).ToArray();
     public Edge[] BorderEdges => faces.SelectMany(f => f.BorderEdges()).Distinct().Concat(singleEdges).ToArray();
+    public Vertex[] BorderVertices => faces.SelectMany(f => f.BorderVertices()).Concat(singleEdges.SelectMany(e=>e.vertices)).Distinct().ToArray();
     public int TriangleCount => faces.Select(f => f.triangles.Count).Sum();
     public MeshFilter meshFilter;
     public MeshRenderer meshRenderer;
@@ -89,30 +90,23 @@ public class Model : MonoBehaviour
 
     public void RemoveEdge(Edge e)
     {
-        if(singleEdges.Contains(e))
+        foreach (var v in e.vertices)
+            v?.edges.Remove(e);
+        if (singleEdges.Contains(e))
             singleEdges.Remove(e);
         else
         {
             foreach(var et in e.triangles)
             {
                 if(et == null) continue;
-                var es = et.Edges;
                 RemoveTriangle(et);
-                foreach(Edge te in es) { 
+                foreach(Edge te in et.Edges) { 
                     if (te==e || te == null) continue;
-                    // If edge no longer part of triangle, add to singles
-                    if (te.NoTriangles)
-                    {
-                        singleEdges.Add(te);
-                        // restore link in vs
-                        foreach (var v in te.vertices)
-                            v.edges.Add(te);                        
-                    }
+                    // If edge no longer part of triangle, re add
+                    AddEdge(te.Start, te.End);
                 }
             }
         }
-        foreach (var v in e.vertices)
-            v?.edges.Remove(e);
     }
 
     /**
@@ -124,15 +118,9 @@ public class Model : MonoBehaviour
         if (t.face.Compatible(t))
             return;
         // Remove old face if only triangle
-        if(t.face.triangles.Count <= 1)
-            faces.Remove(t.face);
-        // Remove triangle from old face
-        t.face.triangles.Remove(t);
-        // Remove from vertecies
-        foreach (var v in t.Vertecies)
-            v.triangles.Remove(t);
+        RemoveTriangle(t);
         // Readd to Model
-         AddTriangle(t.Vertecies); 
+        AddTriangle(t.Vertecies); 
         // check other ts of face
         foreach (var t2 in t.face.triangles.ToArray())
             CheckTriangleFace(t2);
@@ -164,10 +152,19 @@ public class Model : MonoBehaviour
     public Triangle AddTriangle(Vertex[] t)
     {
         Assert.IsTrue(t.Length == 3, "Triangle Length is " + t.Length);
-        if (FindTriangle(t) != null) 
-            RemoveTriangle(FindTriangle(t));
-
-        var triangle = new Triangle(t[0], t[1], t[2]);
+        Assert.IsFalse(t.Contains(null), "Triangle Contains null");
+        if (FindTriangle(t) != null) return null;
+        // Create if edge not taken, else try reverse
+        Triangle triangle = null;
+        if (Triangle.CanCreate(t[0], t[1], t[2]))
+            triangle = new Triangle(t[0], t[1], t[2]);
+        else if (Triangle.CanCreate(t[0], t[2], t[1]))
+            triangle = new Triangle(t[0], t[2], t[1]);
+        else
+        {
+            Debug.LogWarning("Failed to create Triangle: " + System.Environment.StackTrace);
+            return null;
+        }
 
         foreach (var v in t)
             if(!vertices.Contains(v))
@@ -210,18 +207,22 @@ public class Model : MonoBehaviour
     public void RemoveTriangle(Triangle t)
     {
         if(t==null) return;
+        if (!triangles.Contains(t)) return;
+        // remove from face or remove entire face
         if (t.face.triangles.Count > 1)
             t.face.triangles.Remove(t);
         else
             faces.Remove(t.face);
+        // Remove from vertecy list
         foreach (var v in t.Vertecies)
-            v.triangles.Remove(t);
+            v?.triangles.Remove(t);
+        // Remove from Edges
         foreach (Edge e in t.Edges)
         {
+            if(e==null) continue;
             e.Remove(t);
-            if(e.NoTriangles) 
-                foreach (var v in e.vertices)
-                    v.edges.Remove(e);
+            if(e.NoTriangles)
+                RemoveEdge(e);
         }
     }
 
@@ -234,7 +235,6 @@ public class Model : MonoBehaviour
         foreach(var v in innterVs)
             if(v.triangles.Count == 0)
                 RemoveVertex(v);
-
     }
 
     public Edge FindEdge(Vertex a, Vertex b) { 
@@ -278,19 +278,16 @@ public class Model : MonoBehaviour
             AddTriangle(e.Start, l, n);
             AddTriangle(n, l, e.End);
         }
-        foreach (var v in e.vertices)
-            v?.edges.Remove(e);
-
-        if(singleEdges.Contains(e))
-            singleEdges.Remove(e);
+        RemoveEdge(e);
         return n;
     }
 
-    public void Split(Face f, Vector3 p1, Vector3 p2)
+    public Triangle[] Split(Triangle[] ts, Vector3 p1, Vector3 p2)
     {
+        if(ts.Length == 0) return new Triangle[0];
         float d12 = Vector3.Distance(p1, p2);
         // find triangles intersected by line
-        var intersected_ts = f.triangles.Where(t => t.Edges.Count(e => e.IntersectedBy(p1, p2)) == 2).ToArray();
+        var intersected_ts = ts.Where(t => t.Edges.Count(e => e.IntersectedBy(p1, p2)) == 2).ToArray();
         // find affected Edges
         var intersected_es = intersected_ts.SelectMany(t => t.Edges).Distinct()
             .Where(e => e.IntersectedBy(p1, p2))
@@ -303,70 +300,26 @@ public class Model : MonoBehaviour
                     return -d1;
                 return d1;
                 }).ToArray();
-        var point_outside = f.Normal + f.Center();
-        Debug.Log("[Split]");
-        foreach (var t in intersected_ts)
-        {
-            f.triangles.Remove(t);
-            foreach (var v in t.Vertecies)
-                v.triangles.Remove(t);
-            foreach (Edge e in t.Edges)
-            {
-                e.Remove(t);                
-                if(e.NoTriangles)
-                {
-                    foreach (var v in e.vertices)
-                        v.edges.Remove(e);
-                }
-
-            }
-        }
+        var point_outside = ts.First().Normal + ts.First().Center;
+                
         // List of vs created by splitting Edges
         List<Vertex> new_vs = new();
+        List<Triangle> new_ts = new();
+
         // Split Edges
-        foreach(var e in intersected_es)
+        foreach (var e in intersected_es)
         {
-            if(!edges.Contains(e) && e != null)
-                singleEdges.Add(e); 
-            new_vs.Add(Split(e, e.Intersection(p1, p2)));
+            var new_v = Split(e, e.Intersection(p1, p2));
+            new_vs.Add(new_v);
         }
-        void AddTriangleFace(Vertex v1,  Vertex v2, Vertex v3, Vector3 po)
-        {
-            bool flip = OrientationHelper.PointOnInside(v1, v2, v3, po);
-            var t = !flip ? new Triangle(f, v1, v2, v3) : new Triangle(f, v1, v3, v2);
-            f.triangles.Add(t);
-            foreach (Edge e in t.Edges)
-                if (singleEdges.Contains(e))
-                    singleEdges.Remove(e);
-        }
-        // Readd triangles
-        for (int i = 0; i < new_vs.Count - 1; i++)
-        {
-            /**
-             *              p1
-             * inter       /
-             * sected     /<-new v2 
-             *     -> x--/-x<- oldv1
-             *         \/  |
-             *  newv2->/\  | <-not split
-             *       p2  \ |
-             *            \|
-             *             x <- old v2
-             */
-            Edge e1 = intersected_es[i];
-            Edge e2 = intersected_es[i+1];
-            Vertex new_v1 = new_vs[i];
-            Vertex new_v2 = new_vs[i+1];
-            Vertex intersected = e1.vertices.Intersect(e2.vertices).FirstOrDefault();
-            if (intersected != null) { 
-                //vertecies null
-            };
-            Vertex old_v1 = e1.vertices.Where(v => intersected != v).First();
-            Vertex old_v2 = e2.vertices.Where(v => intersected != v).First();
-            AddTriangleFace(intersected, new_v1, new_v2, point_outside);
-            AddTriangleFace(old_v1, new_v1, new_v2, point_outside);
-            AddTriangleFace(old_v1, new_v2, old_v2, point_outside);
-        }
+        foreach (var v in new_vs)
+            foreach (var t in new_ts.Distinct())
+                CheckTriangleFace(t);
+        foreach (var v in new_vs)
+            new_ts.AddRange(v.triangles);
+
+        //fix index
+        return ts.Where(t=>triangles.Contains(t)).Concat(new_ts).Distinct().ToArray();
     }
     public void Split(Triangle t, Vector3 p1, Vector3 p2)
     {

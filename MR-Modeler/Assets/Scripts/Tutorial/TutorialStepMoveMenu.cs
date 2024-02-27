@@ -7,7 +7,7 @@ public class TutorialStepMoveMenu : TextTutorialStep
     public override string GetText()
     {
         return "You can also move the menu. " +
-            "Push the right thumb stick in any direction.";
+            "Move the right thumb stick in any direction.";
     }
 
     new void OnEnable()

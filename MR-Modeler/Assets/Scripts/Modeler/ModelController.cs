@@ -37,10 +37,14 @@ public class ModelController : MonoBehaviour
         set
         {
             if(selected == value) return;
+            if (value >= models.Count) return;
             var previous = selected;
             selected = value;
-            UpdateMesh(models[previous]);
-            UpdateMesh(models[selected]);
+            if (previous < models.Count)
+                UpdateMesh(models[previous]);
+
+            if (selected < models.Count)
+                UpdateMesh(models[selected]);
         }
     }
 
@@ -88,6 +92,7 @@ public class ModelController : MonoBehaviour
         foreach (var model in models)
             UpdateMesh(model);        
     }
+
     public void LoadModelFromFilter()
     {
         var model = SelectedModel;
@@ -111,6 +116,7 @@ public class ModelController : MonoBehaviour
 
         foreach (var t in triangles)
             model.AddTriangle(t);
+        model.singleEdges.Clear();
     }
 
     private Material GetMaterial(Model model)
@@ -126,6 +132,16 @@ public class ModelController : MonoBehaviour
         int index = 0;
         foreach (Edge e in edges)
         {
+            if(e == null)
+            {
+                Debug.LogWarning("Edge null");
+                continue;
+            }
+            if (e.Start == null || e.End == null)
+            {
+                Debug.LogWarning("Edge not connected");
+                continue;
+            }
             if (index < lrs.Length)
             {
                 var lr = lrs[index];
@@ -224,7 +240,7 @@ public class ModelController : MonoBehaviour
         var old = SelectedModel;
         models.RemoveAt(selected);
         Destroy(old.gameObject);
-        Selected = System.Math.Max(selected - 1, 0);
+        selected = System.Math.Max(selected - 1, 0);
         UpdateMesh(SelectedModel);
     }
 

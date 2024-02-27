@@ -1,0 +1,188 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" MembersFormat="NameAndType">
+  <Class Name="TextTutorialStep">
+    <Position X="6.5" Y="1.25" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAACAEAAAAAAAAAAAAAAAAAAAABAABAAAAAAAAAACAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TextTutorialStep.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialButtonStep">
+    <Position X="9.25" Y="1.25" Width="2.25" />
+    <InheritanceLine Type="TutorialStep" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="15" Y="2.25" />
+        <Point X="11.5" Y="2.25" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAACAEAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialButtonStep.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStep">
+    <Position X="15" Y="1.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStep.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialController">
+    <Position X="18" Y="1" Width="2.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAACAygAAABEgAIAAAAAAAAgkAAIAAgQIAQABAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialController.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="steps" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="TutorialStepUndo" Collapsed="true">
+    <Position X="5.25" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepUndo.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepCombine" Collapsed="true">
+    <Position X="12" Y="7.25" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAIIBAAAAAAAAAAAABAAAAAAAAAACAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepCombine.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepCreateModel" Collapsed="true">
+    <Position X="5.25" Y="8.75" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepCreateModel.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepCreateModel2" Collapsed="true">
+    <Position X="8.25" Y="4.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAEAIAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepCreateModel2.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepDelete" Collapsed="true">
+    <Position X="16.5" Y="8.75" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepDelete.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepEnd" Collapsed="true">
+    <Position X="7.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAACAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepEnd.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepGrab" Collapsed="true">
+    <Position X="11.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAEAIAAAAAEAAAAAAAAgAAAAAAAAICAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepGrab.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepMoveMenu" Collapsed="true">
+    <Position X="5.75" Y="4.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAEAIAAAAAAAAAAAAAAAAAAQAAAAACAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepMoveMenu.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepMoveTool1" Collapsed="true">
+    <Position X="12" Y="8.75" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepMoveTool1.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepMoveTool2" Collapsed="true">
+    <Position X="18.75" Y="8.75" Width="2" />
+    <TypeIdentifier>
+      <HashCode>EAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAACAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepMoveTool2.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepMoveTool3" Collapsed="true">
+    <Position X="7.5" Y="7.25" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepMoveTool3.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepMR" Collapsed="true">
+    <Position X="14.25" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepMR.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepMR2" Collapsed="true">
+    <Position X="7.5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepMR2.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepRadialMenu" Collapsed="true">
+    <Position X="14.25" Y="8.75" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepRadialMenu.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepScan1" Collapsed="true">
+    <Position X="18.75" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepScan1.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepScan2" Collapsed="true">
+    <Position X="9.75" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepScan2.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepScan3" Collapsed="true">
+    <Position X="16.5" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepScan3.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepSelectTools" Collapsed="true">
+    <Position X="9.75" Y="8.75" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepSelectTools.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepStart" Collapsed="true">
+    <Position X="10.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepStart.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepTools1" Collapsed="true">
+    <Position X="12.75" Y="4.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepTools1.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStepTools2" Collapsed="true">
+    <Position X="9" Y="5.75" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStepTools2.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

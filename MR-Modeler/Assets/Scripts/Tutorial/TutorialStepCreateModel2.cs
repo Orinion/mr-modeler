@@ -7,7 +7,7 @@ public class TutorialStepCreateModel2 : TextTutorialStep
     {
         if (!HeaderController.instance.ObjectMenuCanvas.activeSelf)
             return "Select the \"Models\" menu (at the bottom).";
-        return "Models are separate virutal objects. " +
+        return "Models are separate virtual objects. " +
             "They can be saved, loaded and combined. " +
             "You can lock them to prevent modifications, or hide them.";
     }

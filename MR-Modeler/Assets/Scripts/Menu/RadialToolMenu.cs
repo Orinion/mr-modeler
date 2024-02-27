@@ -66,6 +66,8 @@ public class RadialToolMenu : MonoBehaviour
         {
             isHidden = false;
             selected = -1;
+            for (int i = 0; i < 8; i++)
+                toggles[i].interactable = toolController.tools[i].CanSelect();
             radial_menu.SetActive(true);
         }
         Pointer.localPosition = 100 * input;

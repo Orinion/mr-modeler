@@ -1,8 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using static UnityEditor.PlayerSettings;
 
 public enum SelectionMode
 {
@@ -192,7 +190,11 @@ public class SelectionController : MonoBehaviour
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-                return m.vertices.Min(v => v.Distance(position));
+
+                if (ModelController.Instance.DrawOnlyBorder)
+                    return model.BorderVertices.Min(v => v.Distance(position));
+                else
+                    return model.vertices.Min(v => v.Distance(position));
             case SelectionMode.Edges:
                 if(ModelController.Instance.DrawOnlyBorder)
                     return m.BorderEdges.Min(e => e.Distance(position));
@@ -211,7 +213,11 @@ public class SelectionController : MonoBehaviour
     {
         pos = model.transform.InverseTransformPoint(pos);
         var dist = getClosestDistance(pos, SelectionMode.Vertecies);
-        return model.vertices.FirstOrDefault(v => v.Distance(pos) == dist);
+        if (ModelController.Instance.DrawOnlyBorder)
+            return model.BorderVertices.FirstOrDefault(v => v.Distance(pos) == dist);
+        else
+            return model.vertices.FirstOrDefault(v => v.Distance(pos) == dist);
+
     }
 
     public Edge GetClosestEdge(Vector3 pos)

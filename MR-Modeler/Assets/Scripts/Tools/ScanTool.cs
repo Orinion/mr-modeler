@@ -19,7 +19,11 @@ public class ScanTool : ToolInterface
     private Vector3 cameraP => cameraT.transform.position;
     [SerializeField]
     private EnvironmentDepthAccess depthAccess;
-    Camera cameraT => MrMenu.instance.center_camera;
+    MrMenu mr => MrMenu.instance;
+    [SerializeField]
+    Material line_mat;
+    List<LineRenderer> lines = new List<LineRenderer>();
+    Camera cameraT => mr.center_camera;
     GameObject preview = null;
 
     public enum Resolution : int
@@ -41,8 +45,15 @@ public class ScanTool : ToolInterface
 
     public override void OnUpdate()
     {
-        if (!MrMenu.instance.isMREnabled) 
+        if (!mr.isMREnabled)
+        {
+            if (OVRInput.GetDown(OVRInput.Button.One))
+            {
+                mr.isMREnabled = true;
+                mr.UpdateMR();
+            }
             return;
+        }
         if (OVRInput.GetDown(OVRInput.Button.One))
         {
             resolution = resolution.Next();
@@ -57,17 +68,43 @@ public class ScanTool : ToolInterface
         {
             preview = Instantiate(PrefabHelper.prefabs.scan_prefab, transform);
             AudioHelper.PlayPoke();
+            for (int i = 0; i < 4; i++)
+                lines.Add(PrefabHelper.CreateLineRenderer(transform, line_mat, positionCount: 2));
         }
         if (preview)
         {
-            preview.transform.position = goal;
-            preview.transform.localScale = diameter * Vector3.one;
-            preview.transform.rotation = cameraT.transform.rotation;
+            UpdatePreview();
         }
         if (hand.TriggerUp)
         {
             CreateScan();
+
+            Destroy(preview);
+            preview = null;
+            foreach (LineRenderer lr in lines)
+                Destroy(lr.gameObject);
+            lines.Clear();
         }
+    }
+
+    private void UpdatePreview()
+    {
+        preview.transform.position = goal;
+        preview.transform.localScale = diameter * Vector3.one;
+        preview.transform.rotation = cameraT.transform.rotation;
+        var r = cameraT.transform.right;
+        var u = cameraT.transform.up;
+        var f = cameraT.transform.forward;
+        Vector3 PosC(bool up, bool right) => cameraT.transform.position
+            + r * 0.15f * (right ? 1 : -1)
+            + u * 0.15f * (up ? 1 : -1);
+        Vector3 PosS(bool up, bool right) => goal - f * radius
+            + r * radius * (right ? 1 : -1)
+            + u * radius * (up ? 1 : -1);
+        lines[0].SetPositions(new Vector3[] { PosC(true, true), PosS(true, true) });
+        lines[1].SetPositions(new Vector3[] { PosC(true, false), PosS(true, false) });
+        lines[2].SetPositions(new Vector3[] { PosC(false, true), PosS(false, true) });
+        lines[3].SetPositions(new Vector3[] { PosC(false, false), PosS(false, false) });
     }
 
     private string GetNewScanName()
@@ -80,8 +117,6 @@ public class ScanTool : ToolInterface
 
     private void CreateScan()
     {
-        Destroy(preview);
-        preview = null;
 
         var mc = ModelController.Instance;
         // Raycasting at the controller anchor's position
@@ -142,9 +177,9 @@ public class ScanTool : ToolInterface
                 if (p2 == null || p3 == null) continue;
                 Vertex p1 = vs[x + y * pixel], p4 = vs[x + 1 + (y + 1) * pixel];
                 // check if distance too big
-                if (p1 != null && p1.Distance(p3.position) < rPerPixel * 5)
+                if (p1 != null && p1.Distance(p3.position) < rPerPixel * 3)
                     m.AddTriangle(p1, p2, p3);
-                if (p4 != null && p2.Distance(p3.position) < rPerPixel * 5)
+                if (p4 != null && p2.Distance(p3.position) < rPerPixel * 3)
                     m.AddTriangle(p2, p4, p3);
             }
         // Remove single Vs
@@ -173,18 +208,23 @@ public class ScanTool : ToolInterface
             Destroy(preview);
             preview = null;
         }
+        foreach (LineRenderer lr in lines)
+            Destroy(lr.gameObject);
+        lines.Clear();
     }
 
     public override string GetInfoText()
     {
-        if(!MrMenu.instance.isMREnabled) return "MR Required"; 
+        if(!mr.isMREnabled) return "MR Required. Press (A) to enable it"; 
        
         return "Resolution: "+ resolution.ToString() + " Size: " + ((int)distance) + "cm";
     }
 
     public override string GetButtonText()
     {
-        if(preview)
+        if (!mr.isMREnabled)
+            return "Enable MR: (A)";
+        if (preview)
             return "Scan: Release (Trigger), Resolution: (A), Size: (B)";
         return "Scan: Press (Trigger), Resolution: (A), Size: (B)";
     }

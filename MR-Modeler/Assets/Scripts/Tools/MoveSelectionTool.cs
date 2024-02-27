@@ -128,8 +128,8 @@ public class MoveSelectionTool : SelectToolInterface
     {
         return "This Tool can move parts of the model. " +
             "Which parts can be selected depending on the selection mode. " +
-            "In the \"Alignment\" mode, first the alignment Points are choosen, then the Point that gets moved. " +
-            "\"Relative\" copys the movements of the hand, \"Grab\" maintains the relative position to the hand.";
+            "In \"Alignment\" mode, the alignment Points are selected first, then the Point to be moved. " +
+            "\"Relative\" copies the movements of the hand, \"Grab\" retains the relative position to the hand.";
     }
 
     protected override void OnSelected()

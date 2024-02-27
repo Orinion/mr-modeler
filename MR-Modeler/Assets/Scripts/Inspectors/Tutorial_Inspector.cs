@@ -25,7 +25,6 @@ public class Tutorial_Inspector : Editor
             DrawDefaultInspector();
             return;
         }
-
         if(!controller.TutorialStepCanvas.activeSelf)
         {
             if (GUILayout.Button("Start Tutorial"))
@@ -37,8 +36,10 @@ public class Tutorial_Inspector : Editor
         EditorGUILayout.LabelField("Progress: " + (controller.step_index+1) + "/" + controller.steps.Length);
         EditorGUILayout.LabelField("Current task: " + controller.step.name);
 
-        GUIStyle style = new GUIStyle(EditorStyles.textArea);
-        style.wordWrap = true;
+        GUIStyle style = new(EditorStyles.textArea)
+        {
+            wordWrap = true
+        };
         EditorGUILayout.TextArea(controller.step.GetText(), style);
         if (controller.btn_step != null)
         {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TutorialStepMR2 : TutorialStep
 {
-    public override Vector3 GetPosition() => new Vector2(-0.2211f, 0.0956f);
+    public override Vector3 GetPosition() => new Vector2(-0.1348f, 0.0956f);
 
     public override string GetText()
     {

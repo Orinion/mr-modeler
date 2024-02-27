@@ -18,7 +18,7 @@ public class Face
     }
 
     public Vertex[] Vertices() => triangles.SelectMany(t => t.Vertecies).Distinct().ToArray();
-    public Edge[] Edges() => triangles.SelectMany(t => t.Edges).Distinct().ToArray();
+    public Edge[] Edges() => triangles.SelectMany(t => t.Edges).Distinct().Where(e=>e!=null).ToArray();
     /**
      * Get Vertecies that are part of the border Edges
      */

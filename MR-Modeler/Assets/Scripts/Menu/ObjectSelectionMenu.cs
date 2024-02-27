@@ -5,6 +5,9 @@ using UnityEngine.UI;
 
 public class ObjectSelectionMenu : MonoBehaviour
 {
+    public static ObjectSelectionMenu instance;
+    public ObjectSelectionMenu() { instance = this; }
+
     [SerializeField]
     ToggleGroup objectToggleGroup;
     [SerializeField]
@@ -91,7 +94,7 @@ public class ObjectSelectionMenu : MonoBehaviour
                 triangles = selectedMesh.triangles
             };
         // Spawn infront of user
-        m.transform.position = Camera.main.transform.position + cam.transform.forward * 0.4f;
+        m.transform.position = cam.transform.position + cam.transform.forward * 0.4f;
 
         controller.LoadModelFromFilter();
         controller.UpdateMesh();

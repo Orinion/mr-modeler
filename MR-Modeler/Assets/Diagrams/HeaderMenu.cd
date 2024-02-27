@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" MembersFormat="NameAndType">
+  <Class Name="SaveMenu">
+    <Position X="10.5" Y="3.25" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AEAAAAAAAAgAAAAgAAYKAAgAAAEAIAAAAAEAAAAKCEA=</HashCode>
+      <FileName>Assets\Scripts\Menu\SaveMenu.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="model" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="CombineMenu">
+    <Position X="3" Y="0.5" Width="3" />
+    <NestedTypes>
+      <Enum Name="CombineMenu.CombineOperations" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>Assets\Scripts\Menu\CombineMenu.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>AQAAAAAEAgACAAQAEAAABAAAAAAAAAAAAAABAAAICEA=</HashCode>
+      <FileName>Assets\Scripts\Menu\CombineMenu.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="object_menu" />
+      <Property Name="model" />
+      <Property Name="modelC" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="ObjectSelectionMenu">
+    <Position X="7.75" Y="1" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AEWIBiCAABAIACEQAAAAAACWBAFABEIAAAAACIAICEA=</HashCode>
+      <FileName>Assets\Scripts\Menu\ObjectSelectionMenu.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="model" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="DeleteConfirmMenu">
+    <Position X="3.25" Y="7.75" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAQgCEAAAAAAAAAAAEAAAAAEAAAAAAICEA=</HashCode>
+      <FileName>Assets\Scripts\Menu\DeleteConfirmMenu.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="objectMenu" />
+      <Property Name="model" />
+      <Property Name="controller" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="RenameObject">
+    <Position X="3.25" Y="4.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABAAAAQgCEAAAAAAAAAAAAAAAAAEAAAAAAICEA=</HashCode>
+      <FileName>Assets\Scripts\Menu\RenameObject.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="objectMenu" />
+      <Property Name="model" />
+      <Property Name="controller" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Model" Collapsed="true">
+    <Position X="8.25" Y="10.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gEEEAAAQAIgAAAAYCBAACQABSAAYACCQAAAggBhQAEg=</HashCode>
+      <FileName>Assets\Scripts\Modeler\Model.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ModelController" Collapsed="true">
+    <Position X="1" Y="5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAUAAAAAAAAAoEQAgABCAYAAAAEAAUAEABgEICAY=</HashCode>
+      <FileName>Assets\Scripts\Modeler\ModelController.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

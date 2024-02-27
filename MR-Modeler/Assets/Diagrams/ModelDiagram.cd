@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" MembersFormat="NameAndType">
+  <Class Name="Model">
+    <Position X="13.5" Y="1.75" Width="3" />
+    <AssociationLine Name="vertices" Type="Vertex" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="13.5" Y="3.438" />
+        <Point X="13.125" Y="3.438" />
+        <Point X="13.125" Y="1.75" />
+        <Point X="3.5" Y="1.75" />
+      </Path>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>gEEEAAAQAIgAAAAYCBAACQABSAAYACCQAAAggBhQAEg=</HashCode>
+      <FileName>Assets\Scripts\Modeler\Model.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="vertices" />
+      <Field Name="singleEdges" />
+      <Field Name="faces" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Edge">
+    <Position X="1" Y="5.5" Width="2.5" />
+    <AssociationLine Name="Start" Type="Vertex">
+      <MemberNameLabel ManuallyPlaced="true">
+        <Position X="-0.578" Y="0.32" />
+      </MemberNameLabel>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>BgKAAAAAACAAAIAAACAIBQBAAAEQAABAIAAABAAIgAA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\Edge.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="Start" />
+      <Field Name="End" />
+      <Field Name="leftT" />
+      <Field Name="rightT" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Face">
+    <Position X="9.75" Y="5.25" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAAAAAgAAAAAAAAAAQAAAAMIAABAEAAgAAAYAAA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\Face.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="triangles" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Triangle">
+    <Position X="5.25" Y="4.75" Width="2.75" />
+    <AssociationLine Name="v1" Type="Vertex" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="5.562" Y="4.75" />
+        <Point X="5.562" Y="3.582" />
+        <Point X="3.5" Y="3.582" />
+      </Path>
+    </AssociationLine>
+    <AssociationLine Name="v2" Type="Vertex" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="5.562" Y="4.75" />
+        <Point X="5.562" Y="3.312" />
+        <Point X="3.5" Y="3.312" />
+      </Path>
+    </AssociationLine>
+    <AssociationLine Name="v3" Type="Vertex" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="5.547" Y="4.75" />
+        <Point X="5.547" Y="3.062" />
+        <Point X="3.5" Y="3.062" />
+      </Path>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>AkAAgAAAAAAAQAAAACAAAAEAAAUIAgBAAAIAAAAIAAA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\Triangle.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="face" />
+      <Field Name="v1" />
+      <Field Name="v2" />
+      <Field Name="v3" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Vertex">
+    <Position X="1" Y="1.25" Width="2.5" />
+    <AssociationLine Name="triangles" Type="Triangle">
+      <MemberNameLabel ManuallyPlaced="true">
+        <Position X="1.173" Y="0.091" />
+      </MemberNameLabel>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>AAAAAIIAAICAAAAAAAAAIQABAAAAAABAAABAAAABAAA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\Vertex.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="edges" />
+      <Field Name="triangles" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

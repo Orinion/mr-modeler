@@ -29,10 +29,11 @@ public class CuboidTool : ToolInterface
 
     CuboidStep current_step = CuboidStep.empty;
     public override string ToolName => "Cuboid";
-    public override SelectionMode[] SupportedModes => new SelectionMode[0]; 
+    public override SelectionMode[] SupportedModes => new SelectionMode[0];
     public override string GetDescription()
     {
-        return "Form a 3D cuboid by placing 4 corner points with the trigger button.";
+        return "Form a 3D cuboid by placing 4 corner points with the trigger button. " +
+            "Hold Trigger to preview the action.";
     }
     public void Cancel()
     {

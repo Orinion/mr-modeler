@@ -18,6 +18,8 @@ public abstract class SelectToolInterface : ToolInterface
     public override void OnSelect()
     {
         selectionC.Clear();
+        targetMode = selectionC.targetMode;
+        selectionMode = selectionC.selectionMode;
     }
 
     // Called when the Tool is unselected
@@ -26,7 +28,7 @@ public abstract class SelectToolInterface : ToolInterface
         ClearPreview();
     }
 
-    private void ClearPreview()
+    protected void ClearPreview()
     {
         if (closestPreview)
         {
@@ -46,7 +48,7 @@ public abstract class SelectToolInterface : ToolInterface
     // Update is called once per frame
     public override void OnUpdate()
     {
-        if (model == null || model.isLocked || model.vertices.Count == 0) return;
+        if (model == null || !model.CanBeModified || model.vertices.Count == 0) return;
 
         switch (selectionC.selectionMode)
         {

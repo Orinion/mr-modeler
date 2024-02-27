@@ -11,7 +11,7 @@ public class DeleteSelectedTool : SelectToolInterface
     
     public override string GetDescription()
     {
-        return "This tool deletes all parts selected using the single, multi or box selection.";
+        return "This tool deletes all parts selected using the single, multiple or box selection.";
     }
 
     protected override void OnSelected()

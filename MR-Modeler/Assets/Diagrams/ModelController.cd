@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" MembersFormat="NameAndType">
+  <Class Name="ModelController">
+    <Position X="8.25" Y="4.25" Width="2.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAUAAAAAAAAAoEQAgABCAYAAAAEAAUAEABgEICAY=</HashCode>
+      <FileName>Assets\Scripts\Modeler\ModelController.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="models" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Model">
+    <Position X="13" Y="4.25" Width="2.75" />
+    <Members>
+      <Method Name="Awake" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>gEEEAAAQAIgAAAAYCBAACQABSAAYACCQAAAggBhQAEg=</HashCode>
+      <FileName>Assets\Scripts\Modeler\Model.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SelectionController">
+    <Position X="4.25" Y="3.25" Width="3" />
+    <Members>
+      <Method Name="Awake" Hidden="true" />
+      <Method Name="OnDrawGizmosSelected" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>QDEAAgKEAgIQQIEAIgABAABAEAABSwIlSAZAAABIAEA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\SelectionController.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="selectionMode" />
+      <Field Name="targetMode" />
+      <Property Name="controller" />
+    </ShowAsAssociation>
+  </Class>
+  <Enum Name="SelectionMode">
+    <Position X="1" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AEAAgIAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\SelectionController.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="TargetMode">
+    <Position X="1" Y="8.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAEAAAAACAAAIAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Modeler\SelectionController.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

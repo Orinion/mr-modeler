@@ -4,8 +4,8 @@ using UnityEngine.UI;
 
 public class RenameObject : MonoBehaviour
 {
-    ModelController controller;
-    ObjectSelectionMenu objectMenu;
+    ModelController controller => ModelController.Instance;
+    ObjectSelectionMenu objectMenu => ObjectSelectionMenu.instance;
     Model model => controller.SelectedModel;
     [SerializeField]
     TMP_InputField NameField;
@@ -17,8 +17,6 @@ public class RenameObject : MonoBehaviour
 
     private void Awake()
     {
-        controller = ModelController.Instance;
-        objectMenu = FindAnyObjectByType<ObjectSelectionMenu>();
         Confirm.onClick.AddListener(ApplyName);
         Abort.onClick.AddListener(() => gameObject.SetActive(false));
     }
@@ -37,13 +35,8 @@ public class RenameObject : MonoBehaviour
         {
             gameObject.SetActive(false);
             return;
-        }
-        //VirtualKeyboardHandler.instance.InputField = NameField;        
+        }      
         NameField.text = model.ModelName;
     }
 
-    private void OnDisable()
-    {
-        //VirtualKeyboardHandler.instance.InputField = null;
-    }
 }

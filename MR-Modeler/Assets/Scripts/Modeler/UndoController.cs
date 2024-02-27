@@ -36,8 +36,6 @@ public class UndoController : MonoBehaviour
     [SerializeField]
     Button UndoButton;
 
-    [SerializeField]
-    GameObject UndoButtonBG;
     TMP_Text UndoButtonText;
 
     public static UndoController instance;
@@ -48,8 +46,8 @@ public class UndoController : MonoBehaviour
 
     ModelController modelC => ModelController.Instance;
     Model model => modelC.SelectedModel;
-    public bool CanUndo => model != null && copy_history.ContainsKey(model)
-        && copy_history[modelC.SelectedModel].Count > 0;
+    ToolInterface tool => ToolController.instance.currentTool;
+    public bool CanUndo => model != null && copy_history.ContainsKey(model);
 
     void Start()
     {
@@ -64,20 +62,24 @@ public class UndoController : MonoBehaviour
 
     private void UpdateButton()
     {
-        var isInteractable = CanUndo;
-        PrefabHelper.prefabs.UpdateInteractable(UndoButton, isInteractable);
-        //UndoButtonBG.SetActive(isInteractable);
+        PrefabHelper.prefabs.UpdateInteractable(UndoButton, CanUndo);
         if (current != null)
             UndoButtonText.text = "Undo " + current.Count;
         else
             UndoButtonText.text = "Undo 0";
+    }
 
+    private void OnEnable()
+    {
+        // Forget deleted models
+        foreach(var model in copy_history.Keys.ToArray())
+            if(!modelC.models.Contains(model))
+                copy_history.Remove(model);
     }
 
     public void SaveCopy()
     {
         if (model == null) return;
-
         var meshCopy = new MeshCopy(
             model.vertices.Select(v => v.position).ToArray(),
             model.triangles.SelectMany(t => t.Indecies).ToArray(),
@@ -95,9 +97,14 @@ public class UndoController : MonoBehaviour
     public void LoadCopy()
     {
         if (model == null) return;
+        if (tool && tool.BlockGrab())
+        {
+            ToolController.instance.UnSelect();
+        };
         var stack = current;
         if (stack == null || stack.Count == 0)
         {
+            copy_history.Remove(model);
             modelC.RemoveSelectedModel();
             return;
         }

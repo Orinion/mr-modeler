@@ -14,9 +14,9 @@ public class CombineMenu : MonoBehaviour
     TMP_Text FirstSelected;
 
     ModelController modelC => ModelController.Instance;
-    Model selectedModel => modelC.SelectedModel;
+    Model model => modelC.SelectedModel;
     Model firstModel;
-    ObjectSelectionMenu object_menu => FindAnyObjectByType<ObjectSelectionMenu>();
+    ObjectSelectionMenu object_menu => ObjectSelectionMenu.instance;
     CombineOperations selectedOperation = CombineOperations.Merge;
     public enum CombineOperations
     {
@@ -42,7 +42,7 @@ public class CombineMenu : MonoBehaviour
 
     private void OnEnable()
     {
-        firstModel = selectedModel;
+        firstModel = model;
         if (firstModel == null)
         {
             gameObject.SetActive(false);
@@ -53,13 +53,13 @@ public class CombineMenu : MonoBehaviour
 
     private void FixedUpdate()
     {
-        PrefabHelper.prefabs.UpdateInteractable(confirm, firstModel != selectedModel && selectedModel != null);
+        PrefabHelper.prefabs.UpdateInteractable(confirm, firstModel != model && model != null);
     }
 
     void Combine()
     {
         var m1 = firstModel;
-        var m2 = selectedModel;
+        var m2 = model;
         if (m1 == m2 || m2 == null || m1 == null) return;
 
         switch(selectedOperation)
