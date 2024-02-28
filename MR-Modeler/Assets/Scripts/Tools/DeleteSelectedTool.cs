@@ -18,7 +18,7 @@ public class DeleteSelectedTool : SelectToolInterface
     {
         if (selectionC.SelectionCount == 0)
         {
-            AudioHelper.PlayStop();
+            PopupMenu.SetMessege("Nothing selected to delete", PopupMenu.MessageType.Info);
             return;
         }
         UndoController.instance.SaveCopy();

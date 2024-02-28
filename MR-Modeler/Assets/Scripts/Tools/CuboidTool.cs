@@ -269,6 +269,7 @@ public class CuboidTool : ToolInterface
         {
             if (OVRInput.GetDown(OVRInput.Button.One))
             {
+                PopupMenu.SetMessege("Canceled", PopupMenu.MessageType.Info);
                 AudioHelper.PlayStop();
                 Cancel();
                 return;

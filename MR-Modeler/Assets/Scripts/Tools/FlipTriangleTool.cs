@@ -32,6 +32,8 @@ public class FlipTriangleTool : SelectToolInterface
         if (OVRInput.GetDown(OVRInput.Button.One) && isSelecting)
         {
             isSelecting = false;
+
+            PopupMenu.SetMessege("Canceled", PopupMenu.MessageType.Info);
             AudioHelper.PlayStop();
             ClearPreview();
             return;
@@ -43,7 +45,7 @@ public class FlipTriangleTool : SelectToolInterface
     {
         if(selectionC.SelectionCount == 0)
         {
-            AudioHelper.PlayStop();
+            PopupMenu.SetMessege("No Triangles selected");
             return;
         }
 

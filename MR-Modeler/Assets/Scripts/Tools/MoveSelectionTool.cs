@@ -134,8 +134,9 @@ public class MoveSelectionTool : SelectToolInterface
 
     protected override void OnSelected()
     {
-        if (selectionC.GetAllSelectedVertices().Length == 0) {
-            AudioHelper.PlayStop();
+        if (selectionC.GetAllSelectedVertices().Length == 0)
+        {
+            PopupMenu.SetMessege("Nothing selected", PopupMenu.MessageType.Error);
             return;
         }
 

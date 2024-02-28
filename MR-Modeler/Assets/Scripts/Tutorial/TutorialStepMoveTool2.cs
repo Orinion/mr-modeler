@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TutorialStepMoveTool2 : TutorialStep
 {
-    public override Vector3 GetPosition() => new Vector2(-0.1368f, 0.156f);
+    public override Vector3 GetPosition() => new Vector3(-0.08f, 0.238f, 0.09f);
     bool hadSelected;
     public override string GetText()
     {

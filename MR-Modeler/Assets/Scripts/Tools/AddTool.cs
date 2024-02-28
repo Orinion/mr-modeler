@@ -312,9 +312,9 @@ public class AddTool : SelectToolInterface
                     var v1 = selectionC.GetClosestVertex(p);
                     if (v1 == null)
                     {
-                        AudioHelper.PlayStop();
+                        PopupMenu.SetMessege("No Point found.");
                         return;
-                    };
+                    }
                     UndoController.instance.SaveCopy();
                     var v2 = model.AddVertexGlobal(p);
                     model.AddEdge(v1, v2);
@@ -323,10 +323,11 @@ public class AddTool : SelectToolInterface
             case SelectionMode.Triangles:
                 {
                     var vs = Find2VsForTriangle();
-                    if (vs == null) {
-                        AudioHelper.PlayStop();
+                    if (vs == null)
+                    {
+                        PopupMenu.SetMessege("No Points found.");
                         return;
-                    };
+                    }
                     UndoController.instance.SaveCopy();
                     var v3 = model.AddVertexGlobal(hand.triggerPos);
                     model.AddTriangle(vs.Append(v3).ToArray(), camera_local);
@@ -336,9 +337,9 @@ public class AddTool : SelectToolInterface
                 {
                     var t = FindTriangleForFace();
                     if (t == null) {
-                        AudioHelper.PlayStop();
+                        PopupMenu.SetMessege("No Triangle found.");
                         return;
-                    }; ;
+                    }
                     // closest edge
                     var local = model.transform.InverseTransformVector(hand.triggerPos);
                     var aligned = OrientationHelper.AlignToTriangle(t, local);
@@ -398,8 +399,9 @@ public class AddTool : SelectToolInterface
             case SelectionMode.Edges:
                 {
                     var vs = FindVsForEdge();
-                    if (vs == null) {
-                        AudioHelper.PlayStop();
+                    if (vs == null)
+                    {
+                        PopupMenu.SetMessege("No 2 Points for Edge found.");
                         return;
                     }
                     UndoController.instance.SaveCopy();
@@ -409,14 +411,15 @@ public class AddTool : SelectToolInterface
             case SelectionMode.Triangles:
                 {
                     var vs = Find3VsForTriangle();
-                    if (vs == null) { 
-                        AudioHelper.PlayStop();
+                    if (vs == null)
+                    {
+                        PopupMenu.SetMessege("No 3 Points for Triangle found.");
                         return;
                     }
                     UndoController.instance.SaveCopy();
                     if(model.AddTriangle(vs, camera_local) == null)
                     {
-                        AudioHelper.PlayStop();
+                        PopupMenu.SetMessege("Failed to create Triangle.");
                         return;
                     }
                 }
@@ -433,7 +436,7 @@ public class AddTool : SelectToolInterface
         {
             case 0:
             case 1:
-                AudioHelper.PlayStop();
+                PopupMenu.SetMessege("Not enough Points selected.");
                 return;
             case 2:
                 {
@@ -455,7 +458,8 @@ public class AddTool : SelectToolInterface
                 }
             case 3:
                 UndoController.instance.SaveCopy();
-                model.AddTriangle(vs, camera_local);
+                if(model.AddTriangle(vs, camera_local) == null)
+                    PopupMenu.SetMessege("Failed to create Triangle.");
                 break;
             default:
                 {
@@ -482,7 +486,9 @@ public class AddTool : SelectToolInterface
                         orderedList.Add(last);
                         unordererd.Remove(last);
                     }
-                    for(int i = 1; i < orderedList.Count-1; i++)
+                    if (orderedList.Count == 0)
+                        PopupMenu.SetMessege("No Triangles to add found.");
+                    for (int i = 1; i < orderedList.Count-1; i++)
                     {
                         model.AddTriangle(orderedList[0], orderedList[i], orderedList[i+1]);
                     }

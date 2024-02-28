@@ -52,6 +52,10 @@ public class ScanTool : ToolInterface
                 mr.isMREnabled = true;
                 mr.UpdateMR();
             }
+            if(hand.TriggerDown)
+            {
+                PopupMenu.SetMessege("MR Required. Enable it with (A)");
+            }
             return;
         }
         if (OVRInput.GetDown(OVRInput.Button.One))
@@ -143,13 +147,13 @@ public class ScanTool : ToolInterface
         }
         catch(ArgumentException)
         {
+            PopupMenu.SetMessege("Scan failed. (Desktop?)", PopupMenu.MessageType.Error);
 #if UNITY_EDITOR
             // Depthaccess not available (Desktop mode)
             // Create model to make tutorial possible
             var m2 = mc.AddModel();
             m2.ModelName = GetNewScanName();
 #endif
-            AudioHelper.PlayStop();
             return;
         }
         var prevSelected = mc.Selected;
@@ -186,8 +190,12 @@ public class ScanTool : ToolInterface
         foreach (var v in m.vertices.ToArray())
             if(v.triangles.Count == 0) 
                 m.RemoveVertex(v);
-        
-        if(m.vertices.Count > 0)
+        // Remove unconnected Ts
+        foreach (var t in m.triangles.ToArray())
+            if (t.ConnectedTriangles.Length == 0)
+                m.RemoveTriangle(t);
+
+        if (m.vertices.Count > 0)
         {
             mc.UpdateMesh();
             UndoController.instance.SaveCopy();
@@ -198,7 +206,7 @@ public class ScanTool : ToolInterface
             // Undo model creation
             mc.RemoveSelectedModel();
             mc.Selected = prevSelected;
-            AudioHelper.PlayStop();
+            PopupMenu.SetMessege("No Objects found inside Cube.", PopupMenu.MessageType.Info);
         }
     }
 

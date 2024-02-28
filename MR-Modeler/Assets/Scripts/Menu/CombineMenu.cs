@@ -48,7 +48,7 @@ public class CombineMenu : MonoBehaviour
         if (firstModel == null)
         {
             gameObject.SetActive(false);
-            AudioHelper.PlayStop();
+            PopupMenu.SetMessege("No Model selected");
             return;
         }
         FirstSelected.text = firstModel.ModelName;
@@ -64,7 +64,11 @@ public class CombineMenu : MonoBehaviour
         var m1 = firstModel;
         var m2 = model;
         Model m3 = null;
-        if (m1 == m2 || m2 == null || m1 == null) return;
+        if (m1 == m2 || m2 == null || m1 == null)
+        {
+            PopupMenu.SetMessege("Selected a different model");
+            return;
+        };
 
         switch(selectedOperation)
         {
@@ -93,9 +97,14 @@ public class CombineMenu : MonoBehaviour
             modelC.RemoveSelectedModel();
         else
         {
+            m1.isVisible = false;
+            m2.isVisible = false;
             m3.ModelName = selectedOperation.ToString();
             modelC.LoadModelFromFilter();
             m3.Recenter();
+            PopupMenu.SetMessege(m3.ModelName + " Created, other moddels hidden", PopupMenu.MessageType.Info);
+            modelC.UpdateMesh(m1);
+            modelC.UpdateMesh(m2);
         }
         modelC.SelectedModel = m3 != null ? m3 : firstModel;
         modelC.UpdateMesh();

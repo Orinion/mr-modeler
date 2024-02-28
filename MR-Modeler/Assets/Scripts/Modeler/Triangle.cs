@@ -6,6 +6,8 @@ public class Triangle
     public Face face = null;
     public Vertex v1, v2, v3;
     public Vertex[] Vertecies => new Vertex[] { v1, v2, v3 };
+    public Triangle[] ConnectedTriangles => Vertecies.SelectMany(v =>
+    v.triangles.Where(t => t.Connected(this) && t.face != face)).Distinct().ToArray();
     // Get neighboring faces by checking neighbor triangles
     public Face[] ConnectedFaces => Vertecies.SelectMany(v => 
         v.triangles.Where(t=>t.Connected(this) && t.face != face).Select(t=>t.face)

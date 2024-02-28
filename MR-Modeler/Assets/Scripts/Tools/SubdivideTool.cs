@@ -39,7 +39,11 @@ public class SubdivideTool : ToolInterface
     private void SubdivideTriangle()
     {
         var t = selectionC.GetClosestTriangle(hand.triggerPos);
-        if (t == null) { AudioHelper.PlayStop(); return; }
+        if (t == null)
+        {
+            PopupMenu.SetMessege("No Triangle found.", PopupMenu.MessageType.Info); 
+            return; 
+        }
         var center = FindCenterPos(t);
         var vs = t.Vertecies;
         model.RemoveTriangle(t);
@@ -65,7 +69,11 @@ public class SubdivideTool : ToolInterface
     private void SubdivideEdge()
     {
         var e = selectionC.GetClosestEdge(hand.triggerPos);
-        if (e == null) { AudioHelper.PlayStop(); return; }
+        if (e == null)
+        {
+            PopupMenu.SetMessege("No Edge selected");
+            return;
+        }
         Vector3 center = FindCenterPos(e);
         model.Split(e, center);
         AudioHelper.PlayPress();
@@ -75,11 +83,18 @@ public class SubdivideTool : ToolInterface
     {
         var edgeSplitEnd = selectionC.GetClosestEdge(hand.triggerPos);
         if (edgeSplitStart == edgeSplitEnd ||
-            !edgeSplitStart.Connects(edgeSplitEnd)) { AudioHelper.PlayStop(); return; }
+            !edgeSplitStart.Connects(edgeSplitEnd)) { 
+            PopupMenu.SetMessege("The second Edge has to be part of the same triangle."); 
+            return; 
+        }
         var vs = edgeSplitStart.vertices.Concat(edgeSplitEnd.vertices).Distinct();
         Assert.IsTrue(vs.Count() == 3, "Edges should share vertex");
         var t = model.FindTriangle(vs.ToArray());
-        if (t == null) { AudioHelper.PlayStop(); return; }
+        if (t == null)
+        {
+            PopupMenu.SetMessege("No Triangle found.", PopupMenu.MessageType.Error); 
+            return; 
+        }
 
         Vector3 p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
         Vector3 p2 = model.transform.InverseTransformPoint(closestPreview.transform.position);
@@ -89,15 +104,15 @@ public class SubdivideTool : ToolInterface
 
     private void EdgeSplitFace()
     {
-        if (edgeSplitStart == null) { AudioHelper.PlayStop(); return; }
+        if (edgeSplitStart == null) { PopupMenu.SetMessege("No Edge found."); return; }
         var edgeSplitEnd = selectionC.GetClosestEdge(hand.triggerPos);
-        if (edgeSplitStart == edgeSplitEnd) { AudioHelper.PlayStop(); return; }
+        if (edgeSplitStart == edgeSplitEnd) { PopupMenu.SetMessege("You have to select two Edges."); return; }
         var fs = model.faces.Where(f =>
         {
             var b = f.BorderEdges();
             return b.Contains(edgeSplitStart) && b.Contains(edgeSplitEnd);
         });
-        if (!fs.Any()) { AudioHelper.PlayStop(); return; }
+        if (!fs.Any()) { PopupMenu.SetMessege("Failed Split: the points are on different faces."); return; }
         var f = fs.First();
 
         Vector3 p1 = model.transform.InverseTransformPoint(edgeStartPreview.transform.position);
@@ -115,7 +130,7 @@ public class SubdivideTool : ToolInterface
 
     private void BoxSplitFace()
     {
-        if (boxSplitFace == null || !boxSplitFace.triangles.Any()) { AudioHelper.PlayStop(); return; }
+        if (boxSplitFace == null || !boxSplitFace.triangles.Any()) { PopupMenu.SetMessege("Failed Split: no face found."); return; }
         /* p1--p2
          * |    |
          * p4--p3
@@ -132,7 +147,10 @@ public class SubdivideTool : ToolInterface
         if (selectionC.GetClosestFace(model.transform.TransformPoint(p2)) != boxSplitFace
             || selectionC.GetClosestFace(model.transform.TransformPoint(p3)) != boxSplitFace
             || selectionC.GetClosestFace(model.transform.TransformPoint(p4)) != boxSplitFace)
-        { AudioHelper.PlayStop(); return; }
+        { 
+            PopupMenu.SetMessege("Box Split failed. The box has to be inside the Face.");
+            return;
+        }
 
         Vector3[,] lines = new Vector3[4, 2]
         {
