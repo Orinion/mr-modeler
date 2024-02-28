@@ -1,3 +1,4 @@
+using Parabox.CSG;
 using System;
 using System.Linq;
 using TMPro;
@@ -21,7 +22,9 @@ public class CombineMenu : MonoBehaviour
     public enum CombineOperations
     {
         Merge,
-        //Cut
+        Union,
+        Subtract,
+        Intersect
     }
 
     private void Awake()
@@ -34,8 +37,7 @@ public class CombineMenu : MonoBehaviour
                 CombineMethods.transform).GetComponent<Toggle>();
             t.GetComponentInChildren<TMP_Text>().text = operation.ToString();
             t.group = CombineMethods;
-            t.isOn = false;
-            t.onValueChanged.AddListener(t => { if(t) selectedOperation = operation; });
+            t.onValueChanged.AddListener(value => { if(value) selectedOperation = operation; });
         }
 
     }
@@ -46,6 +48,7 @@ public class CombineMenu : MonoBehaviour
         if (firstModel == null)
         {
             gameObject.SetActive(false);
+            AudioHelper.PlayStop();
             return;
         }
         FirstSelected.text = firstModel.ModelName;
@@ -60,6 +63,7 @@ public class CombineMenu : MonoBehaviour
     {
         var m1 = firstModel;
         var m2 = model;
+        Model m3 = null;
         if (m1 == m2 || m2 == null || m1 == null) return;
 
         switch(selectedOperation)
@@ -69,10 +73,31 @@ public class CombineMenu : MonoBehaviour
                 foreach (Triangle t in m2.triangles)
                     m1.AddTriangle(t.Vertecies.Select(v => nv[v.index]).ToArray());
                 break;
+            case CombineOperations.Union:
+                var result_union = CSG.Union(m1.gameObject, m2.gameObject);
+                m3 = modelC.AddModel();
+                m3.meshFilter.sharedMesh = result_union.mesh;
+                break;
+            case CombineOperations.Intersect:
+                var result_intersect = CSG.Intersect(m1.gameObject, m2.gameObject);
+                m3 = modelC.AddModel();
+                m3.meshFilter.sharedMesh = result_intersect.mesh;
+                break;
+            case CombineOperations.Subtract:
+                var result_substract = CSG.Subtract(m1.gameObject, m2.gameObject);
+                m3 = modelC.AddModel();
+                m3.meshFilter.sharedMesh = result_substract.mesh;
+                break;
         }
-
-        modelC.RemoveSelectedModel();
-        modelC.SelectedModel = firstModel;
+        if(m3 == null)
+            modelC.RemoveSelectedModel();
+        else
+        {
+            m3.ModelName = selectedOperation.ToString();
+            modelC.LoadModelFromFilter();
+            m3.Recenter();
+        }
+        modelC.SelectedModel = m3 != null ? m3 : firstModel;
         modelC.UpdateMesh();
         object_menu.UpdateObjects();
         gameObject.SetActive(false);

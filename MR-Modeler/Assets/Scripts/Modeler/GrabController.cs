@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GrabController : MonoBehaviour
@@ -9,11 +7,10 @@ public class GrabController : MonoBehaviour
     Model model => modelC.SelectedModel;
     ToolInterface tool => ToolController.instance.currentTool;
     bool isMoving = false; 
-    Vector3 lastPos = Vector3.zero;
+    Vector3 grabOffset = Vector3.zero;
     Quaternion grabRotation;
     bool CanGrab => model != null && model.CanBeModified && (tool == null || !tool.BlockGrab());
 
- 
     // Update is called once per frame
     void Update()
     {
@@ -26,17 +23,15 @@ public class GrabController : MonoBehaviour
                 return;
             }
             var p = hand.gripPos;
-            model.transform.position += p - lastPos;
+            model.transform.position = hand.gripT.rotation * grabOffset + hand.gripPos;
             model.transform.rotation = hand.gripT.rotation * grabRotation;
             modelC.UpdateMesh();
-            lastPos = p;
         }
         if (hand.GripDown && CanGrab)
         {
             UndoController.instance.SaveCopy();
-            //model.Recenter();
             isMoving = true;
-            lastPos = hand.gripPos;
+            grabOffset = Quaternion.Inverse(hand.gripT.rotation) * (model.transform.position - hand.gripPos);
             grabRotation = Quaternion.Inverse(hand.gripT.rotation) * model.transform.rotation;
         }
     }

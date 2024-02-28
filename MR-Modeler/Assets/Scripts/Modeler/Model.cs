@@ -15,7 +15,13 @@ public class Model : MonoBehaviour
     public bool CanBeModified => isVisible && !isLocked;
     public bool isSelected => ModelController.Instance.SelectedModel == this;
     public Color32 color;
-    public string ModelName = "";
+    string modelName = "";
+    public string ModelName {  get { return modelName; }  
+        set {
+            modelName = value;
+            gameObject.name = modelName;
+        } 
+    }
 
     // List of all vertecies
     public List<Vertex> vertices = new();
@@ -27,7 +33,7 @@ public class Model : MonoBehaviour
     public Triangle[] triangles => faces.SelectMany(f => f.triangles).ToArray();
     public Edge[] edges => faces.SelectMany(f => f.Edges()).Distinct().Concat(singleEdges).ToArray();
     public Edge[] BorderEdges => faces.SelectMany(f => f.BorderEdges()).Distinct().Concat(singleEdges).ToArray();
-    public Vertex[] BorderVertices => faces.SelectMany(f => f.BorderVertices()).Concat(singleEdges.SelectMany(e=>e.vertices)).Distinct().ToArray();
+    public Vertex[] BorderVertices => faces.SelectMany(f => f.BorderVertices()).Concat(vertices.Where(v=>v.triangles.Count == 0)).Distinct().ToArray();
     public int TriangleCount => faces.Select(f => f.triangles.Count).Sum();
     public MeshFilter meshFilter;
     public MeshRenderer meshRenderer;

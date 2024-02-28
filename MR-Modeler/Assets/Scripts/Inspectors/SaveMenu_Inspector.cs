@@ -30,11 +30,20 @@ public class SaveMenu_Inspector : Editor
         files = Directory.GetFiles(Application.persistentDataPath);
         if(files.Length > 0 ) { 
             fileIndex = EditorGUILayout.Popup("Element:", fileIndex, files.Select(f => Path.GetFileName(f)).ToArray());
-            if (GUILayout.Button("Load"))
+
+            if (files[fileIndex].EndsWith(".stl")) { 
+                if (GUILayout.Button("Load"))
+                {
+                    controller.selectedFile = files[fileIndex];
+                    controller.LoadModel();
+                }
+            } else if (GUILayout.Button("LoadModelLegacy"))
             {
                 controller.selectedFile = files[fileIndex];
-                controller.LoadModel();
+                controller.LoadModelLegacy();
             }
+            if (GUILayout.Button("Delete"))
+                controller.DeleteFile();
         }
         DrawDefaultInspector();
     }

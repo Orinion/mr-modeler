@@ -65,43 +65,54 @@ public class SelectionModeController : MonoBehaviour
 
     public void UpdateToggles(SelectionMode[] modes, TargetMode[] targets)
     {
-        foreach(KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
+        var oldMode = controller.selectionMode;
+        var oldTaget = controller.targetMode;
+        foreach (KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
         {
             pair.Value.gameObject.SetActive(modes.Contains(pair.Key));
             PrefabHelper.prefabs.UpdateInteractable(pair.Value, true);
         }
 
-        if (!modes.Contains(controller.selectionMode) && modes.Length>0)
+        if (!modes.Contains(controller.selectionMode) && modes.Length > 0)
             SelectionToggles[modes[0]].isOn = true;
-        
+        else
+            SelectionToggles[oldMode].isOn = true;
+
         foreach (KeyValuePair<TargetMode, Toggle> pair in TargetToggles)
         {
             pair.Value.gameObject.SetActive(targets.Contains(pair.Key));
             PrefabHelper.prefabs.UpdateInteractable(pair.Value, true);
         }
 
-        if (!targets.Contains(controller.targetMode) && targets.Length > 0)
-            TargetToggles[targets[0]].isOn = true;        
+        if (!modes.Contains(controller.selectionMode) && modes.Length > 0)
+            TargetToggles[targets[0]].isOn = true;
+        else
+            TargetToggles[oldTaget].isOn = true;
     }
 
     public void UpdateInteractable(SelectionMode[] modes)
     {
+        var oldMode = controller.selectionMode;
         foreach (KeyValuePair<SelectionMode, Toggle> pair in SelectionToggles)
             PrefabHelper.prefabs.UpdateInteractable(pair.Value, modes.Contains(pair.Key));
 
         if (!modes.Contains(controller.selectionMode) && modes.Length > 0)
             SelectionToggles[modes[0]].isOn = true;
+        else
+            SelectionToggles[oldMode].isOn = true;
     }
 
     public void UpdateInteractable(TargetMode[] targets)
     {
+        var oldMode = controller.targetMode;
         foreach (KeyValuePair<TargetMode, Toggle> pair in TargetToggles)
             PrefabHelper.prefabs.UpdateInteractable(pair.Value, targets.Contains(pair.Key));
 
-        if (!targets.Contains(controller.targetMode) && targets.Length > 0)
+        if (!targets.Contains(oldMode) && targets.Length > 0)
             TargetToggles[targets[0]].isOn = true;
+        else
+            TargetToggles[oldMode].isOn = true;
     }
-
 
     void ClearSelection()
     {

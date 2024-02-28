@@ -190,7 +190,6 @@ public class SelectionController : MonoBehaviour
         switch (selectionMode)
         {
             case SelectionMode.Vertecies:
-
                 if (ModelController.Instance.DrawOnlyBorder)
                     return model.BorderVertices.Min(v => v.Distance(position));
                 else

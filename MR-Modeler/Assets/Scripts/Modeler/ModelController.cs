@@ -95,7 +95,11 @@ public class ModelController : MonoBehaviour
 
     public void LoadModelFromFilter()
     {
-        var model = SelectedModel;
+        LoadModelFromFilter(SelectedModel);
+    }
+
+    public void LoadModelFromFilter(Model model)
+    {
         var m = model.meshFilter.sharedMesh;
 
         model.vertices.Clear();
