@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class FollowPlayer : MonoBehaviour
@@ -15,8 +14,11 @@ public class FollowPlayer : MonoBehaviour
     [SerializeField]
     float Speed = 2f;
 
+    float hight = 0.2f;
+
     Vector3 forward => new Vector3 (player.forward.x, 0.0f, player.forward.z);
     Vector3 goal => Player + forward * OptimalDistanceToPlayer;
+    HandPosition hand => HandPosition.Instance;
     Vector3 Player => new Vector3(player.position.x, transform.position.y, player.position.z);
     Vector3 PlayerDistance => transform.position - Player;
     Vector3 lookPosition => transform.position + (forward.normalized + PlayerDistance.normalized).normalized;
@@ -50,6 +52,12 @@ public class FollowPlayer : MonoBehaviour
     {
         transform.position = goal;
         transform.LookAt(lookPosition);
+        float playerHight = Mathf.Min(hand.lPos.y, hand.rPos.y, player.transform.position.y);
+        if (transform.position.y + hight < playerHight)
+        {
+            Vector3 hightGoal = new(transform.position.x, playerHight, transform.position.z);
+            transform.position = hightGoal;
+        }
     }
 
     void Update()
@@ -71,6 +79,15 @@ public class FollowPlayer : MonoBehaviour
                 transform.position += diff;
             // orient for player
             transform.LookAt(lookPosition);
+        }
+
+        // Slerp hight
+        float playerHight = Mathf.Min(hand.lPos.y, hand.rPos.y, player.transform.position.y);
+        float maxPlayerHight = Mathf.Max(hand.lPos.y, hand.rPos.y, player.transform.position.y);
+        if (transform.position.y + hight < playerHight || transform.position.y + hight > maxPlayerHight)
+        {
+            Vector3 hightGoal = new(transform.position.x, playerHight, transform.position.z);
+            transform.position = Vector3.Slerp(transform.position, hightGoal, 0.2f * Time.deltaTime);
         }
     }
 }

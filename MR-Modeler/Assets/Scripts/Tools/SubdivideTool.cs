@@ -196,8 +196,6 @@ public class SubdivideTool : ToolInterface
     // Update is called once per frame
     public override void OnUpdate()
     {
-        base.OnUpdate();   
-
         if (hand.TriggerDown && model.edges.Any())
         {
             SetupPreview();

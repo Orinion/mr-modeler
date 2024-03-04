@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -154,9 +155,10 @@ public class ToolController : MonoBehaviour
         // Add new with listener
         for (int i = 0; i < tools.Length; i++)
         {
-            var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, toolsToggleGroup.transform);
+            var g = Instantiate(PrefabHelper.prefabs.image_toggle_prefab, toolsToggleGroup.transform);
             var tool = tools[i];
             g.GetComponentInChildren<TMP_Text>().text = tool.ToolName;
+            g.transform.GetChild(1).GetComponent<Image>().sprite = tool.icon;
             var index = i;
             var toggle = g.GetComponent<Toggle>();
             toggle.group = toolsToggleGroup;

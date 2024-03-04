@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 431fc2802a7cf32468bbf90167df00f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 9472907233cb94f4fac2cd6569b5f15d, type: 3}
   lineMaterial: {fileID: 2100000, guid: 8002a39616ac24842af7d5da587577ef, type: 2}
 --- !u!1 &1606832717248347295
 GameObject:
@@ -89,6 +90,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d9e5ef21c46caa41a5f4f5b8be091b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 7aec84c6024dea248a377fb0fe30deba, type: 3}
 --- !u!1 &2121921236361644848
 GameObject:
   m_ObjectHideFlags: 0
@@ -133,6 +135,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aced9bfcd0a2bc449040c489d84f91f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: ecc3d26d4c5147449bbf42ae3923d6a0, type: 3}
 --- !u!1 &2170443169900818726
 GameObject:
   m_ObjectHideFlags: 0
@@ -177,6 +180,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a21d267132568643a17307dfd1cf84b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 42f317df7f07eeb4da85554e81d54571, type: 3}
   alignToSelection: 0
   moveType: 1
 --- !u!1 &2513869074458393280
@@ -223,6 +227,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53b73b84b46a5614fb96e1795af1cb9d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: a7e5bc01b2fc23f4bb96b0b714311d22, type: 3}
 --- !u!1 &4635717380509287403
 GameObject:
   m_ObjectHideFlags: 0
@@ -267,6 +272,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d62ed49e45626e847be9217b4c239078, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 38066cca7cddef647a3c3b5c933a9299, type: 3}
 --- !u!1 &5661757466540199891
 GameObject:
   m_ObjectHideFlags: 0
@@ -311,6 +317,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2deafd6c8bdbfd49b038dbc01b54731, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 6f56ae2379f30a24b990fb47ba11e58e, type: 3}
   lineMaterial: {fileID: 2100000, guid: 123a8710e452785429376687313594dc, type: 2}
 --- !u!1 &6454074915102980133
 GameObject:
@@ -340,7 +347,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6454074915102980133}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -429,8 +436,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   box_prefab: {fileID: 7927949818275303004, guid: a96d56ab7fb02074b89d2b0b77fd810b, type: 3}
   vertex_prefab: {fileID: 8541591622784843527, guid: a55f0349bbf515841a80a9ddbfc41267, type: 3}
-  highlight_prefab: {fileID: 4683767968411361437, guid: ce2e368bab5be2e498767c16a590758b, type: 3}
+  highlight_prefab: {fileID: 7893964548567710817, guid: ce2e368bab5be2e498767c16a590758b, type: 3}
   toggle_prefab: {fileID: 8148263166906720432, guid: f6b04516508c26642a76c23984ad1946, type: 3}
+  image_toggle_prefab: {fileID: 4848800684956138131, guid: 1d268af67b71f2840a3b2cafb1b9a1d1, type: 3}
   model_prefab: {fileID: 390577336651752565, guid: 21437e84d3ba46f41926ef155e5207ac, type: 3}
   scan_prefab: {fileID: 978705217904927333, guid: 3ddabc95fdfa331449fb6d078cad982b, type: 3}
   lineMaterial: {fileID: 2100000, guid: 123a8710e452785429376687313594dc, type: 2}
@@ -505,6 +513,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5230a73251646434c8bada0bb7e4afca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 63c4550f6595fe048a31d369f61d8541, type: 3}
 --- !u!1 &8656922782526725002
 GameObject:
   m_ObjectHideFlags: 0
@@ -549,5 +558,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 741619e4b8982b242ab1049a30a681dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: f218a0c9b8e59834a98d5c7c17938382, type: 3}
   depthAccess: {fileID: 0}
   line_mat: {fileID: 2100000, guid: 94bc3809cc713cf448fdaddc3a5dc07c, type: 2}

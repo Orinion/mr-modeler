@@ -216,7 +216,6 @@ public class SelectionController : MonoBehaviour
             return model.BorderVertices.FirstOrDefault(v => v.Distance(pos) == dist);
         else
             return model.vertices.FirstOrDefault(v => v.Distance(pos) == dist);
-
     }
 
     public Edge GetClosestEdge(Vector3 pos)

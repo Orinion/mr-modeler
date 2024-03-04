@@ -20,6 +20,12 @@ public class PrefabHelper : MonoBehaviour
     public GameObject toggle_prefab;
 
     [SerializeField]
+    public GameObject model_toggle_prefab;
+
+    [SerializeField]
+    public GameObject image_toggle_prefab;
+
+    [SerializeField]
     public GameObject model_prefab;
 
     [SerializeField]

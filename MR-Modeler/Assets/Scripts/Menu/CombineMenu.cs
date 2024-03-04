@@ -19,6 +19,10 @@ public class CombineMenu : MonoBehaviour
     Model firstModel;
     ObjectSelectionMenu object_menu => ObjectSelectionMenu.instance;
     CombineOperations selectedOperation = CombineOperations.Merge;
+
+    [SerializeField]
+    Sprite[] CombineIcons;
+
     public enum CombineOperations
     {
         Merge,
@@ -33,9 +37,11 @@ public class CombineMenu : MonoBehaviour
         foreach (Transform c in CombineMethods.transform) Destroy(c.gameObject);
         foreach (CombineOperations operation in Enum.GetValues(typeof(CombineOperations)))
         {
-            var t = Instantiate(PrefabHelper.prefabs.toggle_prefab, 
+            var t = Instantiate(PrefabHelper.prefabs.image_toggle_prefab, 
                 CombineMethods.transform).GetComponent<Toggle>();
             t.GetComponentInChildren<TMP_Text>().text = operation.ToString();
+            t.transform.GetChild(1).GetComponent<Image>().sprite = CombineIcons[(int)operation];
+            t.isOn = operation == selectedOperation;
             t.group = CombineMethods;
             t.onValueChanged.AddListener(value => { if(value) selectedOperation = operation; });
         }
@@ -52,6 +58,7 @@ public class CombineMenu : MonoBehaviour
             return;
         }
         FirstSelected.text = firstModel.ModelName;
+
     }
 
     private void FixedUpdate()
@@ -66,7 +73,7 @@ public class CombineMenu : MonoBehaviour
         Model m3 = null;
         if (m1 == m2 || m2 == null || m1 == null)
         {
-            PopupMenu.SetMessege("Selected a different model");
+            PopupMenu.SetMessege("Selected a different model than " + m1?.ModelName + " on the left");
             return;
         };
 
@@ -102,7 +109,7 @@ public class CombineMenu : MonoBehaviour
             m3.ModelName = selectedOperation.ToString();
             modelC.LoadModelFromFilter();
             m3.Recenter();
-            PopupMenu.SetMessege(m3.ModelName + " Created, other moddels hidden", PopupMenu.MessageType.Info);
+            PopupMenu.SetMessege(m3.ModelName + " Created, other models hidden", PopupMenu.MessageType.Info);
             modelC.UpdateMesh(m1);
             modelC.UpdateMesh(m2);
         }

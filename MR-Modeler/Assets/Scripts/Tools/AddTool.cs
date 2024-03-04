@@ -56,8 +56,7 @@ public class AddTool : SelectToolInterface
         base.OnUnSelect();
         if (addPreview != null)
         {
-            Destroy(addPreview);
-            addPreview = null;
+            EndPreview();
         }
         lineRenderer.gameObject.SetActive(false);
     }
@@ -490,7 +489,10 @@ public class AddTool : SelectToolInterface
                         PopupMenu.SetMessege("No Triangles to add found.");
                     for (int i = 1; i < orderedList.Count-1; i++)
                     {
-                        model.AddTriangle(orderedList[0], orderedList[i], orderedList[i+1]);
+                        if(model.AddTriangle(orderedList[0], orderedList[i], orderedList[i+1]) == null)
+                        {
+                            PopupMenu.SetMessege("Failed to create Triangle.");
+                        }
                     }
                 }
                 break;
@@ -507,43 +509,43 @@ public class AddTool : SelectToolInterface
         {
             case AddModes.Selection:
                 if (selectionC.targetMode == TargetMode.Single)
-                    return "Selection mode, At least Two points are required, the Single mode is not supported.";
+                    return "<u>Selection</u>: At least Two points are required, the Single mode is not supported.";
                 if (model.vertices.Count < 2)
-                    return "Selection mode, Not enough Points, select a different Mode to get started.";
+                    return "<u>Selection</u>: Not enough Points, select a different Mode to get started.";
 
                 var v = selectionC.GetAllSelectedVertices().Length;
                 if (v > 2)
-                    return "Selection mode, Three or more Points form Triangles.";
+                    return "<u>Selection</u>, Three or more Points form Triangles.";
                 if (v == 2)
-                    return "Selection mode, Two Points form an Edge.";
-                return "Selection mode, elements are added based on the number of selected Points. " +
+                    return "<u>Selection</u>, Two Points form an Edge.";
+                return "<u>Selection</u> mode: elements are added based on the number of selected Points. " +
                     "Two points form an Edge, Three or more form Triangles.";
             case AddModes.Attach:
                 switch (selectionC.selectionMode)
                 {
                     case SelectionMode.Vertecies:
-                        return "Attach mode, Add an unconnected point.";
+                        return "Add an unconnected point.";
                     case SelectionMode.Edges:
-                        return "Attach mode, An Edge is added to the closest point.";
+                        return "<u>Attach</u>, An Edge is added to the closest point.";
                     case SelectionMode.Triangles:
-                        return "Attach mode, A Triangle is added to the 2 closest points.";
+                        return "<u>Attach</u>, A Triangle is added to the 2 closest points.";
                     case SelectionMode.Faces:
-                        return "Attach mode, A Triangle is added to the closest Face.";
+                        return "<u>Attach</u>, A Triangle is added to the closest Face.";
                     default:
-                        return "Attach mode, The " + selectionC.selectionMode + " is not supported.";
+                        return "<u>Attach</u>, The " + selectionC.selectionMode + " is not supported.";
 
                 }
             case AddModes.Connect:
                 switch (selectionC.selectionMode)
                 {
                     case SelectionMode.Vertecies:
-                        return "Connect mode, Add an unconnected point.";
+                        return "Add an unconnected point.";
                     case SelectionMode.Edges:
-                        return "Connect mode, Add Edge between 2 closest unconnected points.";
+                        return "<u>Connect</u>, Add Edge between 2 closest unconnected points.";
                     case SelectionMode.Triangles:
-                        return "Connect mode, Add Triangle between 3 closest unconnected points.";
+                        return "<u>Connect</u>, Add Triangle between 3 closest unconnected points.";
                     default:
-                        return "Connect mode, The " + selectionC.selectionMode + " is not supported.";
+                        return "<u>Connect</u>, The " + selectionC.selectionMode + " is not supported.";
 
                 }
         }
@@ -563,7 +565,7 @@ public class AddTool : SelectToolInterface
     public override string GetDescription()
     {
         return "The add tool can be used to add points, edges or triangles. " +
-            "The Tool has the Selection, Attatch and Connect modes. " +
+            "The Tool has the <u>Selection</u>, <u>Attatch</u> and <u>Connect</u> modes. " +
             "Hold (Trigger) to preview the changes, press (A) to cancel. " +
             "Added Triangles always face the user.";
     }

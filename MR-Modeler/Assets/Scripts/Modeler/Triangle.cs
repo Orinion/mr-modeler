@@ -60,13 +60,15 @@ public class Triangle
         e2.SetDirEdge(v2, v3, this);
         e3.SetDirEdge(v3, v1, this);
     }
-    public void Flip()
+
+    public bool Flip()
     {
-        if (!CanCreate(v1, v3, v2)) return;
+        if (!CanCreate(v1, v3, v2)) return false;
         var temp = v2;
         v2 = v3;
         v3 = temp;
         SetupEdges();
+        return true;
     }
 
     public Vector3 Center => (v1.position + v2.position + v3.position) / 3;

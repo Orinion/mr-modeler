@@ -1,4 +1,5 @@
 using System.Linq;
+using UnityEditor;
 
 public class FlipTriangleTool : SelectToolInterface
 {
@@ -41,6 +42,16 @@ public class FlipTriangleTool : SelectToolInterface
         base.OnUpdate();
     }
 
+    bool tryFlipTs(Triangle[] ts)
+    {
+        foreach(Triangle t in ts)
+            model.RemoveTriangle(t);
+        foreach (Triangle t in ts)
+            if (model.AddTriangle(t.v1, t.v3, t.v2) == null)
+                return false;
+        return true;
+    }
+
     protected override void OnSelected()
     {
         if(selectionC.SelectionCount == 0)
@@ -48,25 +59,13 @@ public class FlipTriangleTool : SelectToolInterface
             PopupMenu.SetMessege("No Triangles selected");
             return;
         }
-
-        UndoController.instance.SaveCopy();
-        if (selectionC.SelectedTriangles.Count > 0) {
-            UndoController.instance.SaveCopy();
-            foreach (Triangle t in selectionC.SelectedTriangles)
-                t.Flip();
-
-            // fix faces
-            foreach (Triangle t in selectionC.SelectedTriangles)
-                foreach (var tn in t.face.triangles.ToArray())
-                    model.CheckTriangleFace(tn);
-        }
-
-        if (selectionC.SelectedFaces.Count > 0)
+        UndoController.instance.SaveCopy();        
+        var TsToFlip = selectionC.SelectedTriangles.Concat(selectionC.SelectedFaces.SelectMany(f => f.triangles)).Distinct().ToArray();
+        if(!tryFlipTs(TsToFlip))
         {
-            UndoController.instance.SaveCopy();
-            foreach (Face f in selectionC.SelectedFaces)
-                foreach (Triangle t in f.triangles)
-                    t.Flip();
+            PopupMenu.SetMessege("Flip not possible: conflicting Triangles");
+            UndoController.instance.LoadCopy();
+            return;
         }
         AudioHelper.PlayPress();
         selectionC.Clear();

@@ -9,7 +9,9 @@ public class MrMenu : MonoBehaviour
     [SerializeField]
     Button MR_Toggle;
     [SerializeField]
-    Button Lines_Toggle;
+    Button LinesButton;
+    [SerializeField]
+    Button ApplyZoomButton;
 
     [SerializeField]
     Slider Zoom;
@@ -35,26 +37,23 @@ public class MrMenu : MonoBehaviour
     {
         MR_Toggle.onClick.AddListener(() => { isMREnabled = !isMREnabled; UpdateMR(); });
         UpdateMR();
-        Lines_Toggle.onClick.AddListener(() => { TogggleLines(); });
-        Zoom.onValueChanged.AddListener(UpdateZoom); 
+        LinesButton.onClick.AddListener(() => { TogggleLines(); });
+        Zoom.onValueChanged.AddListener(UpdateZoom);
+        ApplyZoomButton.onClick.AddListener(ApplyZoom);
         OVRPlugin.useDynamicFoveatedRendering = true;
     }
 
     void UpdateZoom(float zoom)
     {
-        float zoomValue = (float)Math.Pow(2f, zoom - 1f) - 1f; 
-        if (!isMREnabled)
-        {
-            Zoom.transform.parent.gameObject.SetActive(true);
-            ModelController.Instance.Zoom = zoomValue;
-            ZoomValueText.text = string.Format(zoomValue >= 1.5f  ? "{0:N2}" : "{0:N3}", zoomValue);
-        }
-        else
-        {
-            Zoom.value = 2f;
-            ZoomValueText.text = "1.0f";
-            Zoom.transform.parent.gameObject.SetActive(false);
-        }
+        float zoomValue = (float)Math.Pow(2f, zoom - 1f) - 1f;
+        ModelController.Instance.Zoom = zoomValue;
+        ZoomValueText.text = string.Format(zoomValue >= 1.5f ? "{0:N2}" : "{0:N3}", zoomValue);
+    }
+
+    public void ApplyZoom()
+    {
+        ModelController.Instance.ApplyZoom();
+        Zoom.value = 2f;
     }
 
     public void UpdateMR()
@@ -74,14 +73,14 @@ public class MrMenu : MonoBehaviour
 
     private void OnEnable()
     {
-        Lines_Toggle.GetComponentInChildren<TMP_Text>().text =
+        LinesButton.GetComponentInChildren<TMP_Text>().text =
             enabled ? "Show All Edges" : "Only Border Edges";
     }
 
     public void TogggleLines()
     {
         bool enabled = !ModelController.Instance.DrawOnlyBorder;
-        Lines_Toggle.GetComponentInChildren<TMP_Text>().text =
+        LinesButton.GetComponentInChildren<TMP_Text>().text =
             enabled ? "Show All Edges" : "Only Border Edges";
         ModelController.Instance.DrawOnlyBorder = enabled;
     }

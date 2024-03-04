@@ -184,7 +184,10 @@ public class ModelController : MonoBehaviour
         foreach (Transform child in model.transform)
             if(child.GetComponent<MeshRenderer>())
                 Destroy(child.gameObject);
-        if (!model.isVisible) return;
+        if (!model.isVisible) {
+            SetupLines(model.transform, new Edge[0]);
+            return;
+        };
         m.vertices = model.vertices.Select(v => v.position).ToArray();
         m.triangles = model.triangles.SelectMany(t => t.Indecies).ToArray();
         m.RecalculateBounds();
@@ -248,4 +251,10 @@ public class ModelController : MonoBehaviour
         UpdateMesh(SelectedModel);
     }
 
+    public void ApplyZoom()
+    {
+        foreach (var v in SelectedModel.vertices)
+            v.position *= zoom;
+        Zoom = 1;
+    }
 }

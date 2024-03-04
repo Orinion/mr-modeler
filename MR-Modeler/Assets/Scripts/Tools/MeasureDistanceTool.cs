@@ -51,11 +51,12 @@ public class MeasureDistanceTool : ToolInterface
 
         if (startPreview != null)
         {
+            var p = pos;
             // Update preview position
-            last_distance = Vector3.Distance(startPreview.transform.position, pos) / zoom;
-            lineRenderer.SetPosition(1, pos);
+            last_distance = Vector3.Distance(startPreview.transform.position, p) / zoom;
+            lineRenderer.SetPosition(1, p);
 
-            endPreview.transform.position = pos;            
+            endPreview.transform.position = p;            
 
             if (hand.TriggerUp)
             {               

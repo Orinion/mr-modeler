@@ -1,10 +1,12 @@
-using Oculus.Interaction;
 using UnityEngine;
+using UnityEngine.UI;
 /**
 * Abstract class for each tool to have a streamlined interface 
 **/
 public abstract class ToolInterface : MonoBehaviour
 {
+    [SerializeField]
+    public Sprite icon;
     protected ModelController modelC => ModelController.Instance;
     protected SelectionController selectionC => SelectionController.Instance;
     protected Model model => modelC.SelectedModel;

@@ -56,8 +56,10 @@ public class ObjectSelectionMenu : MonoBehaviour
         if (controller.models.Count == 0) return;
         for (int i = 0; i < controller.models.Count; i++)
         {
-            var g = Instantiate(PrefabHelper.prefabs.toggle_prefab, objectToggleGroup.transform);
+            var g = Instantiate(PrefabHelper.prefabs.model_toggle_prefab, objectToggleGroup.transform);
             g.GetComponentInChildren<TMP_Text>().text = controller.models[i].ModelName;
+            g.transform.GetChild(2).GetComponent<Image>().enabled = !controller.models[i].isVisible;
+            g.transform.GetChild(3).GetComponent<Image>().enabled = controller.models[i].isLocked;
             var t = g.GetComponent<Toggle>();
             t.group = objectToggleGroup;
             t.isOn = i == controller.Selected;
@@ -74,6 +76,7 @@ public class ObjectSelectionMenu : MonoBehaviour
         controller.Selected = index;
         UpdateSelected();
     }
+
     private void UpdateSelected()
     {
         var m = model;
@@ -104,14 +107,14 @@ public class ObjectSelectionMenu : MonoBehaviour
     void ChangeVisibility(bool value)
     {
         model.isVisible = value;
-        UpdateSelected();
+        UpdateObjects();
         controller.UpdateMesh();
     }
 
     void ChangeLocked(bool value)
     {
         model.isLocked = value;
-        UpdateSelected();
+        UpdateObjects();
         controller.UpdateMesh();
     }
 

@@ -62,17 +62,26 @@ public class MoveSelectionTool : SelectToolInterface
             AudioHelper.PlayPoke();
         }
 
-        if(hasAlignmentSelection && !isMoving && hand.TriggerDown)
+        if(hasAlignmentSelection && !isMoving )
         {
-            var cv = selectionC.GetClosestVertex(hand.triggerPos);
-            vertices = new Vertex[] {cv};
+            if (OVRInput.GetDown(OVRInput.Button.One))
+            {
+                hasAlignmentSelection = false;
+                AudioHelper.PlayPoke();
+            }
+            if(hand.TriggerDown)
+            {
+                var cv = selectionC.GetClosestVertex(hand.triggerPos);
+                vertices = new Vertex[] { cv };
 
-            isMoving = true;
-            UndoController.instance.SaveCopy();
-            foreach (var v in vertices)
-                vOffsets[v] = GetHandOffset(v.GlobalPosition(model));
-            AudioHelper.PlayPress();
-            return;
+                isMoving = true;
+                UndoController.instance.SaveCopy();
+                foreach (var v in vertices)
+                    vOffsets[v] = GetHandOffset(v.GlobalPosition(model));
+                AudioHelper.PlayPress();
+                return;
+
+            }
         }
 
         if (isMoving)
@@ -109,27 +118,28 @@ public class MoveSelectionTool : SelectToolInterface
     {
         if (model == null || model.isLocked) return "No valid Model";
 
-        if (hasAlignmentSelection && !isMoving) return "Select the point you want to move";
+        if (hasAlignmentSelection && !isMoving) return "<u>Align</u> mode. Select the point you want to move";
         if (isMoving) return "Moving...";
-        if (alignToSelection) return "Select the parts you want to Align to";
-        var aligned = alignToSelection ? " Aligned" : "";
-        return moveType.ToString() + aligned;
+        if (alignToSelection) return "<u>Align</u> mode. Select the parts you want to Align to";
+        return moveType.ToString() + " "+ selectionC.selectionMode.ToString() +" mode";
     }
 
     public override string GetButtonText()
     {
-        if (hasAlignmentSelection && !isMoving) return "Select Point: (Trigger)";
+        if (hasAlignmentSelection && !isMoving) return "Select Point to Move: (Trigger), Cancel: (A)";
         if (isMoving) return "Stop Movement: (Trigger)";
-        if (alignToSelection) return "Select Alignment: (Trigger), Movement: (A), Align: (B)";
-        return "Select: (Trigger), Movement: (A), Align: (B)";
+        string trigger = alignToSelection ? "Select Alignment: (Trigger), " : "Select: (Trigger), ";
+        string other_movement = moveType == MoveType.Relative ? "Grab Mode: (A), " : "Relative Mode: (A), " ;
+        string align = alignToSelection ? "Stop Align : (B)" : "Align: (B)";
+        return trigger + other_movement + align;
     }
 
     public override string GetDescription()
     {
         return "This Tool can move parts of the model. " +
             "Which parts can be selected depending on the selection mode. " +
-            "In \"Alignment\" mode, the alignment Points are selected first, then the Point to be moved. " +
-            "\"Relative\" copies the movements of the hand, \"Grab\" retains the relative position to the hand.";
+            "The <u>Alignment</u> mode has two steps: with the first Trigger press, the elements for alignment are selected. Pressing it again selects a single Point, that is aligned to the element from step one. " +
+            "<u>Relative</u> copies the position of the hand, <u>Grab</u> also retains the rotation to the hand.";
     }
 
     protected override void OnSelected()
