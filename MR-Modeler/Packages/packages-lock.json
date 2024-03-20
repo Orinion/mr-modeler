@@ -14,13 +14,6 @@
       "dependencies": {},
       "hash": "b6b2a6815f81ea2c61ae9f22d8e0635d363b5212"
     },
-    "com.darktable.xrgizmos": {
-      "version": "https://github.com/darktable/XRGizmos.git",
-      "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "558f23b6ed48f7aabca66e190dac1a6bcb37bce8"
-    },
     "com.meta.xr.depthapi": {
       "version": "https://github.com/oculus-samples/Unity-DepthAPI.git?path=/Packages/com.meta.xr.depthapi",
       "depth": 0,
@@ -165,13 +158,6 @@
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
-    },
-    "com.tayx.graphy": {
-      "version": "https://github.com/Tayx94/graphy.git",
-      "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "55a8d1199c51a5eeafdae734eebd15970e69a391"
     },
     "com.unity.ai.navigation": {
       "version": "1.1.4",

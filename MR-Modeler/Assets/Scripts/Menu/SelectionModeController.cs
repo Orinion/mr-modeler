@@ -28,7 +28,7 @@ public class SelectionModeController : MonoBehaviour
 
     void InitListeners()
     {
-        controller.selectionMode = SelectionMode.Vertecies;
+        controller.selectionMode = SelectionMode.Vertices;
         var toggles = selectionModeToggleGroup.GetComponentsInChildren<Toggle>();
         foreach(SelectionMode mode in System.Enum.GetValues(typeof(SelectionMode)))
         {
@@ -121,8 +121,8 @@ public class SelectionModeController : MonoBehaviour
 
     string GetCounts()
     {
-        if (controller.selectionMode == SelectionMode.Vertecies)
-            return controller.SelectedVertecies.Count + " Points";
+        if (controller.selectionMode == SelectionMode.Vertices)
+            return controller.SelectedVertices.Count + " Points";
         if (controller.selectionMode == SelectionMode.Edges)
             return controller.SelectedEdges.Count + " Edges";
         if (controller.selectionMode == SelectionMode.Triangles)

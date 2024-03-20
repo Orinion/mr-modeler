@@ -9,7 +9,7 @@ public class ScanTool : ToolInterface
     public override string ToolName => "Scan";
     public override bool BlockGrab() => preview != null;
     private Resolution resolution = Resolution.mid;
-    int pixel => (int)resolution;
+    int pixels => (int)resolution;
     private ScanSize distance = ScanSize.small;
     float diameter => ((int)distance) / 100f;
     float radius => ((int)distance) / 200f;
@@ -128,11 +128,11 @@ public class ScanTool : ToolInterface
         List<Vector3> coords = new();
         Vector3 up = cameraT.transform.up;
         Vector3 right = cameraT.transform.right;
-        float rPerPixel = diameter / pixel;
+        float rPerPixel = diameter / pixels;
 
         // create list of viewspace vectors
-        for (int y = 0; y < pixel; y++)
-            for (int x = 0; x < pixel; x++)
+        for (int y = 0; y < pixels; y++)
+            for (int x = 0; x < pixels; x++)
             {
                 var xdiff = up * (x * rPerPixel - radius);
                 var ydiff = right * (y * rPerPixel - radius);
@@ -168,32 +168,32 @@ public class ScanTool : ToolInterface
             if (Vector3.Distance(coords[i],p) > diameter) return null;
             return m.AddVertexGlobal(p);
         } ).ToArray();
-        // connect vertecies to create mesh
-        for (int y = 0; y + 1 < pixel; y++)
-            for (int x = 0; x + 1 < pixel; x++)
+        // connect vertices to create mesh
+        for (int y = 0; y + 1 < pixels; y++)
+            for (int x = 0; x + 1 < pixels; x++)
             {
                 /* p1-p2
                  * | / |
                  * p3-p4
                  * 
                  */
-                Vertex p3 = vs[x + (y + 1) * pixel], p2 = vs[x + 1 + y * pixel];
+                Vertex p3 = vs[x + (y + 1) * pixels], p2 = vs[x + 1 + y * pixels];
                 if (p2 == null || p3 == null) continue;
-                Vertex p1 = vs[x + y * pixel], p4 = vs[x + 1 + (y + 1) * pixel];
+                Vertex p1 = vs[x + y * pixels], p4 = vs[x + 1 + (y + 1) * pixels];
                 // check if distance too big
                 if (p1 != null && p1.Distance(p3.position) < rPerPixel * 3)
                     m.AddTriangle(p1, p2, p3);
                 if (p4 != null && p2.Distance(p3.position) < rPerPixel * 3)
                     m.AddTriangle(p2, p4, p3);
             }
-        // Remove single Vs
-        foreach (var v in m.vertices.ToArray())
-            if(v.triangles.Count == 0) 
-                m.RemoveVertex(v);
         // Remove unconnected Ts
         foreach (var t in m.triangles.ToArray())
             if (t.ConnectedTriangles.Length == 0)
                 m.RemoveTriangle(t);
+        // Remove single Vs
+        foreach (var v in m.vertices.ToArray())
+            if(v.triangles.Count == 0) 
+                m.RemoveVertex(v);
 
         if (m.vertices.Count > 0)
         {

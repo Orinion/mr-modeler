@@ -16,7 +16,7 @@ public class AddTool : SelectToolInterface
 
     public override string ToolName => "Add";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{ 
-        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, /*SelectionMode.Faces*/}; 
+        SelectionMode.Vertices, SelectionMode.Edges, SelectionMode.Triangles, /*SelectionMode.Faces*/}; 
     // TODO Fix Add Faces
 
     AddModes addMode = AddModes.Attach;
@@ -64,7 +64,7 @@ public class AddTool : SelectToolInterface
     private Vertex[] FindVsForEdge()
     {
         var localP = model.transform.InverseTransformPoint(hand.triggerPos);
-        // Get 2 closest vertecies to position
+        // Get 2 closest vertices to position
         var vs = model.vertices.OrderBy(v => v.Distance(localP));
         if (vs.Count() < 2) return null;
         Vertex first = vs.First();
@@ -83,7 +83,7 @@ public class AddTool : SelectToolInterface
         if (model.vertices.Count < 2) return null;
 
         var localP = model.transform.InverseTransformPoint(hand.triggerPos);
-        // Get 2 closest vertecies to position
+        // Get 2 closest vertices to position
         var vs = model.vertices.OrderBy(v => v.Distance(localP));
         // closest edge
         var e = model.edges.OrderBy(e => e.Distance(localP)).FirstOrDefault();
@@ -99,7 +99,7 @@ public class AddTool : SelectToolInterface
     {
         if (model.vertices.Count < 3) return null;
         var localP = model.transform.InverseTransformPoint(hand.triggerPos);
-        // Get 3 closest vertecies to position
+        // Get 3 closest vertices to position
         var vs = model.vertices.OrderBy(v => v.Distance(localP));
         Vertex first = vs.First(), second = vs.Skip(1).First();
         int rest = Math.Min(5, vs.Count() - 2);
@@ -127,12 +127,12 @@ public class AddTool : SelectToolInterface
         if (addMode == AddModes.Selection)
         {
             smc.UpdateInteractable(new[] { TargetMode.Multiple, TargetMode.Box });
-            smc.UpdateInteractable(new[] { SelectionMode.Vertecies });
+            smc.UpdateInteractable(new[] { SelectionMode.Vertices });
         }
         else
         {
             smc.UpdateInteractable(new[] { TargetMode.Single });
-            smc.UpdateInteractable(new[] { SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles });
+            smc.UpdateInteractable(new[] { SelectionMode.Vertices, SelectionMode.Edges, SelectionMode.Triangles });
         }
 
     }
@@ -245,14 +245,14 @@ public class AddTool : SelectToolInterface
         // Update preview position
         switch (selectionC.selectionMode)
         {
-            case SelectionMode.Vertecies:
+            case SelectionMode.Vertices:
                 // Preview: hand position
                 addPreview.transform.position = hand.triggerPos;
                 HideLine();
                 break;
             case SelectionMode.Edges:
                 {
-                    // Preview: closest Vertecy to hand + hand pos
+                    // Preview: closest Vertex to hand + hand pos
                     lineRenderer.positionCount = 2;
 
                     var p1 = hand.triggerPos;
@@ -298,7 +298,7 @@ public class AddTool : SelectToolInterface
         // Update preview position
         switch (selectionC.selectionMode)
         {
-            case SelectionMode.Vertecies:
+            case SelectionMode.Vertices:
                 {
                     var p = model.transform.InverseTransformPoint(hand.triggerPos);
                     UndoController.instance.SaveCopy();
@@ -356,14 +356,14 @@ public class AddTool : SelectToolInterface
         // Update preview position
         switch (selectionC.selectionMode)
         {
-            case SelectionMode.Vertecies:
+            case SelectionMode.Vertices:
                 // Preview: hand to aligned position of hand
                 addPreview.transform.position = hand.triggerPos;
                 UpdateLine(hand.triggerPos, addPreview.transform.position);
                 break;
             case SelectionMode.Edges:
                 {
-                    // Preview: two closest Vertecies to hand
+                    // Preview: two closest Vertices to hand
                     lineRenderer.positionCount = 2;
                     var vs = FindVsForEdge();
                     if(vs == null) break;
@@ -391,7 +391,7 @@ public class AddTool : SelectToolInterface
         // Update preview position
         switch (selectionC.selectionMode)
         {
-            case SelectionMode.Vertecies:
+            case SelectionMode.Vertices:
                 UndoController.instance.SaveCopy();
                 model.AddVertexGlobal(hand.triggerPos);
                 break;
@@ -523,7 +523,7 @@ public class AddTool : SelectToolInterface
             case AddModes.Attach:
                 switch (selectionC.selectionMode)
                 {
-                    case SelectionMode.Vertecies:
+                    case SelectionMode.Vertices:
                         return "Add an unconnected point.";
                     case SelectionMode.Edges:
                         return "<u>Attach</u>, An Edge is added to the closest point.";
@@ -538,7 +538,7 @@ public class AddTool : SelectToolInterface
             case AddModes.Connect:
                 switch (selectionC.selectionMode)
                 {
-                    case SelectionMode.Vertecies:
+                    case SelectionMode.Vertices:
                         return "Add an unconnected point.";
                     case SelectionMode.Edges:
                         return "<u>Connect</u>, Add Edge between 2 closest unconnected points.";
@@ -565,7 +565,7 @@ public class AddTool : SelectToolInterface
     public override string GetDescription()
     {
         return "The add tool can be used to add points, edges or triangles. " +
-            "The Tool has the <u>Selection</u>, <u>Attatch</u> and <u>Connect</u> modes. " +
+            "The Tool has the <u>Selection</u>, <u>Attach</u> and <u>Connect</u> modes. " +
             "Hold (Trigger) to preview the changes, press (A) to cancel. " +
             "Added Triangles always face the user.";
     }

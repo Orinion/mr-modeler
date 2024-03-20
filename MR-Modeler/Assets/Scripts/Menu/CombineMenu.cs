@@ -82,7 +82,7 @@ public class CombineMenu : MonoBehaviour
             case CombineOperations.Merge:
                 var nv = m2.vertices.Select(v => m1.AddVertexGlobal(v.GlobalPosition(m2))).ToArray();
                 foreach (Triangle t in m2.triangles)
-                    m1.AddTriangle(t.Vertecies.Select(v => nv[v.index]).ToArray());
+                    m1.AddTriangle(t.Vertices.Select(v => nv[v.index]).ToArray());
                 break;
             case CombineOperations.Union:
                 var result_union = CSG.Union(m1.gameObject, m2.gameObject);

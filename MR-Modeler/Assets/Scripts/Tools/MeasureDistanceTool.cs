@@ -3,12 +3,12 @@ using UnityEngine;
 public class MeasureDistanceTool : ToolInterface
 {
     public override string ToolName => "Distance";
-    public override bool BlockGrab() => attatchToClosest && startPreview != null;
-    public override SelectionMode[] SupportedModes => new SelectionMode[]{ SelectionMode.Vertecies, SelectionMode.Edges};
+    public override bool BlockGrab() => attachToClosest && startPreview != null;
+    public override SelectionMode[] SupportedModes => new SelectionMode[]{ SelectionMode.Vertices, SelectionMode.Edges};
 
-    private Vector3 pos => attatchToClosest ? selectionC.GetClosestGlobalVector(hand.triggerPos) : hand.triggerPos;
+    private Vector3 pos => attachToClosest ? selectionC.GetClosestGlobalVector(hand.triggerPos) : hand.triggerPos;
     private float zoom => ModelController.Instance.Zoom;
-    private bool attatchToClosest = false;
+    private bool attachToClosest = false;
     private GameObject startPreview;
     private GameObject endPreview;
 
@@ -17,6 +17,7 @@ public class MeasureDistanceTool : ToolInterface
     [SerializeField]
     private Material lineMaterial;
     private LineRenderer lineRenderer;
+
     // Called when the Tool is selected
     public override void OnSelect()
     {
@@ -24,7 +25,6 @@ public class MeasureDistanceTool : ToolInterface
             positionCount: 2, enabled: false, widthMultiplier: 0.005f);
         last_distance = 0;
     }
-
 
     // Called when the Tool is unselected
     public override void OnUnSelect()
@@ -42,11 +42,11 @@ public class MeasureDistanceTool : ToolInterface
     public override void OnUpdate()
     {
         if (model == null || model.vertices.Count < 2)
-            attatchToClosest = false;
+            attachToClosest = false;
         else if (OVRInput.GetDown(OVRInput.Button.One))
         {
             AudioHelper.PlayPoke();
-            attatchToClosest = !attatchToClosest;
+            attachToClosest = !attachToClosest;
         }
 
         if (startPreview != null)
@@ -86,12 +86,12 @@ public class MeasureDistanceTool : ToolInterface
         var distance = last_distance * 100;
         var format = distance >= 10f ? "{0:N1}" : distance >= 1.5f ? "{0:N2}" : "{0:N3}";
         return $"Distance: {string.Format(format, distance)}cm\n" +
-            (attatchToClosest ? "Attatch " : "");
+            (attachToClosest ? "Attach " : "");
     }
 
     public override string GetButtonText()
     {
-        return "Toggle Attatch: (A), Measure: (Trigger)";
+        return "Toggle Attach: (A), Measure: (Trigger)";
     }
 
     public override bool RequiresModel() => false;

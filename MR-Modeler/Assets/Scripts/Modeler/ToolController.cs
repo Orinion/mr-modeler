@@ -87,8 +87,8 @@ public class ToolController : MonoBehaviour
         }
 
         currentTool.OnUpdate();
-        ToolInfo.text = "Settings: " + currentTool.GetInfoText();
-        ButtonInfo.text = "Buttons: " + currentTool.GetButtonText();        
+        ToolInfo.text = "<u>Settings</u>: " + currentTool.GetInfoText();
+        ButtonInfo.text = "<u>Buttons</u>: " + currentTool.GetButtonText();        
     }
 
     public void UnSelect()

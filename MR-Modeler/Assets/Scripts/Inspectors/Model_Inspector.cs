@@ -27,19 +27,19 @@ public class Model_Inspector : Editor
 
         model.transform.localScale = Vector3.one * EditorGUILayout.Slider("Scale:",model.transform.localScale.x, 0.1f, 10f);
 
-        drawVertecies = GUILayout.Toggle(drawVertecies, "Draw Vertecies");
+        drawVertices = GUILayout.Toggle(drawVertices, "Draw Vertices");
         drawFaceNomals = GUILayout.Toggle(drawFaceNomals, "Draw Face Normals");
 
         DrawDefaultInspector();
     }
 
     static bool drawFaceNomals = false;
-    static bool drawVertecies = false;
+    static bool drawVertices = false;
 
     [DrawGizmo(GizmoType.Selected | GizmoType.Active)]
     static void DrawGizmoForModel(Model model, GizmoType gizmoType)
     {
-        if (drawVertecies)
+        if (drawVertices)
         {
             foreach (var v in model.vertices)
             {

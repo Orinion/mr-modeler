@@ -1,0 +1,7 @@
+The controller Diagram is by Patrick Owens
+https://www.figma.com/community/file/990323039387125706/oculus-controller-diagram
+License: CC By 4.0
+
+The icons are by the Blender foundation
+https://ui.blender.org/icons
+License: CC-BY-SA 4.0

@@ -9,7 +9,7 @@ public class TutorialStepMoveTool2 : TutorialStep
         if (ToolController.instance.currentTool is not MoveSelectionTool)
             return "Select the Move Tool.";
 
-        return "By Selecting the \"Edge\" selection mode, we change the behavior of the Tool. " +
+        return "Select the \"Edge\" selection mode at the top, to change the target of the Tool. " +
             "Next Press Trigger to select an Edge and a second time to end the movement.";
     }
     private void OnEnable()

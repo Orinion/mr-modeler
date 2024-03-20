@@ -4,7 +4,7 @@ using UnityEngine;
 
 public enum SelectionMode
 {
-    Vertecies,
+    Vertices,
     Edges,
     Triangles,
     Faces,
@@ -19,7 +19,7 @@ public enum TargetMode
 
 public class SelectionController : MonoBehaviour
 {
-    public SelectionMode selectionMode = SelectionMode.Vertecies;
+    public SelectionMode selectionMode = SelectionMode.Vertices;
     public TargetMode targetMode = TargetMode.Single;
     private MeshFilter meshFilter;
     private Mesh mesh => meshFilter.sharedMesh;
@@ -27,16 +27,16 @@ public class SelectionController : MonoBehaviour
     private Model model => controller?.SelectedModel;
     private Model lastModel = null;
 
-    public HashSet<Vertex> SelectedVertecies = new();
+    public HashSet<Vertex> SelectedVertices = new();
     public HashSet<Edge> SelectedEdges = new();
     public HashSet<Triangle> SelectedTriangles = new();
     public HashSet<Face> SelectedFaces = new();
 
-    public List<GameObject> VertecyHighlighters = new();
+    public List<GameObject> VertexHighlighters = new();
     public List<LineRenderer> EdgeHighlighters = new();
 
     public int SelectionCount => SelectedFaces.Count + SelectedTriangles.Count 
-        + SelectedEdges.Count + SelectedVertecies.Count;
+        + SelectedEdges.Count + SelectedVertices.Count;
     public bool drawDebugLines = false;
 
     [SerializeField]
@@ -47,8 +47,8 @@ public class SelectionController : MonoBehaviour
     SelectionController() { Instance = this; }
     public Vertex[] GetAllSelectedVertices()
     {
-       return SelectedVertecies.Concat(SelectedEdges.SelectMany(e => new Vertex[] { e.Start, e.End }))
-            .Concat(SelectedTriangles.SelectMany(t => t.Vertecies))
+       return SelectedVertices.Concat(SelectedEdges.SelectMany(e => new Vertex[] { e.Start, e.End }))
+            .Concat(SelectedTriangles.SelectMany(t => t.Vertices))
             .Concat(SelectedFaces.SelectMany(f => f.Vertices())).Distinct().ToArray();
     }
 
@@ -83,7 +83,7 @@ public class SelectionController : MonoBehaviour
             return;
 
         Gizmos.color = Color.red;
-        foreach(Vertex v in SelectedVertecies)
+        foreach(Vertex v in SelectedVertices)
             Gizmos.DrawWireSphere(transform.TransformPoint(v.position), 0.01f);
 
         foreach (Edge e in SelectedEdges)
@@ -97,7 +97,7 @@ public class SelectionController : MonoBehaviour
 
     public void Clear()
     {
-        SelectedVertecies.Clear();
+        SelectedVertices.Clear();
         SelectedEdges.Clear();
         SelectedTriangles.Clear();
         SelectedFaces.Clear();
@@ -106,14 +106,14 @@ public class SelectionController : MonoBehaviour
 
     public void ClearDeleted()
     {
-        foreach(Vertex v in SelectedVertecies.ToArray())
+        foreach(Vertex v in SelectedVertices.ToArray())
             if(model.FindVertex(v.position) == null)
-                SelectedVertecies.Remove(v);
+                SelectedVertices.Remove(v);
         foreach (Edge e in SelectedEdges.ToArray())
             if (model.FindEdge(e.Start, e.End) == null)
                 SelectedEdges.Remove(e);
         foreach (Triangle t in SelectedTriangles.ToArray())
-            if (model.FindTriangle(t.Vertecies) == null)
+            if (model.FindTriangle(t.Vertices) == null)
                 SelectedTriangles.Remove(t);
         foreach (Face f in SelectedFaces.ToArray())
             if (!model.faces.Contains(f))
@@ -125,16 +125,16 @@ public class SelectionController : MonoBehaviour
     {
         var m = mesh;
         m.Clear();
-        //Find all selected vertecies in selected triangles and faces
+        //Find all selected Vertices in selected triangles and faces
         HashSet<Vector3> verts = new();
         foreach(Triangle tri in SelectedTriangles)
-            foreach(Vertex v in tri.Vertecies)
+            foreach(Vertex v in tri.Vertices)
                 verts.Add(v.position);
         foreach (Face f in SelectedFaces)
             foreach (Vertex v in f.Vertices())
                 verts.Add(v.position);
-        var vertecies = verts.ToList();
-        m.vertices = vertecies.ToArray();
+        var vertices = verts.ToList();
+        m.vertices = vertices.ToArray();
 
         //Find all selected triangles in selected triangles and faces
         HashSet<Vector3[]> tris = new();
@@ -143,7 +143,7 @@ public class SelectionController : MonoBehaviour
         foreach (Face f in SelectedFaces)
             foreach (Triangle tri in f.triangles)
                 tris.Add(new Vector3[] { tri.v1.position, tri.v2.position, tri.v3.position });
-        var triangles = tris.SelectMany(vs => vs.Select(v => vertecies.IndexOf(v))); // convert to index
+        var triangles = tris.SelectMany(vs => vs.Select(v => vertices.IndexOf(v))); // convert to index
         m.triangles = triangles.ToArray();
 
         // Create Highlighted Edges
@@ -161,15 +161,15 @@ public class SelectionController : MonoBehaviour
             EdgeHighlighters.Add(lineRenderer);
         }
 
-        // Create Highlighted Vertecies
-        foreach (var v in VertecyHighlighters)
+        // Create Highlighted Vertices
+        foreach (var v in VertexHighlighters)
             Destroy(v);
-        VertecyHighlighters.Clear();
-        foreach (var v in SelectedVertecies)
+        VertexHighlighters.Clear();
+        foreach (var v in SelectedVertices)
         {
             var h = Instantiate(PrefabHelper.prefabs.highlight_prefab, transform);
             h.transform.localPosition = v.position;
-            VertecyHighlighters.Add(h);
+            VertexHighlighters.Add(h);
         }
     }
 
@@ -189,7 +189,7 @@ public class SelectionController : MonoBehaviour
         var m = model;
         switch (selectionMode)
         {
-            case SelectionMode.Vertecies:
+            case SelectionMode.Vertices:
                 if (ModelController.Instance.DrawOnlyBorder)
                     return model.BorderVertices.Min(v => v.Distance(position));
                 else
@@ -211,7 +211,7 @@ public class SelectionController : MonoBehaviour
     public Vertex GetClosestVertex(Vector3 pos)
     {
         pos = model.transform.InverseTransformPoint(pos);
-        var dist = getClosestDistance(pos, SelectionMode.Vertecies);
+        var dist = getClosestDistance(pos, SelectionMode.Vertices);
         if (ModelController.Instance.DrawOnlyBorder)
             return model.BorderVertices.FirstOrDefault(v => v.Distance(pos) == dist);
         else
@@ -246,7 +246,7 @@ public class SelectionController : MonoBehaviour
     {
         switch (selectionMode)
         {
-            case SelectionMode.Vertecies:
+            case SelectionMode.Vertices:
                 if (model.vertices.Count == 0) return pos;
                 return GetClosestVertex(pos).position;
                 case SelectionMode.Edges:
@@ -287,8 +287,8 @@ public class SelectionController : MonoBehaviour
         if (model.vertices.Count == 0) return;
         switch (selectionMode)
         {
-            case SelectionMode.Vertecies:
-                SelectedVertecies.Add(GetClosestVertex(pos));
+            case SelectionMode.Vertices:
+                SelectedVertices.Add(GetClosestVertex(pos));
                 break;
             case SelectionMode.Edges:
                 if (model.edges.Length > 0)
@@ -326,7 +326,7 @@ public class SelectionController : MonoBehaviour
                 SelectedEdges.OrderBy(e => e.Distance(localPos)).First(), position);
 
         return OrientationHelper.AlignToVertex(model,
-            SelectedVertecies.OrderBy(v => v.Distance(localPos)).First(), position);
+            SelectedVertices.OrderBy(v => v.Distance(localPos)).First(), position);
     }
 
     public void SelectBox(Vector3 position1, Vector3 position2)
@@ -341,9 +341,9 @@ public class SelectionController : MonoBehaviour
 
         switch (selectionMode)
         {
-            case SelectionMode.Vertecies:
-                var vertecies = model.vertices.FindAll(v => InBox(v.GlobalPosition(m)));
-                vertecies.ForEach(v => SelectedVertecies.Add(v));
+            case SelectionMode.Vertices:
+                var vertices = model.vertices.FindAll(v => InBox(v.GlobalPosition(m)));
+                vertices.ForEach(v => SelectedVertices.Add(v));
                 break;
             case SelectionMode.Edges:
                 var edges = model.edges.ToList().FindAll(e => InBox(m.transform.TransformPoint(e.Center)));

@@ -8,9 +8,9 @@ public class ExtrudeTool : SelectToolInterface
 {
     protected struct TriangleGroup
     {
-        public TriangleGroup(IEnumerable<Vertex> vertecies, Vector3 normal)
+        public TriangleGroup(IEnumerable<Vertex> vertices, Vector3 normal)
         {
-            vs = vertecies.ToArray();
+            vs = vertices.ToArray();
             start = vs.Select(v => v.position).ToArray();
             this.normal = normal;
         }
@@ -114,7 +114,7 @@ public class ExtrudeTool : SelectToolInterface
            Where(g => g.Count() == 1).Select(g => g.First()).ToArray();
 
         Dictionary<Vertex, Vertex> oldNewMap = new();
-        Vertex[] oldVs = ts.SelectMany(t=>t.Vertecies).Distinct().ToArray();
+        Vertex[] oldVs = ts.SelectMany(t=>t.Vertices).Distinct().ToArray();
         // Create an ordered list of border vs
         List<Vertex> orderdBorder = new() { borderEdges.First().Start };
         {
@@ -149,7 +149,7 @@ public class ExtrudeTool : SelectToolInterface
         // connect non border vs with new border vs
         foreach (var t in ts)
         {
-            if (t.Vertecies.Any(v => orderdBorder.Contains(v)))
+            if (t.Vertices.Any(v => orderdBorder.Contains(v)))
             {
                 Vertex v1 = orderdBorder.Contains(t.v1) ? oldNewMap[t.v1] : t.v1;
                 Vertex v2 = orderdBorder.Contains(t.v2) ? oldNewMap[t.v2] : t.v2;
@@ -222,7 +222,7 @@ public class ExtrudeTool : SelectToolInterface
         // connect non border vs with new border vs
         foreach (var t in oldTriangles)
         {
-            if(t.Vertecies.Any(v => oldB.Contains(v)))
+            if(t.Vertices.Any(v => oldB.Contains(v)))
             {
                 Vertex v1 = oldB.Contains(t.v1) ? oldNewMap[t.v1] : t.v1;
                 Vertex v2 = oldB.Contains(t.v2) ? oldNewMap[t.v2] : t.v2;

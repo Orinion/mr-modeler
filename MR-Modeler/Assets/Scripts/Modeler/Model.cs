@@ -23,11 +23,11 @@ public class Model : MonoBehaviour
         } 
     }
 
-    // List of all vertecies
+    // List of all Vertices
     public List<Vertex> vertices = new();
     // List of "unconnected" Edges
     public List<Edge> singleEdges = new();
-    // List of faces, that create the mesh
+    // List of Faces, that create the mesh
     public List<Face> faces = new();
 
     public Triangle[] triangles => faces.SelectMany(f => f.triangles).ToArray();
@@ -78,9 +78,9 @@ public class Model : MonoBehaviour
 
     public void RemoveVertex(Vertex v)
     {
-        // remove from vertecies
+        // remove from Vertices
         vertices.Remove(v);
-        // update index of following vertecies
+        // update index of following Vertices
         for (int i = v.index; i < vertices.Count; i++)
             vertices[i].index = i;
         // remove sinle edges
@@ -126,7 +126,7 @@ public class Model : MonoBehaviour
         // Remove old face if only triangle
         RemoveTriangle(t);
         // Readd to Model
-        AddTriangle(t.Vertecies); 
+        AddTriangle(t.Vertices); 
         // check other ts of face
         foreach (var t2 in t.face.triangles.ToArray())
             CheckTriangleFace(t2);
@@ -153,7 +153,7 @@ public class Model : MonoBehaviour
     }
 
     /**
-    * Add trinagle using vertecy indicies
+    * Add trinagle using vertex indicies
     */
     public Triangle AddTriangle(Vertex[] t)
     {
@@ -219,8 +219,8 @@ public class Model : MonoBehaviour
             t.face.triangles.Remove(t);
         else
             faces.Remove(t.face);
-        // Remove from vertecy list
-        foreach (var v in t.Vertecies)
+        // Remove from vertices list
+        foreach (var v in t.Vertices)
             v?.triangles.Remove(t);
         // Remove from Edges
         foreach (Edge e in t.Edges)
@@ -272,14 +272,14 @@ public class Model : MonoBehaviour
 
         if (t1 != null)
         {
-            var r = t1.Vertecies.First(v => v != e.Start && v != e.End);
+            var r = t1.Vertices.First(v => v != e.Start && v != e.End);
             RemoveTriangle(t1);
             AddTriangle(e.Start, n, r);
             AddTriangle(n, e.End, r);
         }
         if (t2 != null)
         {
-            var l = t2.Vertecies.First(v => v != e.Start && v != e.End);
+            var l = t2.Vertices.First(v => v != e.Start && v != e.End);
             RemoveTriangle(t2);
             AddTriangle(e.Start, l, n);
             AddTriangle(n, l, e.End);

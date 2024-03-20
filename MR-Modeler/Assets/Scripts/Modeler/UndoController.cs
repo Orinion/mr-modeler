@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,15 +10,15 @@ public class UndoController : MonoBehaviour
 {
     public struct MeshCopy
     {
-        public Vector3[] vertecies;
+        public Vector3[] vertices;
         public int[] indicies;
         public int[] singleEdges;
         public Vector3 position;
         public Quaternion rotation;
 
-        public MeshCopy(Vector3[] vertecies, int[] indicies, int[] singleEdges, Vector3 position, Quaternion rotation)
+        public MeshCopy(Vector3[] vertices, int[] indicies, int[] singleEdges, Vector3 position, Quaternion rotation)
         {
-            this.vertecies = vertecies;
+            this.vertices = vertices;
             this.indicies = indicies;
             this.singleEdges = singleEdges;
             this.position = position;
@@ -27,7 +28,7 @@ public class UndoController : MonoBehaviour
         public bool Equals(MeshCopy other)
         {
             return position == other.position && rotation == other.rotation
-            && Enumerable.SequenceEqual(vertecies, other.vertecies)
+            && Enumerable.SequenceEqual(vertices, other.vertices)
             && Enumerable.SequenceEqual(singleEdges, other.singleEdges)
             && Enumerable.SequenceEqual(indicies, other.indicies);
         }
@@ -81,7 +82,7 @@ public class UndoController : MonoBehaviour
     {
         if (model == null) return;
         var meshCopy = new MeshCopy(
-            model.vertices.Select(v => v.position).ToArray(),
+            model.vertices.Select(v => v.position * 1).ToArray(),
             model.triangles.SelectMany(t => t.Indecies).ToArray(),
             model.singleEdges.SelectMany(e => e.Indecies).ToArray(),
             model.transform.position, model.transform.rotation);
@@ -111,7 +112,7 @@ public class UndoController : MonoBehaviour
         var meshCopy = stack.Pop();
         var m = model.meshFilter.sharedMesh;
         m.Clear();
-        m.vertices = meshCopy.vertecies;
+        m.vertices = meshCopy.vertices;
         m.triangles = meshCopy.indicies;
 
         model.transform.SetPositionAndRotation(meshCopy.position, meshCopy.rotation);

@@ -23,7 +23,7 @@ public class SelectionController_Inspector : Editor
         }
 
         // general stats
-        EditorGUILayout.LabelField(string.Format("Selection: {0}V {1}T {2}E {3}F", controller.SelectedVertecies.Count, controller.SelectedTriangles.Count, controller.SelectedEdges.Count, controller.SelectedFaces.Count));
+        EditorGUILayout.LabelField(string.Format("Selection: {0}V {1}T {2}E {3}F", controller.SelectedVertices.Count, controller.SelectedTriangles.Count, controller.SelectedEdges.Count, controller.SelectedFaces.Count));
         var mesh = target.GetComponent<MeshFilter>().sharedMesh;
         if(mesh)
             EditorGUILayout.LabelField(string.Format("Selection Mesh: {0}V {1}T", mesh.vertexCount, mesh.triangles.Length / 3));

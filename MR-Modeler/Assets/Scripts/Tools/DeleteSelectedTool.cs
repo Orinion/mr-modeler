@@ -2,7 +2,7 @@ public class DeleteSelectedTool : SelectToolInterface
 {
     public override string ToolName => "Delete";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
-        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
+        SelectionMode.Vertices, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
    
     public override string GetInfoText()
     {
@@ -25,8 +25,8 @@ public class DeleteSelectedTool : SelectToolInterface
         // Apply to previewed closest object
         switch (selectionC.selectionMode)
         {
-            case SelectionMode.Vertecies:
-                foreach(Vertex v in selectionC.SelectedVertecies)
+            case SelectionMode.Vertices:
+                foreach(Vertex v in selectionC.SelectedVertices)
                     model.RemoveVertex(v);
                 break;
             case SelectionMode.Edges:

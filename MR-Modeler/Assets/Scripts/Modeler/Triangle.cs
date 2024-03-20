@@ -5,11 +5,11 @@ public class Triangle
 {
     public Face face = null;
     public Vertex v1, v2, v3;
-    public Vertex[] Vertecies => new Vertex[] { v1, v2, v3 };
-    public Triangle[] ConnectedTriangles => Vertecies.SelectMany(v =>
+    public Vertex[] Vertices => new Vertex[] { v1, v2, v3 };
+    public Triangle[] ConnectedTriangles => Vertices.SelectMany(v =>
     v.triangles.Where(t => t.Connected(this) && t.face != face)).Distinct().ToArray();
     // Get neighboring faces by checking neighbor triangles
-    public Face[] ConnectedFaces => Vertecies.SelectMany(v => 
+    public Face[] ConnectedFaces => Vertices.SelectMany(v => 
         v.triangles.Where(t=>t.Connected(this) && t.face != face).Select(t=>t.face)
         ).Distinct().ToArray();
     public Edge[] Edges => new Edge[] {v1.GetEdge(v2), v2.GetEdge(v3), v3.GetEdge(v1) };
@@ -36,6 +36,7 @@ public class Triangle
     public bool Connects(Vertex v1, Vertex v2, Vertex v3) => Connected(v1) && Connected(v2) && Connected(v3);
     public bool Connected(Triangle t) => (t.Connected(v1)?1:0) + (t.Connected(v2) ? 1 : 0) + (t.Connected(v3) ? 1 : 0) == 2;
     public bool Connected(Edge e) => Connected(e.Start) && Connected(e.End);
+
     public static bool CanCreateAnyDirection(Vertex v1, Vertex v2)
     {
         return CanCreate(v1, v2, null) || CanCreate(v1, null, v2);
@@ -49,6 +50,7 @@ public class Triangle
         return CanCreate(v1, v2) && CanCreate(v2, v3) && CanCreate(v3, v1);
     }
     private static bool CanCreate(Vertex v1,Vertex v2)=> v1 == null || v1.GetEdge(v2) == null || v1.GetEdge(v2).GetRight(v1) == null;
+
     private void SetupEdges()
     {
 
@@ -59,16 +61,6 @@ public class Triangle
         e1.SetDirEdge(v1, v2, this);
         e2.SetDirEdge(v2, v3, this);
         e3.SetDirEdge(v3, v1, this);
-    }
-
-    public bool Flip()
-    {
-        if (!CanCreate(v1, v3, v2)) return false;
-        var temp = v2;
-        v2 = v3;
-        v3 = temp;
-        SetupEdges();
-        return true;
     }
 
     public Vector3 Center => (v1.position + v2.position + v3.position) / 3;

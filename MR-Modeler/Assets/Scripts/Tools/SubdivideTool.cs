@@ -45,7 +45,7 @@ public class SubdivideTool : ToolInterface
             return; 
         }
         var center = FindCenterPos(t);
-        var vs = t.Vertecies;
+        var vs = t.Vertices;
         model.RemoveTriangle(t);
 
         var n = model.AddVertex(center);

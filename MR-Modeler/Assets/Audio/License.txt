@@ -1,0 +1,6 @@
+The sound files are from the Meta XR Interaction SDK OVR Samples
+
+https://assetstore.unity.com/packages/tools/integration/meta-xr-interaction-sdk-ovr-samples-268521
+
+License:
+https://developer.oculus.com/licenses/oculussdk

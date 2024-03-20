@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="HandPosition">
+    <Position X="6.75" Y="0.5" Width="1.5" />
+    <Members>
+      <Field Name="gripDown" Hidden="true" />
+      <Field Name="gripHeld" Hidden="true" />
+      <Field Name="gripPrimary" Hidden="true" />
+      <Field Name="gripUp" Hidden="true" />
+      <Method Name="HandPosition" Hidden="true" />
+      <Field Name="Instance" Hidden="true" />
+      <Field Name="triggerDown" Hidden="true" />
+      <Field Name="triggerHeld" Hidden="true" />
+      <Field Name="triggerPrimary" Hidden="true" />
+      <Field Name="triggerUp" Hidden="true" />
+      <Method Name="Update" Hidden="true" />
+      <Method Name="UpdateGrip" Hidden="true" />
+      <Method Name="UpdateIndexTrigger" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AAwAAAAMEAAIAAAIGCAQADAAACAAAgAhQIEAABAAAIA=</HashCode>
+      <FileName>Assets\Scripts\Helper\HandPosition.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

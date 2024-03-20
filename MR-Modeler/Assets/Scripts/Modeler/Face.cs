@@ -17,10 +17,10 @@ public class Face
         triangles.Add(t);
     }
 
-    public Vertex[] Vertices() => triangles.SelectMany(t => t.Vertecies).Distinct().ToArray();
+    public Vertex[] Vertices() => triangles.SelectMany(t => t.Vertices).Distinct().ToArray();
     public Edge[] Edges() => triangles.SelectMany(t => t.Edges).Distinct().Where(e=>e!=null).ToArray();
     /**
-     * Get Vertecies that are part of the border Edges
+     * Get Vertices that are part of the border Edges
      */
     public Vertex[] BorderVertices() => BorderEdges().SelectMany(e => e.vertices).Distinct().ToArray();
     /**

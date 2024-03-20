@@ -25,6 +25,7 @@ public class SaveMenu : MonoBehaviour
     Transform cam => MrMenu.instance.center_camera.transform;
     public string selectedFile = "";
     readonly string ending = ".stl";
+
     public void SaveModel()
     {
         if (model == null) return;
@@ -49,7 +50,6 @@ public class SaveMenu : MonoBehaviour
         UpdatePrefabs();
     }
 
-
     public void LoadModel()
     {
         if (!File.Exists(selectedFile)) return;  
@@ -62,26 +62,6 @@ public class SaveMenu : MonoBehaviour
         UpdateButtons();
     }
 
-#if UNITY_EDITOR
-    public void LoadModelLegacy()
-    {
-        if (!File.Exists(selectedFile)) return;
-        var bytes = File.ReadAllBytes(selectedFile);
-        MeshData data = new MeshData(bytes);
-        var mesh = data.GetMesh();
-        modelC.AddModel();
-        model.transform.position = cam.position + cam.forward * 0.4f;
-        model.ModelName = Path.GetFileName(selectedFile);
-        model.meshFilter.sharedMesh = new Mesh()
-        {
-            vertices = mesh.vertices,
-            triangles = mesh.triangles
-        };
-        modelC.LoadModelFromFilter();
-        UpdateButtons();
-    }
-#endif
-
     public void DeleteFile()
     {
         if (!File.Exists(selectedFile)) return;
@@ -92,6 +72,7 @@ public class SaveMenu : MonoBehaviour
     public void Awake()
     {
         selectedFile = "";
+        SaveName.text = "";
         UpdatePrefabs();
         SaveButton.onClick.AddListener(SaveModel);
         LoadButton.onClick.AddListener(LoadModel);
@@ -131,6 +112,8 @@ public class SaveMenu : MonoBehaviour
 
     private void OnEnable()
     {
+        if (model != null)
+            SaveName.text = model.ModelName;
         UpdateButtons();
     }
 

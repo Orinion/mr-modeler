@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="TextTutorialStep">
+    <Position X="7.75" Y="1" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAACAEAAAAAAAAAAAAAAAAAAAABAABAAAAAAAAAACAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TextTutorialStep.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialButtonStep">
+    <Position X="10" Y="1.25" Width="2" />
+    <InheritanceLine Type="TutorialStep" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="12.5" Y="2" />
+        <Point X="12" Y="2" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAACAEAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialButtonStep.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialStep">
+    <Position X="12.5" Y="1.25" Width="1.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAIAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialStep.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TutorialController">
+    <Position X="14.5" Y="1" Width="1.5" />
+    <Members>
+      <Method Name="FixedUpdate" Hidden="true" />
+      <Method Name="OnStepButton" Hidden="true" />
+      <Method Name="OnTutorialButton" Hidden="true" />
+      <Field Name="skip" Hidden="true" />
+      <Method Name="Start" Hidden="true" />
+      <Field Name="StartTutorialButton" Hidden="true" />
+      <Field Name="TutorialStepButton" Hidden="true" />
+      <Field Name="TutorialStepButtonBackground" Hidden="true" />
+      <Field Name="TutorialStepCanvas" Hidden="true" />
+      <Field Name="TutorialStepDescription" Hidden="true" />
+      <Method Name="UpdateStepMenu" Hidden="true" />
+    </Members>
+    <Compartments>
+      <Compartment Name="Properties" Collapsed="true" />
+    </Compartments>
+    <AssociationLine Name="steps" Type="TutorialStep">
+      <MemberNameLabel ManuallyPlaced="true" ManuallySized="true">
+        <Position X="0.11" Y="0.06" Height="0.182" Width="1.662" />
+      </MemberNameLabel>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>AAAAAAACAygAAABEgAIAAAAAAAAgkAAIAAgQIAQABAA=</HashCode>
+      <FileName>Assets\Scripts\Tutorial\TutorialController.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="steps" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

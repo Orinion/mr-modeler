@@ -6,7 +6,7 @@ public class MoveSelectionTool : SelectToolInterface
 {
     public override string ToolName => "Move";
     public override SelectionMode[] SupportedModes => new SelectionMode[]{
-        SelectionMode.Vertecies, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
+        SelectionMode.Vertices, SelectionMode.Edges, SelectionMode.Triangles, SelectionMode.Faces};
 
     public bool alignToSelection = false;
 

@@ -37,10 +37,6 @@ public class SaveMenu_Inspector : Editor
                     controller.selectedFile = files[fileIndex];
                     controller.LoadModel();
                 }
-            } else if (GUILayout.Button("LoadModelLegacy"))
-            {
-                controller.selectedFile = files[fileIndex];
-                controller.LoadModelLegacy();
             }
             if (GUILayout.Button("Delete"))
                 controller.DeleteFile();

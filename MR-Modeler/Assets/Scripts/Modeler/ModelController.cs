@@ -71,7 +71,6 @@ public class ModelController : MonoBehaviour
             zoom = value;
             foreach(var model in models)
             {
-                model.transform.localScale = Vector3.one * zoom;
                 UpdateMesh(model);
             }
         } 
@@ -132,6 +131,12 @@ public class ModelController : MonoBehaviour
 
     private void SetupLines(Transform t, Edge[] edges)
     {
+        Gradient gradient = new();
+        gradient.SetKeys(
+            new GradientColorKey[] { new(lineColor, 0.0f), new(lineColor, 1.0f) },
+            new GradientAlphaKey[] { new(1f, 0.0f), new(1f, 1.0f) }
+        );
+
         LineRenderer[] lrs = t.GetComponentsInChildren<LineRenderer>();
         int index = 0;
         foreach (Edge e in edges)
@@ -155,14 +160,8 @@ public class ModelController : MonoBehaviour
             else
             {
                 var lineRenderer = PrefabHelper.prefabs.CreateLineRenderer(t, positionCount: 2, widthMultiplier: 0.001f);
-                Gradient gradient = new();
-                gradient.SetKeys(
-                    new GradientColorKey[] { new GradientColorKey(lineColor, 0.0f), new GradientColorKey(lineColor, 1.0f) },
-                    new GradientAlphaKey[] { new GradientAlphaKey(1f, 0.0f), new GradientAlphaKey(1f, 1.0f) }
-                );
                 lineRenderer.colorGradient = gradient;
-                lineRenderer.SetPosition(0, t.TransformPoint(e.Start.position));
-                lineRenderer.SetPosition(1, t.TransformPoint(e.End.position));
+                lineRenderer.SetPositions(new Vector3[] { t.TransformPoint(e.Start.position), t.TransformPoint(e.End.position) });
             }
             index++;
         }
@@ -188,17 +187,19 @@ public class ModelController : MonoBehaviour
             SetupLines(model.transform, new Edge[0]);
             return;
         };
+        model.transform.localScale = (model.isSelected ? zoom : 1) * Vector3.one;
         m.vertices = model.vertices.Select(v => v.position).ToArray();
         m.triangles = model.triangles.SelectMany(t => t.Indecies).ToArray();
         m.RecalculateBounds();
         m.RecalculateNormals();
-                
-        foreach (Vertex v in model.vertices)
-            if (v.triangles.Count == 0)
-            {
-                var marker = Instantiate(PrefabHelper.prefabs.vertex_prefab, model.transform);
-                marker.transform.localPosition = v.position;
-            }
+
+        if (!model.isLocked)
+            foreach (Vertex v in model.vertices)
+                if (v.triangles.Count == 0)
+                {
+                    var marker = Instantiate(PrefabHelper.prefabs.vertex_prefab, model.transform);
+                    marker.transform.localPosition = v.position;
+                }
 
         model.meshRenderer.material = GetMaterial(model);
 
